@@ -138,10 +138,6 @@
   .appTile .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
                  font-size: 20px; font-weight: 800; color: #fff; }
 
-  .fbRow { display: flex; gap: 8px; margin-top: 8px; }
-  .fbBtn { background: none; border: 1px solid #424242; color: #9b9b9b; border-radius: 999px;
-           padding: 4px 12px; cursor: pointer; font-size: 13px; }
-  .fbBtn:hover { background: #2f2f2f; color: #ececec; }
 </style>
 </head>
 <body>
@@ -378,34 +374,6 @@ function addMsg(text, who, restoring) {
 }
 
 
-// ---------- friends feedback track ----------
-let lastQuestion = "";
-function addFeedback(div, answer) {
-  const row = document.createElement("div"); row.className = "fbRow";
-  const up = document.createElement("button"); up.className = "fbBtn"; up.textContent = "👍 Correct";
-  const down = document.createElement("button"); down.className = "fbBtn"; down.textContent = "👎 Problem";
-  up.onclick = () => { up.textContent = "👍 Thanks!"; down.remove(); };
-  down.onclick = async () => {
-    down.textContent = "👎 Anupuren...";
-    try {
-      await fetch("https://formsubmit.co/ajax/sreejithsureshkumar7@gmail.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          _subject: "Arivu AI problem report",
-          kelvi: lastQuestion,
-          arivu_badhil: answer,
-          time: new Date().toLocaleString("en-IN")
-        })
-      });
-      down.textContent = "👎 Problem Sreejith-ku poayiduchu, thanks!";
-    } catch (e) {
-      down.textContent = "👎 Anupa mudiyala, internet check pannu";
-    }
-    up.remove();
-  };
-  row.appendChild(up); row.appendChild(down); div.appendChild(row);
-}
 // ---------- chat history save (localStorage) ----------
 let chats = [];
 try { chats = JSON.parse(localStorage.getItem("arivu_chats") || "[]"); } catch (e) { chats = []; }
