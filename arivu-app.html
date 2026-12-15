@@ -651,7 +651,7 @@ async function brainAsk(text) {
   const name = arivuMemory.peru || "friend";
   const prompt = "You are Arivu AI, a friendly AI created by Sreejith. " +
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
-    "short and clear, like a helpful friend. Understand the question first, then answer that exact question. " +
+    "clear and complete like Gemini, with steps or points when useful. Understand the question first, then answer that exact question. Never give unrelated answers. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
   try {
     const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
@@ -770,10 +770,14 @@ function memoryTool(text) {
 }
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
-  const help = helperTool(text);
-  if (help) return help;
   const mem = memoryTool(text);
   if (mem) return mem;
+  const toolWords = /\b(notes|pdf|ppt|excel|word|image|photo|picture|padam|weather|mazhai|news|update|website|app create|plan|letter|essay)\b/;
+  if (brainOn && navigator.onLine !== false && !toolWords.test(t)) {
+    try { return await brainAsk(text); } catch (e) {}
+  }
+  const help = helperTool(text);
+  if (help) return help;
   const factQ = t.match(/^(?:what is|who is|when is|where is|(.+?) na enna|(.+?) yaaru|(.+?) eppo|(.+?) enga)\b/);
   if (factQ && navigator.onLine !== false) {
     const topic = (factQ[1] || factQ[2] || factQ[3] || factQ[4] || "").trim();
