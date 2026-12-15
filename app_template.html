@@ -118,6 +118,25 @@
   @media (min-width: 769px) and (max-width: 1100px) {
     .wrap, form { max-width: 680px; }
   }
+
+  /* Google + Meta apps panel */
+  #appsBtn { background: none; border: 1px solid #424242; color: #d9d9d9; border-radius: 999px;
+             padding: 7px 14px; cursor: pointer; font-size: 13px; }
+  #appsBtn:hover { background: #2f2f2f; }
+  #appsPanel { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6);
+               display: none; place-items: end center; }
+  #appsPanel.open { display: grid; }
+  .appsSheet { background: #2a2a2a; width: min(560px, 100%); max-height: 82dvh; overflow-y: auto;
+               border-radius: 24px 24px 0 0; padding: 20px; animation: fadeUp .25s ease; }
+  .appsSheet h3 { font-size: 15px; color: #9b9b9b; margin: 14px 0 10px; font-weight: 600; }
+  .appsSheet h3:first-child { margin-top: 0; }
+  .appsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .appTile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 4px;
+             border-radius: 16px; background: #333; color: #ececec; text-decoration: none;
+             font-size: 12.5px; cursor: pointer; border: 0; }
+  .appTile:hover { background: #3d3d3d; }
+  .appTile .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+                 font-size: 20px; font-weight: 800; color: #fff; }
 </style>
 </head>
 <body>
@@ -137,6 +156,7 @@
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
     <div id="modelName">Arivu AI <span>v15 ▾</span></div>
+    <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: OFF</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
@@ -518,7 +538,54 @@ async function makeDocument(kind, topic) {
   if (kind === "word") {
     download(fileBase + ".doc",
       "<html><head><meta charset='utf-8'></head><body><h1>" + title + "</h1>" +
-      points.map(p => "<p>" + p + "</p>").join("") + "<p><i>Ready by Arivu AI</i></p></body></html>",
+      points.map(p => "<p>" + p + "</p>").join("") + "<p><i>Ready by Arivu AI</i></p>
+<div id="appsPanel"><div class="appsSheet">
+  <h3>Google Apps</h3>
+  <div class="appsGrid" id="googleApps"></div>
+  <h3>Meta Apps</h3>
+  <div class="appsGrid" id="metaApps"></div>
+  <p style="color:#9b9b9b;font-size:12px;margin-top:16px;line-height:1.6">
+    App tap panna andha app / website open aagum. First time un account login panna ketkum,
+    apram direct-ah use pannalam. Arivu un password paakathu, save-um pannaadhu.</p>
+</div></div>
+<script>
+const GOOGLE_APPS = [
+  ["Gmail", "M", "#ea4335", "https://mail.google.com"],
+  ["Drive", "▲", "#34a853", "https://drive.google.com"],
+  ["Docs", "≡", "#4285f4", "https://docs.google.com"],
+  ["Sheets", "▦", "#0f9d58", "https://sheets.google.com"],
+  ["Slides", "▣", "#f4b400", "https://slides.google.com"],
+  ["Calendar", "31", "#4285f4", "https://calendar.google.com"],
+  ["Maps", "◎", "#ea4335", "https://maps.google.com"],
+  ["YouTube", "▶", "#ff0000", "https://www.youtube.com"],
+  ["Photos", "✿", "#fbbc04", "https://photos.google.com"],
+  ["Meet", "▷", "#00832d", "https://meet.google.com"],
+  ["Translate", "文", "#4285f4", "https://translate.google.com"],
+  ["Search", "G", "#4285f4", "https://www.google.com"]
+];
+const META_APPS = [
+  ["WhatsApp", "✆", "#25d366", "https://web.whatsapp.com"],
+  ["Instagram", "◎", "#e1306c", "https://www.instagram.com"],
+  ["Facebook", "f", "#1877f2", "https://www.facebook.com"],
+  ["Messenger", "➤", "#0084ff", "https://www.messenger.com"],
+  ["Threads", "@", "#000000", "https://www.threads.net"]
+];
+function renderApps(id, apps) {
+  const grid = document.getElementById(id);
+  apps.forEach(([name, icon, color, url]) => {
+    const a = document.createElement("a");
+    a.className = "appTile"; a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = '<span class="ic" style="background:' + color + '">' + icon + '</span>' + name;
+    grid.appendChild(a);
+  });
+}
+renderApps("googleApps", GOOGLE_APPS);
+renderApps("metaApps", META_APPS);
+const appsPanel = document.getElementById("appsPanel");
+document.getElementById("appsBtn").onclick = () => appsPanel.classList.add("open");
+appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remove("open"); };
+</script>
+</body></html>",
       "application/msword");
     return "📄 " + title + " Word file ready da, download aagum paar.";
   }
