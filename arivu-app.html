@@ -581,8 +581,23 @@ function makeWebsite(kind, name) {
   download(name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".html", html, "text/html");
   return "🌐 " + name + " " + kind + " ready da! HTML file download aagum, browser la open panni paaru. Content maatha andha file edit pannu.";
 }
+
+// ---------- image create/search ----------
+async function imageCreate(prompt) {
+  prompt = (prompt || "").trim();
+  if (!prompt) return "Enna image venum nu sollu da. Example: 'image create pannu tiger cub'";
+  const r = await (await fetch("https://api.openverse.org/v1/images/?page_size=5&q=" +
+    encodeURIComponent(prompt))).json();
+  const hit = (r.results || []).find(x => x.url);
+  if (!hit) return "'" + prompt + "' image kandupidika mudiyala da, vera word la try pannu.";
+  return { image: hit.url,
+           text: "🎨 " + prompt + " image ready da!\nPhoto: " + (hit.title || prompt) +
+                 (hit.creator ? " by " + hit.creator : "") + " (Openverse, free license)" };
+}
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
+  const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
+  if (img && /(create|ready|make|kodu|pannu)/.test(t)) return imageCreate(img[1]);
   const doc = t.match(/\b(pdf|notes|ppt|excel|word)\b.*?(?:ready|create|make|pannu|kodu)?\s*(?:pannu|kodu)?\s*(.*)$/);
   if (doc && /(ready|create|make|pannu|kodu)/.test(t)) {
     const topic = (doc[2] || "").replace(/\b(ready|create|make|pannu|kodu|la|pathi|for|about)\b/g, " ")
@@ -636,8 +651,18 @@ function submit() {
         answer = "Live information edukka mudiyala da, internet check pannu.";
       }
       if (answer === null) answer = ask(text);
-      wait.textContent = answer;
-      recordMsg(answer, "ai");
+      if (answer && answer.image) {
+        wait.textContent = answer.text;
+        const im = document.createElement("img");
+        im.src = answer.image;
+        im.style.cssText = "max-width:100%;border-radius:16px;margin-top:10px;display:block";
+        wait.appendChild(im);
+        recordMsg(answer.text, "ai");
+        answer = answer.text;
+      } else {
+        wait.textContent = answer;
+        recordMsg(answer, "ai");
+      }
       speak(answer);
     } catch (err) {
       wait.textContent = "Error vandhuchu, thirumba try pannu.";
