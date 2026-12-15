@@ -135,6 +135,7 @@
              border-radius: 16px; background: #333; color: #ececec; text-decoration: none;
              font-size: 12.5px; cursor: pointer; border: 0; }
   .appTile:hover { background: #3d3d3d; }
+  .appLogo { width: 44px; height: 44px; border-radius: 12px; background: #fff; padding: 4px; }
   .appTile .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
                  font-size: 20px; font-weight: 800; color: #fff; }
 
@@ -801,32 +802,33 @@ if (!SR) {
 </div></div>
 <script>
 const GOOGLE_APPS = [
-  ["Gmail", "M", "#ea4335", "https://mail.google.com"],
-  ["Drive", "▲", "#34a853", "https://drive.google.com"],
-  ["Docs", "≡", "#4285f4", "https://docs.google.com"],
-  ["Sheets", "▦", "#0f9d58", "https://sheets.google.com"],
-  ["Slides", "▣", "#f4b400", "https://slides.google.com"],
-  ["Calendar", "31", "#4285f4", "https://calendar.google.com"],
-  ["Maps", "◎", "#ea4335", "https://maps.google.com"],
-  ["YouTube", "▶", "#ff0000", "https://www.youtube.com"],
-  ["Photos", "✿", "#fbbc04", "https://photos.google.com"],
-  ["Meet", "▷", "#00832d", "https://meet.google.com"],
-  ["Translate", "文", "#4285f4", "https://translate.google.com"],
-  ["Search", "G", "#4285f4", "https://www.google.com"]
+  ["Gmail", "mail.google.com", "https://mail.google.com"],
+  ["Drive", "drive.google.com", "https://drive.google.com"],
+  ["Docs", "docs.google.com", "https://docs.google.com"],
+  ["Sheets", "sheets.google.com", "https://sheets.google.com"],
+  ["Slides", "slides.google.com", "https://slides.google.com"],
+  ["Calendar", "calendar.google.com", "https://calendar.google.com"],
+  ["Maps", "maps.google.com", "https://maps.google.com"],
+  ["YouTube", "www.youtube.com", "https://www.youtube.com"],
+  ["Photos", "photos.google.com", "https://photos.google.com"],
+  ["Meet", "meet.google.com", "https://meet.google.com"],
+  ["Translate", "translate.google.com", "https://translate.google.com"],
+  ["Search", "www.google.com", "https://www.google.com"]
 ];
 const META_APPS = [
-  ["WhatsApp", "✆", "#25d366", "https://web.whatsapp.com"],
-  ["Instagram", "◎", "#e1306c", "https://www.instagram.com"],
-  ["Facebook", "f", "#1877f2", "https://www.facebook.com"],
-  ["Messenger", "➤", "#0084ff", "https://www.messenger.com"],
-  ["Threads", "@", "#000000", "https://www.threads.net"]
+  ["WhatsApp", "web.whatsapp.com", "https://web.whatsapp.com"],
+  ["Instagram", "www.instagram.com", "https://www.instagram.com"],
+  ["Facebook", "www.facebook.com", "https://www.facebook.com"],
+  ["Messenger", "www.messenger.com", "https://www.messenger.com"],
+  ["Threads", "www.threads.net", "https://www.threads.net"]
 ];
 function renderApps(id, apps) {
   const grid = document.getElementById(id);
-  apps.forEach(([name, icon, color, url]) => {
+  apps.forEach(([name, domain, url]) => {
     const a = document.createElement("a");
     a.className = "appTile"; a.href = url; a.target = "_blank"; a.rel = "noopener";
-    a.innerHTML = '<span class="ic" style="background:' + color + '">' + icon + '</span>' + name;
+    a.innerHTML = '<img class="appLogo" alt="' + name + '" src="https://www.google.com/s2/favicons?domain=' +
+      domain + '&sz=128">' + name;
     grid.appendChild(a);
   });
 }
