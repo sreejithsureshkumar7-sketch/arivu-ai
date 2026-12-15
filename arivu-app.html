@@ -294,6 +294,35 @@ function ask(text) {
                 seri: "sari", okva: "ok", ennaa: "enna", solluda: "sollu" };
   t = t.split(" ").map(w => fix[w] || w).join(" ");
   const clean = t.replace(/\?+$/, "");
+
+  // English la ketalum puriyum - Tanglish ku maathu
+  const phrases = {
+    "how are you": "eppadi iruka", "what are you doing": "enna panra",
+    "who are you": "nee yaaru", "what is your name": "un peru enna",
+    "did you eat": "saaptiya", "tell me a joke": "joke sollu",
+    "i am sad": "sad ah iruken", "i am bored": "bore adikudhu",
+    "motivate me": "motivation venum", "thank you": "thanks",
+    "good morning": "kaalai vanakkam", "good night": "good night",
+    "how to start coding": "coding eppadi start pandradhu",
+    "what do you like": "unaku enna pudikum",
+    "are you my friend": "nee en friend ah",
+    "help me": "enakku help pannu", "i love you": "i love you",
+    "what is the weather": "weather", "weather report": "weather"
+  };
+  if (phrases[clean]) return ask(phrases[clean]);
+  const whatIs = clean.match(/^what is (?:the |a |an )?(.+)$/);
+  if (whatIs) return ask(whatIs[1] + " na enna");
+  const enWords = { what: "enna", is: "na", are: "", the: "", tell: "sollu",
+    me: "enakku", about: "pathi", how: "eppadi", why: "yen", when: "eppo",
+    where: "enga", who: "yaaru", please: "", explain: "sollu",
+    define: "na enna", meaning: "na enna", give: "kodu", want: "venum",
+    i: "naan", you: "nee", your: "un", my: "en" };
+  const words0 = clean.split(" ");
+  if (words0.some(w => ["what","how","why","when","where","who","tell","explain","define"].includes(w))) {
+    const mapped = words0.map(w => enWords[w] !== undefined ? enWords[w] : w)
+      .filter(Boolean).join(" ");
+    if (mapped && mapped !== clean) return ask(mapped);
+  }
   const questionWords = ["enna", "eppadi", "yaaru", "enga", "eppo", "evlo", "yen",
                          "pudikuma", "theriyuma", "mudiyuma", "venum", "iruka",
                          "sollu", "kodu", "ah"];
@@ -513,7 +542,7 @@ async function liveTool(text) {
   const maths = mathsSolve(t);
   if (maths) return maths;
   if (/\b(weather|mazhai|temperature|veyil|climate)\b/.test(t)) {
-    const city = t.replace(/\b(weather|mazhai|temperature|veyil|climate|report|innaiku|ippo|eppadi|iruku|la|sollu|enna)\b/g, " ").replace(/\s+/g, " ").trim();
+    const city = t.replace(/\b(weather|mazhai|temperature|veyil|climate|report|innaiku|ippo|eppadi|iruku|la|sollu|enna|what|is|the|in|at|today|now|please|tell|me)\b/g, " ").replace(/\s+/g, " ").trim();
     return weatherReport(city || "Chennai");
   }
   if (/\b(news|update|updates)\b/.test(t) || t.includes("innaiku enna") || t.includes("day to day") || t.includes("daily")) {
