@@ -653,6 +653,13 @@ async function brainAsk(text) {
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
     "short and clear, like a helpful friend. Understand the question first, then answer that exact question. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
+  try {
+    const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+    if (pr.ok) { const pd = await pr.json(); if (pd.text) return pd.text.trim(); }
+  } catch (e) {}
   const gkey = localStorage.getItem("arivu_gemini_key");
   if (gkey) {
     const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + gkey, {
