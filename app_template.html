@@ -680,6 +680,8 @@ function memoryTool(text) {
 }
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
+  const mem = memoryTool(text);
+  if (mem) return mem;
   const exam = t.match(/exam\s*notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
   if (exam && t.includes("exam")) return examNotes(exam[1]);
   const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
