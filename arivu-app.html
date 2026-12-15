@@ -140,6 +140,14 @@
   .appTile .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
                  font-size: 20px; font-weight: 800; color: #fff; }
 
+
+  #brainToggle, #voiceToggle, #appsBtn { background: linear-gradient(135deg,#2f2f2f,#232323) !important;
+    border: 1px solid #4a4a4a !important; box-shadow: 0 2px 10px rgba(0,0,0,.35); transition: transform .15s, border-color .15s; }
+  #brainToggle:hover, #voiceToggle:hover, #appsBtn:hover { transform: translateY(-1px); border-color:#f5b301 !important; }
+  #send { background: linear-gradient(135deg,#f5b301,#ff8a00) !important; color:#111 !important; }
+  #mic { background:#2f2f2f; border-radius:50%; }
+  .msg.user { background: linear-gradient(135deg,#3a3a3a,#2b2b2b) !important; }
+  #modelName { background: linear-gradient(90deg,#f5b301,#ff8a00); -webkit-background-clip:text; background-clip:text; color:transparent; }
 </style>
 </head>
 <body>
@@ -926,7 +934,9 @@ if (!SR) {
     <input id="geminiKey" type="password" placeholder="Gemini API key paste pannu"
       style="flex:1;background:#1f1f1f;border:1px solid #424242;border-radius:12px;color:#ececec;padding:10px 12px">
     <button id="saveKey" class="fbBtn" style="border:1px solid #424242;background:#333;color:#ececec;border-radius:12px;padding:10px 16px;cursor:pointer">Save</button>
+    <button id="testKey" style="border:1px solid #f5b301;background:#2b2100;color:#f5b301;border-radius:12px;padding:10px 16px;cursor:pointer">Test</button>
   </div>
+  <p id="keyStatus" style="color:#9b9b9b;font-size:13px;margin-top:8px"></p>
   <p style="color:#9b9b9b;font-size:12px;margin-top:8px">Key un phone-laye save aagum, yarukum pogadhu. Free key: aistudio.google.com/apikey</p>
 </div></div>
 <script>
@@ -979,6 +989,21 @@ document.getElementById("googleLogin").onclick = () => {
 };
 renderApps("googleApps", GOOGLE_APPS);
 document.getElementById("geminiKey").value = localStorage.getItem("arivu_gemini_key") || "";
+document.getElementById("testKey").onclick = async () => {
+  const st = document.getElementById("keyStatus");
+  const k = document.getElementById("geminiKey").value.trim() || localStorage.getItem("arivu_gemini_key");
+  if (!k) { st.textContent = "Key illa da, first paste panni Save pannu"; return; }
+  st.textContent = "Test pandren...";
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + k, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: "Say: Arivu brain ready" }] }] })
+    });
+    const d = await r.json();
+    st.textContent = r.ok ? "✅ Key work aagudhu! " + (d.candidates?.[0]?.content?.parts?.[0]?.text || "")
+      : "❌ " + r.status + ": " + (d.error?.message || "key problem");
+  } catch (e) { st.textContent = "❌ Internet / key problem: " + e.message; }
+};
 document.getElementById("saveKey").onclick = () => {
   localStorage.setItem("arivu_gemini_key", document.getElementById("geminiKey").value.trim());
   document.getElementById("saveKey").textContent = "Saved ✓";
