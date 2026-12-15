@@ -137,6 +137,11 @@
   .appTile:hover { background: #3d3d3d; }
   .appTile .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
                  font-size: 20px; font-weight: 800; color: #fff; }
+
+  .fbRow { display: flex; gap: 8px; margin-top: 8px; }
+  .fbBtn { background: none; border: 1px solid #424242; color: #9b9b9b; border-radius: 999px;
+           padding: 4px 12px; cursor: pointer; font-size: 13px; }
+  .fbBtn:hover { background: #2f2f2f; color: #ececec; }
 </style>
 </head>
 <body>
@@ -372,6 +377,25 @@ function addMsg(text, who, restoring) {
   return div;
 }
 
+
+// ---------- friends feedback track ----------
+let lastQuestion = "";
+function addFeedback(div, answer) {
+  const row = document.createElement("div"); row.className = "fbRow";
+  const up = document.createElement("button"); up.className = "fbBtn"; up.textContent = "👍 Correct";
+  const down = document.createElement("button"); down.className = "fbBtn"; down.textContent = "👎 Problem";
+  up.onclick = () => { up.textContent = "👍 Thanks!"; down.remove(); };
+  down.onclick = () => {
+    const title = encodeURIComponent("Arivu problem: " + lastQuestion.slice(0, 60));
+    const body = encodeURIComponent(
+      "Kelvi: " + lastQuestion + "\n\nArivu badhil: " + answer +
+      "\n\nProblem enna / correct badhil enna nu inga ezhudhunga:\n");
+    window.open("https://github.com/sreejithsureshkumar7-sketch/arivu-ai/issues/new?title=" +
+      title + "&body=" + body, "_blank");
+    down.textContent = "👎 Feedback open aayiduchu";
+  };
+  row.appendChild(up); row.appendChild(down); div.appendChild(row);
+}
 // ---------- chat history save (localStorage) ----------
 let chats = [];
 try { chats = JSON.parse(localStorage.getItem("arivu_chats") || "[]"); } catch (e) { chats = []; }
@@ -730,6 +754,7 @@ function submit() {
   const text = input.value.trim();
   if (!text) return;
   input.value = "";
+  lastQuestion = text;
   addMsg(text, "me");
   const wait = addMsg("Yosikiren...", "ai");
   setTimeout(async () => {
