@@ -662,7 +662,7 @@ async function brainAsk(text) {
   } catch (e) {}
   const gkey = localStorage.getItem("arivu_gemini_key");
   if (gkey) {
-    const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + gkey, {
+    const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + gkey, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
@@ -784,8 +784,10 @@ async function liveTool(text) {
       } catch (e) {}
     }
   }
-  const exam = t.match(/(?:exam\s*)?notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
-  if (exam && (t.includes("exam") || t.startsWith("notes"))) return examNotes(exam[1]);
+  if (t.includes("notes")) {
+    const topic = t.replace(/\b(exam|notes|ready|pannu|for|kodu)\b/g, " ").replace(/\s+/g, " ").trim();
+    return examNotes(topic);
+  }
   const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
   if (img && /(create|ready|make|kodu|pannu)/.test(t)) return imageCreate(img[1]);
   const doc = t.match(/\b(pdf|notes|ppt|excel|word)\b.*?(?:ready|create|make|pannu|kodu)?\s*(?:pannu|kodu)?\s*(.*)$/);
