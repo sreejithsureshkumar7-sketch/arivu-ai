@@ -849,9 +849,6 @@ async function liveTool(text) {
   }
   const m = t.match(/^(?:google|search|information|info)\s*(?:la|pathi)?\s*(.*?)(?:\s+pathi)?\s*(?:sollu)?$/);
   if (m && /^(google|search|information|info)\b/.test(t)) return infoSearch(m[1]);
-  if (brainOn && navigator.onLine !== false) {
-    try { return await brainAsk(text); } catch (e) { return null; }
-  }
   return null;
 }
 let voiceReply = false;
