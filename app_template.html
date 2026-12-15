@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Arivu AI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: #212121; color: #ececec; display: flex; height: 100dvh; overflow: hidden; }
+  /* sidebar - ChatGPT madhiri */
+  #sidebar { width: 260px; flex: none; background: #171717; padding: 12px; display: flex;
+             flex-direction: column; gap: 6px; }
+  #sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; font-weight: 600; }
+  .logo { width: 30px; height: 30px; border-radius: 50%; background: #ececec; color: #171717;
+          font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+  #newChat { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+             background: none; border: 0; color: #ececec; font-size: 14px; padding: 10px;
+             border-radius: 10px; cursor: pointer; }
+  #newChat:hover, .side-item:hover { background: #2a2a2a; }
+  .side-label { font-size: 12px; color: #9b9b9b; padding: 14px 10px 4px; }
+  .side-item { font-size: 14px; padding: 9px 10px; border-radius: 10px; color: #d9d9d9;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  #sidebar .spacer { flex: 1; }
+  .profile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; font-size: 14px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #7c3aed; color: #fff;
+            display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+  /* main */
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #topbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+  #menuBtn { display: none; background: none; border: 0; color: #ececec; font-size: 20px;
+             padding: 6px 8px; cursor: pointer; border-radius: 8px; }
+  #modelName { font-size: 17px; font-weight: 600; color: #ececec; padding: 6px 10px; border-radius: 10px; }
+  #modelName span { color: #9b9b9b; font-weight: 400; }
+  #voiceToggle { margin-left: auto; background: none; border: 1px solid #424242; color: #d9d9d9;
+                 border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; }
+  #voiceToggle:hover { background: #2f2f2f; }
+  #chat { flex: 1; overflow-y: auto; padding: 10px 16px 20px; }
+  .wrap { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  #empty { text-align: center; padding-top: 16dvh; }
+  #empty h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 600; }
+  #empty p { color: #9b9b9b; margin-top: 10px; font-size: 14px; line-height: 1.6; }
+  .msg { line-height: 1.65; font-size: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .me { align-self: flex-end; background: #2f2f2f; padding: 10px 18px; border-radius: 24px; max-width: 80%; }
+  .ai { align-self: stretch; padding: 2px 4px; }
+  /* composer - ChatGPT pill */
+  #composer { padding: 6px 16px calc(10px + env(safe-area-inset-bottom)); }
+  form { max-width: 768px; margin: 0 auto; display: flex; align-items: center; gap: 6px;
+         background: #2f2f2f; border: 1px solid #424242; border-radius: 28px; padding: 6px 8px 6px 18px;
+         box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+  input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #ececec;
+          font-size: 16px; padding: 10px 0; }
+  input::placeholder { color: #9b9b9b; }
+  button.mic, button.send { width: 38px; height: 38px; border-radius: 50%; border: 0; flex: none;
+                            cursor: pointer; display: grid; place-items: center; font-size: 17px; }
+  button.mic { background: none; color: #d9d9d9; }
+  button.mic:hover { background: #424242; }
+  button.mic.listening { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  button.send { background: #ececec; color: #171717; font-weight: 800; }
+  button.send:active, button.mic:active { transform: scale(.94); }
+  .note { text-align: center; font-size: 12px; color: #9b9b9b; padding-top: 8px; }
+  #voiceStatus { font-size: 12px; color: #9b9b9b; }
+  @media (max-width: 768px) {
+    #sidebar { position: fixed; z-index: 20; height: 100dvh; left: 0; top: 0;
+               transform: translateX(-100%); transition: transform .2s; }
+    #sidebar.open { transform: none; box-shadow: 0 0 60px rgba(0,0,0,.6); }
+    #menuBtn { display: block; }
+  }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="brand"><div class="logo">A</div> Arivu AI</div>
+  <button id="newChat" type="button">✎&nbsp; New chat</button>
+  <div class="side-label">Recent</div>
+  <div id="recent"></div>
+  <div class="spacer"></div>
+  <div class="profile"><div class="avatar">S</div><div>Sreejith<br><span style="color:#9b9b9b;font-size:12px">Scratch AI · Tanglish</span></div></div>
+</aside>
+<div id="main">
+  <div id="topbar">
+    <button id="menuBtn" type="button" title="Menu">☰</button>
+    <div id="modelName">Arivu AI <span>v15 ▾</span></div>
+    <button id="voiceToggle" type="button">🔊 Voice reply: OFF</button>
+  </div>
+  <div id="chat"><div class="wrap" id="wrap">
+    <div id="empty">
+      <h1>Enna help venum, Sreejith?</h1>
+      <p>Animals, birds, plants, science, maths, food, engineering, nursing, doctors — ella subject-um kelu.<br>
+         “weather chennai” · “innaiku update” · “maths solve pannu 25*4” · “pdf ready pannu python” ·<br>
+         “notes ready pannu photosynthesis” · “ppt ready pannu india” · “website create pannu my shop”</p>
+    </div>
+  </div></div>
+  <div id="composer">
+    <form id="form">
+      <input id="input" placeholder="Arivu kitta kelu..." autocomplete="off" enterkeyhint="send">
+      <span id="voiceStatus"></span>
+      <button class="mic" id="mic" type="button" title="Voice la kelu">🎤</button>
+      <button class="send" id="send" type="button" title="Send">↑</button>
+    </form>
+    <div class="note">Arivu AI scratch model — sila badhil thappa irukalam. Mukkiyamana vishayathula check pannu.</div>
+  </div>
+</div>
+
+<script>
+const DATA = /*__ARIVU_DATA__*/null;
+const { d, heads, layers, block, ffn } = DATA.config;
+const headDim = d / heads;
+const vocab = DATA.vocab;
+const index = {}; vocab.forEach((t, i) => index[t] = i);
+const START = index["<start>"], END = index["<end>"], UNK = index["<unk>"];
+
+// decode base64 float32 weights
+const P = {};
+for (const name in DATA.weights) {
+  const bin = atob(DATA.weights[name]);
+  const buf = new ArrayBuffer(bin.length);
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  P[name] = { data: new Float32Array(buf), shape: DATA.shapes[name] };
+}
+
+// ---------- BPE tokenizer (same as Python bpe.py) ----------
+const EOW = "</w>";
+function tokenize(text) { return text.toLowerCase().match(/[a-z0-9]+/g) || []; }
+function encodeWord(word) {
+  let symbols = word.split("").concat([EOW]);
+  for (const [a, b] of DATA.merges) {
+    const merged = []; let i = 0;
+    while (i < symbols.length) {
+      if (i < symbols.length - 1 && symbols[i] === a && symbols[i + 1] === b) {
+        merged.push(a + b); i += 2;
+      } else { merged.push(symbols[i]); i += 1; }
+    }
+    symbols = merged;
+    if (symbols.length === 1) break;
+  }
+  return symbols;
+}
+function encode(text) {
+  const out = [];
+  for (const w of tokenize(text)) for (const t of encodeWord(w)) out.push(index[t] ?? UNK);
+  return out;
+}
+function decode(ids) {
+  return ids.map(i => vocab[i]).join("").split(EOW).join(" ").trim();
+}
+
+// ---------- Transformer forward (same maths as transformer.py) ----------
+function linear(x, T, inD, W, b, outD) {
+  const out = new Float32Array(T * outD);
+  for (let t = 0; t < T; t++)
+    for (let j = 0; j < outD; j++) {
+      let s = b.data[j];
+      for (let i = 0; i < inD; i++) s += x[t * inD + i] * W.data[i * outD + j];
+      out[t * outD + j] = s;
+    }
+  return out;
+}
+function layernorm(x, T, g, b) {
+  const out = new Float32Array(T * d);
+  for (let t = 0; t < T; t++) {
+    let mu = 0; for (let i = 0; i < d; i++) mu += x[t * d + i]; mu /= d;
+    let va = 0; for (let i = 0; i < d; i++) { const z = x[t * d + i] - mu; va += z * z; } va /= d;
+    const inv = 1 / Math.sqrt(va + 1e-5);
+    for (let i = 0; i < d; i++) out[t * d + i] = g.data[i] * (x[t * d + i] - mu) * inv + b.data[i];
+  }
+  return out;
+}
+function forward(seq) {
+  const T = seq.length;
+  let x = new Float32Array(T * d);
+  for (let t = 0; t < T; t++)
+    for (let i = 0; i < d; i++)
+      x[t * d + i] = P.tok_emb.data[seq[t] * d + i] + P.pos_emb.data[t * d + i];
+  for (let L = 0; L < layers; L++) {
+    const h = layernorm(x, T, P[`l${L}_ln1_g`], P[`l${L}_ln1_b`]);
+    const q = linear(h, T, d, P[`l${L}_wq`], P[`l${L}_wq_b`], d);
+    const k = linear(h, T, d, P[`l${L}_wk`], P[`l${L}_wk_b`], d);
+    const v = linear(h, T, d, P[`l${L}_wv`], P[`l${L}_wv_b`], d);
+    const concat = new Float32Array(T * d);
+    const scale = 1 / Math.sqrt(headDim);
+    for (let hd = 0; hd < heads; hd++)
+      for (let t = 0; t < T; t++) {
+        const scores = [];
+        let mx = -1e30;
+        for (let s = 0; s <= t; s++) {
+          let sc = 0;
+          for (let i = 0; i < headDim; i++)
+            sc += q[t * d + hd * headDim + i] * k[s * d + hd * headDim + i];
+          sc *= scale; scores.push(sc); if (sc > mx) mx = sc;
+        }
+        let sum = 0; const exps = scores.map(sc => { const e = Math.exp(sc - mx); sum += e; return e; });
+        for (let i = 0; i < headDim; i++) {
+          let acc = 0;
+          for (let s = 0; s <= t; s++) acc += (exps[s] / sum) * v[s * d + hd * headDim + i];
+          concat[t * d + hd * headDim + i] = acc;
+        }
+      }
+    const attnOut = linear(concat, T, d, P[`l${L}_wo`], P[`l${L}_wo_b`], d);
+    for (let i = 0; i < T * d; i++) x[i] += attnOut[i];
+    const h2 = layernorm(x, T, P[`l${L}_ln2_g`], P[`l${L}_ln2_b`]);
+    const hidden = linear(h2, T, d, P[`l${L}_w1`], P[`l${L}_b1`], ffn);
+    for (let i = 0; i < hidden.length; i++) if (hidden[i] < 0) hidden[i] = 0;
+    const mlpOut = linear(hidden, T, ffn, P[`l${L}_w2`], P[`l${L}_b2`], d);
+    for (let i = 0; i < T * d; i++) x[i] += mlpOut[i];
+  }
+  const xf = layernorm(x, T, P.lnf_g, P.lnf_b);
+  const last = xf.slice((T - 1) * d, T * d);
+  return linear(last, 1, d, P.lm_head, P.lm_b, vocab.length);
+}
+
+function generate(prompt, temperature = 0.15) {
+  let seq = [START].concat(encode(prompt));
+  const out = [];
+  for (let n = 0; n < 40; n++) {
+    const logits = forward(seq.slice(-block));
+    logits[START] = -1e30; logits[UNK] = -1e30;
+    const probs = Array.from(logits, z => Math.exp(z / temperature - Math.max(...logits) / temperature));
+    const top = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]).slice(0, 8);
+    const sum = top.reduce((s, [p]) => s + p, 0);
+    let r = Math.random() * sum, pick = top[0][1];
+    for (const [p, i] of top) { r -= p; if (r <= 0) { pick = i; break; } }
+    if (pick === END) break;
+    out.push(pick); seq.push(pick);
+  }
+  return decode(out);
+}
+
+function ask(text) {
+  let t = text.trim().toLowerCase();
+  // spelling variants normal chat la varum - model puriyura madhiri maathu
+  const fix = { saptiya: "saaptiya", epdi: "eppadi", epadi: "eppadi",
+                solra: "sollura", panra: "panra", pandra: "panra",
+                seira: "seiyura", irukiya: "iruka", pudikuma: "pudikuma",
+                pidikum: "pudikum", theriyuma: "theriyuma", venam: "vendaam",
+                seri: "sari", okva: "ok", ennaa: "enna", solluda: "sollu" };
+  t = t.split(" ").map(w => fix[w] || w).join(" ");
+  const clean = t.replace(/\?+$/, "");
+  const questionWords = ["enna", "eppadi", "yaaru", "enga", "eppo", "evlo", "yen",
+                         "pudikuma", "theriyuma", "mudiyuma", "venum", "iruka",
+                         "sollu", "kodu", "ah"];
+  const isQuestion = t.startsWith("kelvi") || t.endsWith("?") ||
+    clean.split(" ").length <= 4 ||
+    clean.split(" ").some(w => questionWords.includes(w));
+  if (isQuestion) {
+    const prompt = t.startsWith("kelvi") ? clean : "kelvi " + clean + " badhil";
+    return generate(prompt) || "Puriyala da, vera madhiri kelu.";
+  }
+  // statement: Arivu continues your sentence like a chat reply
+  const reply = generate(clean);
+  if (reply && reply.split(" ").length >= 2) return reply;
+  return generate("kelvi " + clean + " badhil") || "Puriyala da, vera madhiri kelu.";
+}
+
+// ---------- chat UI ----------
+const chat = document.getElementById("chat");
+const wrap = document.getElementById("wrap");
+function addMsg(text, who) {
+  const empty = document.getElementById("empty");
+  if (empty) empty.remove();
+  const div = document.createElement("div");
+  div.className = "msg " + who; div.textContent = text;
+  wrap.appendChild(div); chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+document.getElementById("menuBtn").onclick = () =>
+  document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("newChat").onclick = () => location.reload();
+
+// ---------- live tools (internet venum; model scratch dhaan) ----------
+const WMO = {0:"clear sky, veyil",1:"mostly clear",2:"partly cloudy, megam",3:"cloudy, megam moodiruku",
+ 45:"fog, pani",48:"fog, pani",51:"light drizzle, siri mazhai",53:"drizzle, siri mazhai",55:"drizzle, siri mazhai",
+ 61:"light rain, mazhai",63:"rain, mazhai",65:"heavy rain, periya mazhai",71:"snow",73:"snow",75:"snow",
+ 80:"rain showers, mazhai",81:"rain showers, mazhai",82:"violent rain, periya mazhai",
+ 95:"thunderstorm, idi mazhai",96:"thunderstorm, idi mazhai",99:"thunderstorm, idi mazhai"};
+async function weatherReport(city) {
+  city = (city || "Chennai").trim() || "Chennai";
+  const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(city))).json();
+  if (!g.results || !g.results.length) return city + " kandupidika mudiyala da, vera city name sollu.";
+  const p = g.results[0];
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.latitude + "&longitude=" + p.longitude +
+    "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
+    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1";
+  const w = await (await fetch(url)).json();
+  if (w.error || !w.current) return "Weather service ippo busy da (" + (w.reason || "error") + "). Konja neram kalichi thirumba kelu.";
+  const c = w.current, d = w.daily;
+  return "🌦️ " + p.name + " weather ippo: " + c.temperature_2m + "°C, " + (WMO[c.weather_code] || "code " + c.weather_code) +
+    ". Humidity " + c.relative_humidity_2m + "%, kaathu " + c.wind_speed_10m + " km/h. Innaiku max " +
+    d.temperature_2m_max[0] + "°C, min " + d.temperature_2m_min[0] + "°C, mazhai chance " +
+    (d.precipitation_probability_max[0] ?? "-") + "%. (Live: Open-Meteo)";
+}
+async function dailyUpdate() {
+  const now = new Date();
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  let out = "📅 Innaiku " + days[now.getDay()] + ", " + now.toLocaleDateString("en-IN") +
+    ", time " + now.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"}) + ".\n";
+  try { out += await weatherReport("Chennai") + "\n"; } catch (e) {}
+  try {
+    const mm = String(now.getMonth() + 1).padStart(2, "0"), dd = String(now.getDate()).padStart(2, "0");
+    const r = await (await fetch("https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/" + mm + "/" + dd)).json();
+    const items = (r.selected || []).slice(0, 3).map(x => "• " + x.year + ": " + x.text);
+    if (items.length) out += "🗞️ Indha naal varalaatril:\n" + items.join("\n");
+  } catch (e) {}
+  return out.trim();
+}
+async function infoSearch(query) {
+  query = query.trim();
+  if (!query) return "Enna pathi information venum nu sollu da. Example: 'google la python pathi sollu'";
+  // DuckDuckGo instant answer (Google madhiri quick information)
+  try {
+    const d = await (await fetch("https://api.duckduckgo.com/?format=json&no_html=1&q=" + encodeURIComponent(query))).json();
+    if (d.AbstractText) return "🔎 " + (d.Heading || query) + ": " + d.AbstractText + (d.AbstractURL ? "\nSource: " + d.AbstractURL : "");
+    if (d.Answer) return "🔎 " + d.Answer;
+  } catch (e) {}
+  // Wikipedia search fallback (Tamil apram English)
+  for (const lang of ["ta", "en"]) {
+    try {
+      const s = await (await fetch("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(query))).json();
+      const hit = s.query && s.query.search && s.query.search[0];
+      if (hit) {
+        const sum = await (await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title))).json();
+        if (sum.extract) return "🔎 " + hit.title + ": " + sum.extract.slice(0, 600) +
+          "\nSource: https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(hit.title);
+      }
+    } catch (e) {}
+  }
+  return "'" + query + "' pathi information kandupidika mudiyala da. Internet iruka nu check pannu, illa vera word la kelu.";
+}
+// ---------- maths solver ----------
+function mathsSolve(t) {
+  let m = t.match(/(\d+(?:\.\d+)?)\s*(?:la|oda|of)?\s*(\d+(?:\.\d+)?)\s*(?:percent|%)/);
+  if (m && /(percent|%)/.test(t)) {
+    const a = parseFloat(m[1]), b = parseFloat(m[2]);
+    const pct = t.indexOf("%") >= 0 || /percent/.test(t.slice(t.indexOf(m[2])));
+    const ans = (a * b) / 100;
+    return "🧮 " + a + " la " + b + "% = " + a + " × " + b + " ÷ 100 = **" + ans + "**";
+  }
+  m = t.match(/square root\s*(?:of)?\s*(\d+(?:\.\d+)?)/);
+  if (m) return "🧮 √" + m[1] + " = **" + Math.sqrt(parseFloat(m[1])) + "**";
+  const expr = t.replace(/maths|problem|solve|pannu|evlo|answer|calculate|kodu/g, " ")
+    .replace(/plus/g, "+").replace(/minus/g, "-").replace(/times|multiply/g, "*")
+    .replace(/divide|by/g, "/").replace(/x/g, "*").trim();
+  if (/^[\d\s+\-*/().%]+$/.test(expr) && /\d/.test(expr) && /[+\-*/]/.test(expr)) {
+    try {
+      const ans = Function('"use strict"; return (' + expr.replace(/%/g, "/100") + ")")();
+      if (typeof ans === "number" && isFinite(ans))
+        return "🧮 " + expr.replace(/\s+/g, " ") + " = **" + Math.round(ans * 1e10) / 1e10 + "**";
+    } catch (e) {}
+  }
+  return null;
+}
+// ---------- document maker: pdf / notes / ppt / excel / word ----------
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: type || "text/plain" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = src;
+    s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    setTimeout(rej, 10000);
+  });
+}
+async function makeDocument(kind, topic) {
+  topic = (topic || "Arivu AI notes").trim();
+  let body = "";
+  try { body = await infoSearch(topic); } catch (e) {}
+  if (!body || body.includes("kandupidika mudiyala"))
+    body = ask(topic + " pathi sollu");
+  const title = topic.replace(/\b\w/g, c => c.toUpperCase());
+  const points = body.replace(/^🔎\s*/, "").split(/(?<=[.!?])\s+/).filter(x => x.trim().length > 8).slice(0, 10);
+  const fileBase = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "arivu";
+  if (kind === "notes") {
+    download(fileBase + "-notes.txt", title + " - Notes\n" + "=".repeat(30) + "\n\n" +
+      points.map((p, i) => (i + 1) + ". " + p).join("\n\n") + "\n\nReady by Arivu AI");
+    return "📝 " + title + " notes ready da, download aagum paar.";
+  }
+  if (kind === "word") {
+    download(fileBase + ".doc",
+      "<html><head><meta charset='utf-8'></head><body><h1>" + title + "</h1>" +
+      points.map(p => "<p>" + p + "</p>").join("") + "<p><i>Ready by Arivu AI</i></p></body></html>",
+      "application/msword");
+    return "📄 " + title + " Word file ready da, download aagum paar.";
+  }
+  if (kind === "excel") {
+    const rows = [["Topic", "Point"]].concat(points.map((p, i) => [title + " " + (i + 1), p.replace(/"/g, '""')]));
+    download(fileBase + ".csv", rows.map(r => '"' + r.join('","') + '"').join("\n"), "text/csv");
+    return "📊 " + title + " Excel (CSV) file ready da, Excel la open pannalam.";
+  }
+  if (kind === "pdf") {
+    try {
+      if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      const doc = new window.jspdf.jsPDF();
+      doc.setFontSize(18); doc.text(title, 14, 20);
+      doc.setFontSize(12);
+      doc.text(doc.splitTextToSize(points.join("\n\n"), 180), 14, 32);
+      doc.save(fileBase + ".pdf");
+      return "📕 " + title + " PDF ready da, download aagum paar.";
+    } catch (e) {
+      download(fileBase + "-notes.txt", title + "\n\n" + points.join("\n\n"));
+      return "PDF library load aagala (internet check pannu), notes file kuduthiruken da.";
+    }
+  }
+  if (kind === "ppt") {
+    try {
+      if (!window.PptxGenJS) await loadScript("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js");
+      const pptx = new window.PptxGenJS();
+      let slide = pptx.addSlide();
+      slide.addText(title, { x: 0.5, y: 2, w: 9, fontSize: 36, bold: true });
+      slide.addText("Ready by Arivu AI", { x: 0.5, y: 3.2, w: 9, fontSize: 16 });
+      points.slice(0, 6).forEach((p, i) => {
+        slide = pptx.addSlide();
+        slide.addText(title + " - " + (i + 1), { x: 0.5, y: 0.4, w: 9, fontSize: 24, bold: true });
+        slide.addText(p, { x: 0.5, y: 1.4, w: 9, fontSize: 18 });
+      });
+      await pptx.writeFile({ fileName: fileBase + ".pptx" });
+      return "📽️ " + title + " PPT ready da, download aagum paar.";
+    } catch (e) {
+      download(fileBase + "-slides.html",
+        "<html><body style='font-family:sans-serif'><h1>" + title + "</h1>" +
+        points.map(p => "<section style='page-break-after:always'><p>" + p + "</p></section>").join("") + "</body></html>",
+        "text/html");
+      return "PPT library load aagala (internet check pannu), slides HTML file kuduthiruken da.";
+    }
+  }
+  return null;
+}
+function makeWebsite(kind, name) {
+  name = (name || "My Website").trim().replace(/\b\w/g, c => c.toUpperCase());
+  const html = "<!DOCTYPE html>\n<html><head><meta charset='utf-8'>" +
+    "<meta name='viewport' content='width=device-width,initial-scale=1'><title>" + name + "</title>" +
+    "<style>body{font-family:system-ui;margin:0;background:#111;color:#fff}" +
+    "header{padding:60px 20px;text-align:center;background:linear-gradient(135deg,#7c3aed,#db2777)}" +
+    "section{max-width:800px;margin:auto;padding:30px 20px;line-height:1.7}" +
+    "button{background:#f59e0b;border:0;padding:12px 24px;border-radius:999px;font-size:16px;cursor:pointer}</style></head>" +
+    "<body><header><h1>" + name + "</h1><p>Welcome to " + name + "</p>" +
+    "<button onclick=\"alert('Vanakkam!')\">Click pannu</button></header>" +
+    "<section><h2>About</h2><p>Indha " + kind + " Arivu AI create pannadhu. Inga un content ezhudhu.</p>" +
+    "<h2>Services</h2><p>Service 1 · Service 2 · Service 3</p>" +
+    "<h2>Contact</h2><p>Email: un@email.com</p></section></body></html>";
+  download(name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".html", html, "text/html");
+  return "🌐 " + name + " " + kind + " ready da! HTML file download aagum, browser la open panni paaru. Content maatha andha file edit pannu.";
+}
+async function liveTool(text) {
+  const t = text.trim().toLowerCase();
+  const doc = t.match(/\b(pdf|notes|ppt|excel|word)\b.*?(?:ready|create|make|pannu|kodu)?\s*(?:pannu|kodu)?\s*(.*)$/);
+  if (doc && /(ready|create|make|pannu|kodu)/.test(t)) {
+    const topic = (doc[2] || "").replace(/\b(ready|create|make|pannu|kodu|la|pathi|for|about)\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+    return makeDocument(doc[1], topic || "Arivu AI");
+  }
+  const web = t.match(/\b(website|app)\b\s*(?:create|ready|make)?\s*(?:pannu)?\s*(.*)$/);
+  if (web && /(create|ready|make)/.test(t)) return makeWebsite(web[1], web[2]);
+  const maths = mathsSolve(t);
+  if (maths) return maths;
+  if (/\b(weather|mazhai|temperature|veyil|climate)\b/.test(t)) {
+    const city = t.replace(/\b(weather|mazhai|temperature|veyil|climate|report|innaiku|ippo|eppadi|iruku|la|sollu|enna)\b/g, " ").replace(/\s+/g, " ").trim();
+    return weatherReport(city || "Chennai");
+  }
+  if (/\b(news|update|updates)\b/.test(t) || t.includes("innaiku enna") || t.includes("day to day") || t.includes("daily")) {
+    return dailyUpdate();
+  }
+  const m = t.match(/^(?:google|search|information|info)\s*(?:la|pathi)?\s*(.*?)(?:\s+pathi)?\s*(?:sollu)?$/);
+  if (m && /^(google|search|information|info)\b/.test(t)) return infoSearch(m[1]);
+  return null;
+}
+let voiceReply = false;
+const voiceToggle = document.getElementById("voiceToggle");
+const voiceStatus = document.getElementById("voiceStatus");
+voiceToggle.onclick = () => {
+  voiceReply = !voiceReply;
+  voiceToggle.textContent = voiceReply ? "🔊 Voice reply: ON" : "🔊 Voice reply: OFF";
+  if (!voiceReply && window.speechSynthesis) speechSynthesis.cancel();
+};
+function speak(text) {
+  if (!voiceReply || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ta-IN"; u.rate = 0.95;
+  const voices = speechSynthesis.getVoices();
+  const ta = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ta"));
+  if (ta) u.voice = ta;
+  speechSynthesis.speak(u);
+}
+function submit() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  const recent = document.getElementById("recent");
+  if (recent && !recent.children.length) {
+    const item = document.createElement("div");
+    item.className = "side-item"; item.textContent = text;
+    recent.appendChild(item);
+  }
+  addMsg(text, "me");
+  const wait = addMsg("Yosikiren...", "ai");
+  setTimeout(async () => {
+    try {
+      let answer = null;
+      try { answer = await liveTool(text); } catch (e) {
+        answer = "Live information edukka mudiyala da, internet check pannu.";
+      }
+      if (answer === null) answer = ask(text);
+      wait.textContent = answer;
+      speak(answer);
+    } catch (err) {
+      wait.textContent = "Error vandhuchu, thirumba try pannu.";
+    }
+    chat.scrollTop = chat.scrollHeight;
+    input.focus();
+  }, 30);
+}
+document.getElementById("send").addEventListener("click", submit);
+document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); submit(); });
+document.getElementById("input").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submit(); }
+});
+// Voice input (Web Speech API - Chrome)
+const micBtn = document.getElementById("mic");
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  micBtn.onclick = () => { voiceStatus.textContent = "Indha browser la voice input illa, Chrome use pannu"; };
+} else {
+  const rec = new SR();
+  rec.lang = "ta-IN"; rec.interimResults = false;
+  rec.onresult = e => {
+    const said = e.results[0][0].transcript;
+    document.getElementById("input").value = said;
+    voiceStatus.textContent = "";
+    submit();
+  };
+  rec.onerror = () => { micBtn.classList.remove("listening"); voiceStatus.textContent = "Voice puriyala, thirumba pesu"; };
+  rec.onend = () => micBtn.classList.remove("listening");
+  micBtn.onclick = () => {
+    try { rec.start(); micBtn.classList.add("listening"); voiceStatus.textContent = "Pesu... kekuren"; }
+    catch (err) { voiceStatus.textContent = "Mic permission kodu"; }
+  };
+}
+</script>
+</body>
+</html>

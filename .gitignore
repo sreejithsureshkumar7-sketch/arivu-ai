@@ -1,0 +1,6 @@
+*.npz
+*.pt
+corpus_*.txt
+tawiki*.bz2
+*.log
+__pycache__/
