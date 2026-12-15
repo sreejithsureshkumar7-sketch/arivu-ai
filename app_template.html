@@ -32,7 +32,8 @@
              padding: 6px 8px; cursor: pointer; border-radius: 8px; }
   #modelName { font-size: 17px; font-weight: 600; color: #ececec; padding: 6px 10px; border-radius: 10px; }
   #modelName span { color: #9b9b9b; font-weight: 400; }
-  #voiceToggle { margin-left: auto; background: none; border: 1px solid #424242; color: #d9d9d9;
+  #brainToggle { margin-left: auto; background: none; border: 1px solid #424242; color: #d9d9d9; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; }
+  #voiceToggle { background: none; border: 1px solid #424242; color: #d9d9d9;
                  border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; }
   #voiceToggle:hover { background: #2f2f2f; }
   #chat { flex: 1; overflow-y: auto; padding: 10px 16px 20px; }
@@ -159,6 +160,7 @@
     <button id="menuBtn" type="button" title="Menu">☰</button>
     <div id="modelName">Arivu AI <span>v15 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
+    <button id="brainToggle" type="button">🧠 Brain: ON</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: OFF</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
@@ -642,6 +644,21 @@ async function examNotes(topic) {
 }
 
 
+
+// ---------- ready brain mode ----------
+let brainOn = localStorage.getItem("arivu_brain") !== "off";
+async function brainAsk(text) {
+  const name = arivuMemory.peru || "friend";
+  const prompt = "You are Arivu AI, a friendly AI created by Sreejith. " +
+    "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
+    "short and clear, like a helpful friend. Understand the question first, then answer that exact question. " +
+    "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
+  const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
+  if (!r.ok) throw new Error("brain busy");
+  const ans = (await r.text()).trim();
+  if (!ans || ans.length < 2 || ans.startsWith("{")) throw new Error("brain empty");
+  return ans;
+}
 // ---------- Muse madhiri helper: plan / letter / essay ----------
 function helperTool(text) {
   const t = text.toLowerCase().trim();
@@ -766,8 +783,15 @@ async function liveTool(text) {
   }
   const m = t.match(/^(?:google|search|information|info)\s*(?:la|pathi)?\s*(.*?)(?:\s+pathi)?\s*(?:sollu)?$/);
   if (m && /^(google|search|information|info)\b/.test(t)) return infoSearch(m[1]);
+  if (brainOn && navigator.onLine !== false) {
+    try { return await brainAsk(text); } catch (e) { return null; }
+  }
   return null;
 }
+const brainToggle = document.getElementById("brainToggle");
+function renderBrain() { brainToggle.textContent = brainOn ? "🧠 Brain: ON" : "🧠 Brain: OFF"; }
+brainToggle.onclick = () => { brainOn = !brainOn; localStorage.setItem("arivu_brain", brainOn ? "on" : "off"); renderBrain(); };
+renderBrain();
 let voiceReply = false;
 const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
