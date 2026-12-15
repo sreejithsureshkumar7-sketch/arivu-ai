@@ -641,6 +641,46 @@ async function examNotes(topic) {
   return out + "\n\n📥 Notes file download-um aayiduchu da.";
 }
 
+
+// ---------- Muse madhiri helper: plan / letter / essay ----------
+function helperTool(text) {
+  const t = text.toLowerCase().trim();
+  const name = arivuMemory.peru || "friend";
+  let m = t.match(/plan\s*(?:pannu|ready pannu)?\s*(.*)$/);
+  if (t.startsWith("plan") && m) {
+    const goal = m[1] || "un goal";
+    return "Sari " + name + ", " + goal + " ku plan ready:\n" +
+      "1. Goal clear pannu - enna venum nu ezhudhu\n" +
+      "2. Chinna chinna step-ah pirichuko\n" +
+      "3. Daily oru step mudichidu, miss pannaadha\n" +
+      "4. Problem vandha enakku sollu, vera vazhi thedalam\n" +
+      "5. Mudinja apram check pannu, next goal edu\n" +
+      "First step ippove start pannalama?";
+  }
+  m = t.match(/(?:letter|kadidham)\s*(?:ezhudhu|ready pannu)?\s*(.*)$/);
+  if ((t.includes("letter") || t.includes("kadidham")) && m) {
+    return "Letter ready " + name + ":\n\nRespected Sir/Madam,\n\n" +
+      "Subject: " + (m[1] || "Request") + "\n\n" +
+      "I am writing to request your kind consideration regarding the above matter. " +
+      "I shall be grateful for your support and guidance.\n\n" +
+      "Thanking you,\nYours faithfully,\n" + name;
+  }
+  m = t.match(/essay\s*(?:ezhudhu|ready pannu)?\s*(?:about\s*)?(.*)$/);
+  if (t.includes("essay") && m) {
+    const topic = m[1] || "this topic";
+    return topic.replace(/\b\w/g, c => c.toUpperCase()) + " - Essay:\n\n" +
+      topic + " is very important in our life. It helps us learn, grow and become better. " +
+      "Everyone should understand its value and use it in the right way. " +
+      "With hard work and good habits, we can succeed. In conclusion, " + topic +
+      " plays a great role in our future.";
+  }
+  if (t.includes("enna panna lam") || t.includes("enna pannalam") || t.includes("idea kodu")) {
+    return name + ", idea list:\n1. Pudhu skill kathuko (coding/design)\n" +
+      "2. Friend kooda project pannu\n3. Exam notes ready panni padichidu\n" +
+      "4. En kitta kelvi kelu, naan explain pandren\nEdhu first pannalam?";
+  }
+  return null;
+}
 // ---------- chat nyabagam (memory) ----------
 let arivuMemory = {};
 try { arivuMemory = JSON.parse(localStorage.getItem("arivu_memory") || "{}"); } catch (e) {}
@@ -689,6 +729,8 @@ function memoryTool(text) {
 }
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
+  const help = helperTool(text);
+  if (help) return help;
   const mem = memoryTool(text);
   if (mem) return mem;
   const factQ = t.match(/^(?:what is|who is|when is|where is|(.+?) na enna|(.+?) yaaru|(.+?) eppo|(.+?) enga)\b/);
