@@ -385,14 +385,24 @@ function addFeedback(div, answer) {
   const up = document.createElement("button"); up.className = "fbBtn"; up.textContent = "👍 Correct";
   const down = document.createElement("button"); down.className = "fbBtn"; down.textContent = "👎 Problem";
   up.onclick = () => { up.textContent = "👍 Thanks!"; down.remove(); };
-  down.onclick = () => {
-    const title = encodeURIComponent("Arivu problem: " + lastQuestion.slice(0, 60));
-    const body = encodeURIComponent(
-      "Kelvi: " + lastQuestion + "\n\nArivu badhil: " + answer +
-      "\n\nProblem enna / correct badhil enna nu inga ezhudhunga:\n");
-    window.open("https://github.com/sreejithsureshkumar7-sketch/arivu-ai/issues/new?title=" +
-      title + "&body=" + body, "_blank");
-    down.textContent = "👎 Feedback open aayiduchu";
+  down.onclick = async () => {
+    down.textContent = "👎 Anupuren...";
+    try {
+      await fetch("https://formsubmit.co/ajax/sreejithsureshkumar7@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: "Arivu AI problem report",
+          kelvi: lastQuestion,
+          arivu_badhil: answer,
+          time: new Date().toLocaleString("en-IN")
+        })
+      });
+      down.textContent = "👎 Problem Sreejith-ku poayiduchu, thanks!";
+    } catch (e) {
+      down.textContent = "👎 Anupa mudiyala, internet check pannu";
+    }
+    up.remove();
   };
   row.appendChild(up); row.appendChild(down); div.appendChild(row);
 }
