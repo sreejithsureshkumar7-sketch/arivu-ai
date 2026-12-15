@@ -653,6 +653,18 @@ async function brainAsk(text) {
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
     "short and clear, like a helpful friend. Understand the question first, then answer that exact question. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
+  const gkey = localStorage.getItem("arivu_gemini_key");
+  if (gkey) {
+    const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + gkey, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    if (gr.ok) {
+      const gd = await gr.json();
+      const gans = (gd.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+      if (gans) return gans;
+    }
+  }
   const r = await fetch("https://text.pollinations.ai/openai", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: "openai-fast",
@@ -886,6 +898,13 @@ if (!SR) {
   <p style="color:#9b9b9b;font-size:12px;margin-top:16px;line-height:1.6">
     App tap panna andha app / website open aagum. First time un account login panna ketkum,
     apram direct-ah use pannalam. Arivu un password paakathu, save-um pannaadhu.</p>
+  <h3>Gemini API Key (optional, brain fast aagum)</h3>
+  <div style="display:flex;gap:8px">
+    <input id="geminiKey" type="password" placeholder="Gemini API key paste pannu"
+      style="flex:1;background:#1f1f1f;border:1px solid #424242;border-radius:12px;color:#ececec;padding:10px 12px">
+    <button id="saveKey" class="fbBtn" style="border:1px solid #424242;background:#333;color:#ececec;border-radius:12px;padding:10px 16px;cursor:pointer">Save</button>
+  </div>
+  <p style="color:#9b9b9b;font-size:12px;margin-top:8px">Key un phone-laye save aagum, yarukum pogadhu. Free key: aistudio.google.com/apikey</p>
 </div></div>
 <script>
 const GOOGLE_APPS = [
@@ -920,6 +939,11 @@ function renderApps(id, apps) {
   });
 }
 renderApps("googleApps", GOOGLE_APPS);
+document.getElementById("geminiKey").value = localStorage.getItem("arivu_gemini_key") || "";
+document.getElementById("saveKey").onclick = () => {
+  localStorage.setItem("arivu_gemini_key", document.getElementById("geminiKey").value.trim());
+  document.getElementById("saveKey").textContent = "Saved ✓";
+};
 renderApps("metaApps", META_APPS);
 const appsPanel = document.getElementById("appsPanel");
 document.getElementById("appsBtn").onclick = () => appsPanel.classList.add("open");
