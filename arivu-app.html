@@ -538,55 +538,8 @@ async function makeDocument(kind, topic) {
   if (kind === "word") {
     download(fileBase + ".doc",
       "<html><head><meta charset='utf-8'></head><body><h1>" + title + "</h1>" +
-      points.map(p => "<p>" + p + "</p>").join("") + "<p><i>Ready by Arivu AI</i></p>
-<div id="appsPanel"><div class="appsSheet">
-  <h3>Google Apps</h3>
-  <div class="appsGrid" id="googleApps"></div>
-  <h3>Meta Apps</h3>
-  <div class="appsGrid" id="metaApps"></div>
-  <p style="color:#9b9b9b;font-size:12px;margin-top:16px;line-height:1.6">
-    App tap panna andha app / website open aagum. First time un account login panna ketkum,
-    apram direct-ah use pannalam. Arivu un password paakathu, save-um pannaadhu.</p>
-</div></div>
-<script>
-const GOOGLE_APPS = [
-  ["Gmail", "M", "#ea4335", "https://mail.google.com"],
-  ["Drive", "▲", "#34a853", "https://drive.google.com"],
-  ["Docs", "≡", "#4285f4", "https://docs.google.com"],
-  ["Sheets", "▦", "#0f9d58", "https://sheets.google.com"],
-  ["Slides", "▣", "#f4b400", "https://slides.google.com"],
-  ["Calendar", "31", "#4285f4", "https://calendar.google.com"],
-  ["Maps", "◎", "#ea4335", "https://maps.google.com"],
-  ["YouTube", "▶", "#ff0000", "https://www.youtube.com"],
-  ["Photos", "✿", "#fbbc04", "https://photos.google.com"],
-  ["Meet", "▷", "#00832d", "https://meet.google.com"],
-  ["Translate", "文", "#4285f4", "https://translate.google.com"],
-  ["Search", "G", "#4285f4", "https://www.google.com"]
-];
-const META_APPS = [
-  ["WhatsApp", "✆", "#25d366", "https://web.whatsapp.com"],
-  ["Instagram", "◎", "#e1306c", "https://www.instagram.com"],
-  ["Facebook", "f", "#1877f2", "https://www.facebook.com"],
-  ["Messenger", "➤", "#0084ff", "https://www.messenger.com"],
-  ["Threads", "@", "#000000", "https://www.threads.net"]
-];
-function renderApps(id, apps) {
-  const grid = document.getElementById(id);
-  apps.forEach(([name, icon, color, url]) => {
-    const a = document.createElement("a");
-    a.className = "appTile"; a.href = url; a.target = "_blank"; a.rel = "noopener";
-    a.innerHTML = '<span class="ic" style="background:' + color + '">' + icon + '</span>' + name;
-    grid.appendChild(a);
-  });
-}
-renderApps("googleApps", GOOGLE_APPS);
-renderApps("metaApps", META_APPS);
-const appsPanel = document.getElementById("appsPanel");
-document.getElementById("appsBtn").onclick = () => appsPanel.classList.add("open");
-appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remove("open"); };
-</script>
-</body></html>",
-      "application/msword");
+      points.map(p => "<p>" + p + "</p>").join("") + "<p><i>Ready by Arivu AI</i></p>"+
+      "</body></html>", "application/msword");
     return "📄 " + title + " Word file ready da, download aagum paar.";
   }
   if (kind === "excel") {
@@ -661,8 +614,33 @@ async function imageCreate(prompt) {
            text: "🎨 " + prompt + " image ready da!\nPhoto: " + (hit.title || prompt) +
                  (hit.creator ? " by " + hit.creator : "") + " (Openverse, free license)" };
 }
+
+// ---------- exam notes ----------
+async function examNotes(topic) {
+  topic = (topic || "").trim();
+  if (!topic) return "Endha topic exam notes venum nu sollu da. Example: 'exam notes photosynthesis'";
+  let info = "";
+  try { info = await infoSearch(topic); } catch (e) {}
+  if (!info || info.length < 80 || info.includes("kandupidika mudiyala")) info = ask(topic + " pathi sollu") + ". " + ask(topic + " na enna") + ".";
+  const sentences = info.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/)
+    .map(x => x.trim()).filter(x => x.length > 30).slice(0, 8);
+  const title = topic.replace(/\b\w/g, c => c.toUpperCase());
+  let out = "📚 EXAM NOTES: " + title + "\n\n";
+  out += "📌 Definition / Mukkiyam:\n" + (sentences[0] || info) + "\n\n";
+  out += "⭐ Important Points:\n";
+  sentences.slice(1, 7).forEach((x, i) => out += (i + 1) + ". " + x + "\n");
+  out += "\n❓ Exam Questions:\n";
+  out += "1. " + title + " na enna? Explain pannu.\n";
+  out += "2. " + title + " oda mukkiyamana points ezhudhu.\n";
+  out += "3. " + title + " eppadi work aagudhu / yen mukkiyam?\n";
+  out += "\n💡 Study Tip: Points-a oru vaati ezhudhi paaru, apram friend-ku solli kodu. Apdi panna nyabagam nikkum.";
+  download(title.replace(/\s+/g, "-").toLowerCase() + "-exam-notes.txt", out, "text/plain");
+  return out + "\n\n📥 Notes file download-um aayiduchu da.";
+}
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
+  const exam = t.match(/exam\s*notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
+  if (exam && t.includes("exam")) return examNotes(exam[1]);
   const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
   if (img && /(create|ready|make|kodu|pannu)/.test(t)) return imageCreate(img[1]);
   const doc = t.match(/\b(pdf|notes|ppt|excel|word)\b.*?(?:ready|create|make|pannu|kodu)?\s*(?:pannu|kodu)?\s*(.*)$/);
@@ -764,6 +742,53 @@ if (!SR) {
     catch (err) { voiceStatus.textContent = "Mic permission kodu"; }
   };
 }
+</script>
+
+<div id="appsPanel"><div class="appsSheet">
+  <h3>Google Apps</h3>
+  <div class="appsGrid" id="googleApps"></div>
+  <h3>Meta Apps</h3>
+  <div class="appsGrid" id="metaApps"></div>
+  <p style="color:#9b9b9b;font-size:12px;margin-top:16px;line-height:1.6">
+    App tap panna andha app / website open aagum. First time un account login panna ketkum,
+    apram direct-ah use pannalam. Arivu un password paakathu, save-um pannaadhu.</p>
+</div></div>
+<script>
+const GOOGLE_APPS = [
+  ["Gmail", "M", "#ea4335", "https://mail.google.com"],
+  ["Drive", "▲", "#34a853", "https://drive.google.com"],
+  ["Docs", "≡", "#4285f4", "https://docs.google.com"],
+  ["Sheets", "▦", "#0f9d58", "https://sheets.google.com"],
+  ["Slides", "▣", "#f4b400", "https://slides.google.com"],
+  ["Calendar", "31", "#4285f4", "https://calendar.google.com"],
+  ["Maps", "◎", "#ea4335", "https://maps.google.com"],
+  ["YouTube", "▶", "#ff0000", "https://www.youtube.com"],
+  ["Photos", "✿", "#fbbc04", "https://photos.google.com"],
+  ["Meet", "▷", "#00832d", "https://meet.google.com"],
+  ["Translate", "文", "#4285f4", "https://translate.google.com"],
+  ["Search", "G", "#4285f4", "https://www.google.com"]
+];
+const META_APPS = [
+  ["WhatsApp", "✆", "#25d366", "https://web.whatsapp.com"],
+  ["Instagram", "◎", "#e1306c", "https://www.instagram.com"],
+  ["Facebook", "f", "#1877f2", "https://www.facebook.com"],
+  ["Messenger", "➤", "#0084ff", "https://www.messenger.com"],
+  ["Threads", "@", "#000000", "https://www.threads.net"]
+];
+function renderApps(id, apps) {
+  const grid = document.getElementById(id);
+  apps.forEach(([name, icon, color, url]) => {
+    const a = document.createElement("a");
+    a.className = "appTile"; a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = '<span class="ic" style="background:' + color + '">' + icon + '</span>' + name;
+    grid.appendChild(a);
+  });
+}
+renderApps("googleApps", GOOGLE_APPS);
+renderApps("metaApps", META_APPS);
+const appsPanel = document.getElementById("appsPanel");
+document.getElementById("appsBtn").onclick = () => appsPanel.classList.add("open");
+appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remove("open"); };
 </script>
 </body>
 </html>
