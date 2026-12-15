@@ -765,8 +765,8 @@ async function liveTool(text) {
       } catch (e) {}
     }
   }
-  const exam = t.match(/exam\s*notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
-  if (exam && t.includes("exam")) return examNotes(exam[1]);
+  const exam = t.match(/(?:exam\s*)?notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
+  if (exam && (t.includes("exam") || t.startsWith("notes"))) return examNotes(exam[1]);
   const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
   if (img && /(create|ready|make|kodu|pannu)/.test(t)) return imageCreate(img[1]);
   const doc = t.match(/\b(pdf|notes|ppt|excel|word)\b.*?(?:ready|create|make|pannu|kodu)?\s*(?:pannu|kodu)?\s*(.*)$/);
