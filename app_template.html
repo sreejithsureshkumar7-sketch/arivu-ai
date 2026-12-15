@@ -637,6 +637,47 @@ async function examNotes(topic) {
   download(title.replace(/\s+/g, "-").toLowerCase() + "-exam-notes.txt", out, "text/plain");
   return out + "\n\n📥 Notes file download-um aayiduchu da.";
 }
+
+// ---------- chat nyabagam (memory) ----------
+let arivuMemory = {};
+try { arivuMemory = JSON.parse(localStorage.getItem("arivu_memory") || "{}"); } catch (e) {}
+function saveMemory() { try { localStorage.setItem("arivu_memory", JSON.stringify(arivuMemory)); } catch (e) {} }
+function memoryTool(text) {
+  const t = " " + text.toLowerCase().trim() + " ";
+  const rules = [
+    [/en peru ([a-z]+)/, "peru", v => "Sari da, un peru " + v + " nu nyabagam vechuten. 🧠"],
+    [/en oor ([a-z]+)/, "oor", v => "Ok da, un oor " + v + " nu nyabagam vechuten."],
+    [/en college ([a-z ]+?)(?: dhaan| dhan|$)/, "college", v => "Ok da, un college " + v.trim() + " nu nyabagam vechuten."],
+    [/enakku ([a-z ]+?) (?:romba )?pudikum/, "pudikum", v => "Super da, unakku " + v.trim() + " pudikum nu nyabagam vechuten."],
+    [/en friend peru ([a-z]+)/, "friend", v => "Ok da, un friend peru " + v + " nu nyabagam vechuten."],
+    [/naan ([a-z0-9 ]+?) padikuren/, "padippu", v => "Sari da, nee " + v.trim() + " padikura nu nyabagam vechuten."],
+    [/en vayasu (\d+)/, "vayasu", v => "Ok da, un vayasu " + v + " nu nyabagam vechuten."]
+  ];
+  for (const [re, key, reply] of rules) {
+    const m = t.match(re);
+    if (m && !t.includes("enna")) { arivuMemory[key] = m[1].trim(); saveMemory(); return reply(m[1].trim()); }
+  }
+  const askRules = [
+    ["en peru enna", "peru", v => "Un peru " + v + " da, nyabagam iruku. 😊"],
+    ["en oor enna", "oor", v => "Un oor " + v + " da."],
+    ["en college enna", "college", v => "Un college " + v + " da."],
+    ["enakku enna pudikum", "pudikum", v => "Unakku " + v + " pudikum da."],
+    ["en friend peru enna", "friend", v => "Un friend peru " + v + " da."],
+    ["naan enna padikuren", "padippu", v => "Nee " + v + " padikura da."],
+    ["en vayasu enna", "vayasu", v => "Un vayasu " + v + " da."]
+  ];
+  for (const [q, key, reply] of askRules) {
+    if (t.includes(q)) return arivuMemory[key] ? reply(arivuMemory[key])
+      : "Adhu innum enakku theriyaadhu da, nee sonna nyabagam vechupen.";
+  }
+  if (t.includes("enna nyabagam vechiruka") || t.includes("en pathi enna theriyum")) {
+    const keys = Object.keys(arivuMemory);
+    if (!keys.length) return "Innum onnum nyabagam illa da. 'en peru ...' nu sollu, vechupen.";
+    return "Un pathi nyabagam vechiruken da:\n" +
+      keys.map(k => "• " + k + ": " + arivuMemory[k]).join("\n");
+  }
+  return null;
+}
 async function liveTool(text) {
   const t = text.trim().toLowerCase();
   const exam = t.match(/exam\s*notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
