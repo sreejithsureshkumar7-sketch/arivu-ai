@@ -673,6 +673,12 @@ function memoryTool(text) {
     if (t.includes(q)) return arivuMemory[key] ? reply(arivuMemory[key])
       : "Adhu innum enakku theriyaadhu da, nee sonna nyabagam vechupen.";
   }
+  if (t.includes("nee yaaru") || t.includes("who are you") || t.includes("un peru enna")) {
+    const n = arivuMemory.peru;
+    return "Naan Arivu AI da, Sreejith create panna sondha AI. " +
+      (n ? n + ", unakku help panna dhaan iruken. Kelvi kelu!" :
+           "Un peru enna da? 'en peru ...' nu sollu, nyabagam vechupen.");
+  }
   if (t.includes("enna nyabagam vechiruka") || t.includes("en pathi enna theriyum")) {
     const keys = Object.keys(arivuMemory);
     if (!keys.length) return "Innum onnum nyabagam illa da. 'en peru ...' nu sollu, vechupen.";
@@ -685,6 +691,16 @@ async function liveTool(text) {
   const t = text.trim().toLowerCase();
   const mem = memoryTool(text);
   if (mem) return mem;
+  const factQ = t.match(/^(?:what is|who is|when is|where is|(.+?) na enna|(.+?) yaaru|(.+?) eppo|(.+?) enga)\b/);
+  if (factQ && navigator.onLine !== false) {
+    const topic = (factQ[1] || factQ[2] || factQ[3] || factQ[4] || "").trim();
+    const known = ["html","css","javascript","python","java","ai","computer","internet","nurse","cement","mayil","biryani","photosynthesis","percentage","react","database","api","github"];
+    if (topic && !known.includes(topic)) {
+      try { const info = await infoSearch(topic);
+        if (info && !info.includes("kandupidika mudiyala")) return info;
+      } catch (e) {}
+    }
+  }
   const exam = t.match(/exam\s*notes?\s*(?:ready\s*)?(?:pannu\s*)?(?:for\s*)?(.*)$/);
   if (exam && t.includes("exam")) return examNotes(exam[1]);
   const img = t.match(/\b(?:image|photo|picture|padam)\b\s*(?:create|ready|make|kodu)?\s*(?:pannu)?\s*(.*)$/);
