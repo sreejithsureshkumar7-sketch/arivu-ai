@@ -342,17 +342,69 @@ function ask(text) {
 // ---------- chat UI ----------
 const chat = document.getElementById("chat");
 const wrap = document.getElementById("wrap");
-function addMsg(text, who) {
+function addMsg(text, who, restoring) {
   const empty = document.getElementById("empty");
   if (empty) empty.remove();
   const div = document.createElement("div");
   div.className = "msg " + who; div.textContent = text;
   wrap.appendChild(div); chat.scrollTop = chat.scrollHeight;
+  if (!restoring && who === "me") recordMsg(text, who);
   return div;
+}
+
+// ---------- chat history save (localStorage) ----------
+let chats = [];
+try { chats = JSON.parse(localStorage.getItem("arivu_chats") || "[]"); } catch (e) { chats = []; }
+let currentChatId = localStorage.getItem("arivu_current") || null;
+function saveChats() {
+  try {
+    localStorage.setItem("arivu_chats", JSON.stringify(chats.slice(0, 30)));
+    localStorage.setItem("arivu_current", currentChatId || "");
+  } catch (e) {}
+  renderRecent();
+}
+function renderRecent() {
+  const recent = document.getElementById("recent");
+  if (!recent) return;
+  recent.innerHTML = "";
+  chats.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "side-item";
+    item.textContent = (c.id === currentChatId ? "● " : "") + c.title;
+    item.onclick = () => loadChat(c.id);
+    recent.appendChild(item);
+  });
+}
+function loadChat(id) {
+  const c = chats.find(x => x.id === id);
+  if (!c) return;
+  currentChatId = id;
+  wrap.innerHTML = "";
+  c.messages.forEach(m => addMsg(m.text, m.who, true));
+  saveChats();
+  document.getElementById("sidebar").classList.remove("open");
+}
+function recordMsg(text, who) {
+  if (!currentChatId || !chats.find(c => c.id === currentChatId)) {
+    currentChatId = String(Date.now());
+    chats.unshift({ id: currentChatId, title: text.slice(0, 40), messages: [] });
+  }
+  const c = chats.find(x => x.id === currentChatId);
+  c.messages.push({ text, who });
+  if (c.messages.length > 200) c.messages = c.messages.slice(-200);
+  saveChats();
 }
 document.getElementById("menuBtn").onclick = () =>
   document.getElementById("sidebar").classList.toggle("open");
-document.getElementById("newChat").onclick = () => location.reload();
+document.getElementById("newChat").onclick = () => {
+  currentChatId = null;
+  wrap.innerHTML = '<div id="empty"><div class="logoAnim" style="margin-bottom:18px"><div class="ring logoFloat" style="width:84px;height:84px"><div class="letter" style="font-size:44px">A</div></div></div><h1>Enna help venum, Sreejith?</h1><p>Pudhu chat start pannu.</p></div>';
+  saveChats();
+  document.getElementById("sidebar").classList.remove("open");
+};
+// app open pannum podhu pazhaya chat load pannu
+if (currentChatId && chats.find(c => c.id === currentChatId)) loadChat(currentChatId);
+else renderRecent();
 
 // ---------- live tools (internet venum; model scratch dhaan) ----------
 const WMO = {0:"clear sky, veyil",1:"mostly clear",2:"partly cloudy, megam",3:"cloudy, megam moodiruku",
@@ -575,12 +627,6 @@ function submit() {
   const text = input.value.trim();
   if (!text) return;
   input.value = "";
-  const recent = document.getElementById("recent");
-  if (recent && !recent.children.length) {
-    const item = document.createElement("div");
-    item.className = "side-item"; item.textContent = text;
-    recent.appendChild(item);
-  }
   addMsg(text, "me");
   const wait = addMsg("Yosikiren...", "ai");
   setTimeout(async () => {
@@ -591,6 +637,7 @@ function submit() {
       }
       if (answer === null) answer = ask(text);
       wait.textContent = answer;
+      recordMsg(answer, "ai");
       speak(answer);
     } catch (err) {
       wait.textContent = "Error vandhuchu, thirumba try pannu.";
