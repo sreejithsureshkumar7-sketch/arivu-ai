@@ -12,7 +12,7 @@
   #sidebar { width: 260px; flex: none; background: #171717; padding: 12px; display: flex;
              flex-direction: column; gap: 6px; }
   #sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; font-weight: 600; }
-  .logo { width: 30px; height: 30px; border-radius: 50%; background: #ececec; color: #171717;
+  .logo { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4c2a85, #171717 75%); color: #fff; border: 2px solid #fbbf24;
           font-weight: 800; display: grid; place-items: center; font-size: 16px; }
   #newChat { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
              background: none; border: 0; color: #ececec; font-size: 14px; padding: 10px;
@@ -61,6 +61,28 @@
   button.send:active, button.mic:active { transform: scale(.94); }
   .note { text-align: center; font-size: 12px; color: #9b9b9b; padding-top: 8px; }
   #voiceStatus { font-size: 12px; color: #9b9b9b; }
+
+  /* animated logo splash */
+  #splash { position: fixed; inset: 0; z-index: 50; background: #171717; display: grid;
+            place-items: center; animation: splashOut .5s ease 1.9s forwards; }
+  @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+  .logoAnim { text-align: center; }
+  .logoAnim .ring { width: 110px; height: 110px; margin: 0 auto; border-radius: 50%;
+    border: 4px solid #fbbf24; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 35% 30%, #4c2a85, #171717 70%);
+    animation: logoPop .7s cubic-bezier(.2,1.6,.4,1), logoPulse 1.6s ease-in-out .7s infinite; }
+  .logoAnim .ring::after { content: ""; position: absolute; top: 6px; right: 14px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fbbf24; animation: spark 1.2s ease-in-out infinite; }
+  .logoAnim .letter { font-size: 58px; font-weight: 800; color: #fff; }
+  .logoAnim h2 { margin-top: 18px; font-size: 26px; letter-spacing: 1px; animation: fadeUp .6s ease .35s both; }
+  .logoAnim h2 span { color: #fbbf24; }
+  .logoAnim p { color: #9b9b9b; font-size: 13px; margin-top: 4px; animation: fadeUp .6s ease .55s both; }
+  @keyframes logoPop { from { transform: scale(.3) rotate(-14deg); opacity: 0; } }
+  @keyframes logoPulse { 50% { transform: scale(1.06); box-shadow: 0 0 44px rgba(251,191,36,.45); } }
+  @keyframes spark { 50% { transform: scale(1.5); opacity: .6; } }
+  @keyframes fadeUp { from { transform: translateY(12px); opacity: 0; } }
+  .logoFloat { animation: logoFloat 3s ease-in-out infinite; }
+  @keyframes logoFloat { 50% { transform: translateY(-5px); } }
   @media (max-width: 768px) {
     #sidebar { position: fixed; z-index: 20; height: 100dvh; left: 0; top: 0;
                transform: translateX(-100%); transition: transform .2s; }
@@ -70,6 +92,10 @@
 </style>
 </head>
 <body>
+<div id="splash"><div class="logoAnim">
+  <div class="ring"><div class="letter">A</div></div>
+  <h2>ARIVU <span>AI</span></h2><p>Sreejith create panna sondha AI</p>
+</div></div>
 <aside id="sidebar">
   <div class="brand"><div class="logo">A</div> Arivu AI</div>
   <button id="newChat" type="button">✎&nbsp; New chat</button>
@@ -86,6 +112,7 @@
   </div>
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
+      <div class="logoAnim" style="margin-bottom:18px"><div class="ring logoFloat" style="width:84px;height:84px"><div class="letter" style="font-size:44px">A</div></div></div>
       <h1>Enna help venum, Sreejith?</h1>
       <p>Animals, birds, plants, science, maths, food, engineering, nursing, doctors — ella subject-um kelu.<br>
          “weather chennai” · “innaiku update” · “maths solve pannu 25*4” · “pdf ready pannu python” ·<br>
