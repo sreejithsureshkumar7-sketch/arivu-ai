@@ -168,7 +168,6 @@
     <button id="menuBtn" type="button" title="Menu">☰</button>
     <div id="modelName">Arivu AI <span>v17 Brain ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
-    <button id="brainToggle" type="button">🧠 Brain: ON</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: OFF</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
@@ -655,7 +654,7 @@ async function examNotes(topic) {
 
 // ---------- ready brain mode ----------
 let lastBrainError = "";
-let brainOn = localStorage.getItem("arivu_brain") !== "off";
+let brainOn = true;
 async function brainAsk(text) {
   const name = arivuMemory.peru || "friend";
   const prompt = "You are Arivu AI, a friendly AI created by Sreejith. " +
@@ -680,7 +679,7 @@ async function brainAsk(text) {
         if (gr.ok) {
           const gd = await gr.json();
           const gans = (gd.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-          if (gans) return gans + "\n\n🧠 Gemini brain";
+          if (gans) return gans;
         } else {
           const gd = await gr.json().catch(() => ({}));
           lastBrainError = "Gemini " + gr.status + ": " + (gd.error?.message || "error");
@@ -837,10 +836,6 @@ async function liveTool(text) {
   }
   return null;
 }
-const brainToggle = document.getElementById("brainToggle");
-function renderBrain() { brainToggle.textContent = brainOn ? "🧠 Brain: ON" : "🧠 Brain: OFF"; }
-brainToggle.onclick = () => { brainOn = !brainOn; localStorage.setItem("arivu_brain", brainOn ? "on" : "off"); renderBrain(); };
-renderBrain();
 let voiceReply = false;
 const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
@@ -874,8 +869,7 @@ function submit() {
         answer = "Live information edukka mudiyala da, internet check pannu.";
       }
       if (answer === null) {
-        answer = ask(text) + "\n\n⚙️ Scratch model" +
-          (lastBrainError ? " (brain: " + lastBrainError + ")" : "");
+        answer = ask(text);
         lastBrainError = "";
       }
       if (answer && answer.image) {
