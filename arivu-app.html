@@ -671,18 +671,23 @@ async function brainAsk(text) {
   } catch (e) {}
   const gkey = localStorage.getItem("arivu_gemini_key");
   if (gkey) {
-    const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + gkey, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    if (gr.ok) {
-      const gd = await gr.json();
-      const gans = (gd.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-      if (gans) return gans + "\n\n🧠 Gemini brain";
-      lastBrainError = "Gemini empty answer";
-    } else {
-      const gd = await gr.json().catch(() => ({}));
-      lastBrainError = "Gemini " + gr.status + ": " + (gd.error?.message || "error");
+    for (const model of ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"]) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + gkey, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (gr.ok) {
+          const gd = await gr.json();
+          const gans = (gd.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+          if (gans) return gans + "\n\n🧠 Gemini brain";
+        } else {
+          const gd = await gr.json().catch(() => ({}));
+          lastBrainError = "Gemini " + gr.status + ": " + (gd.error?.message || "error");
+          if (gr.status !== 503 && gr.status !== 429) break;
+          await new Promise(r => setTimeout(r, 2000));
+        }
+      }
     }
   }
   const r = await fetch("https://text.pollinations.ai/openai", {
