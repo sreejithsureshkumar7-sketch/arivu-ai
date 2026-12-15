@@ -961,6 +961,22 @@ function renderApps(id, apps) {
     grid.appendChild(a);
   });
 }
+
+const loginPage = document.getElementById("loginPage");
+if (!arivuMemory.peru) loginPage.style.display = "flex";
+function finishLogin(name) {
+  if (name) { arivuMemory.peru = name; saveMemory(); }
+  loginPage.style.display = "none";
+}
+document.getElementById("nameLogin").onclick = () => {
+  const n = document.getElementById("loginName").value.trim();
+  if (n) finishLogin(n.charAt(0).toUpperCase() + n.slice(1));
+};
+document.getElementById("googleLogin").onclick = () => {
+  window.open("https://accounts.google.com/", "_blank");
+  document.getElementById("loginName").placeholder = "Google login mudinja, un peru type pannu";
+  document.getElementById("loginName").focus();
+};
 renderApps("googleApps", GOOGLE_APPS);
 document.getElementById("geminiKey").value = localStorage.getItem("arivu_gemini_key") || "";
 document.getElementById("saveKey").onclick = () => {
@@ -972,5 +988,20 @@ const appsPanel = document.getElementById("appsPanel");
 document.getElementById("appsBtn").onclick = () => appsPanel.classList.add("open");
 appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remove("open"); };
 </script>
+
+<div id="loginPage" style="display:none;position:fixed;inset:0;z-index:200;background:#171717;align-items:center;justify-content:center;padding:20px">
+  <div style="width:min(400px,100%);text-align:center">
+    <div style="width:84px;height:84px;margin:0 auto 14px;border:3px solid #f5b301;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#fff">A</div>
+    <h1 style="color:#ececec;font-size:28px;margin:0">Arivu AI</h1>
+    <p style="color:#9b9b9b;margin:8px 0 24px">Sreejith create panna sondha AI<br>Login panni start pannu</p>
+    <button id="googleLogin" style="width:100%;padding:13px;border-radius:999px;border:1px solid #424242;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">
+      <span style="color:#4285f4;font-weight:800">G</span> Continue with Google</button>
+    <p style="color:#777;margin:16px 0">illa</p>
+    <input id="loginName" placeholder="Un peru type pannu"
+      style="width:100%;box-sizing:border-box;padding:13px 16px;border-radius:999px;border:1px solid #424242;background:#212121;color:#ececec;font-size:15px">
+    <button id="nameLogin" style="width:100%;margin-top:12px;padding:13px;border-radius:999px;border:none;background:#f5b301;color:#111;font-size:15px;font-weight:700;cursor:pointer">Start pannu</button>
+    <p style="color:#666;font-size:12px;margin-top:16px">Peru un phone-laye save aagum. Password Arivu kekadhu.</p>
+  </div>
+</div>
 </body>
 </html>
