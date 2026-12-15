@@ -148,6 +148,17 @@
   #mic { background:#2f2f2f; border-radius:50%; }
   .msg.user { background: linear-gradient(135deg,#3a3a3a,#2b2b2b) !important; }
   #modelName { background: linear-gradient(90deg,#f5b301,#ff8a00); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  .chipRow { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:18px; }
+  .chip { background:#2a2a2a; border:1px solid #424242; color:#ececec; border-radius:999px;
+    padding:9px 15px; font-size:13.5px; cursor:pointer; }
+  .chip:hover { border-color:#f5b301; }
+  .typing span { display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%;
+    background:#f5b301; animation: blink 1s infinite; }
+  .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink { 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+  #input { font-size:16px !important; }
+  .msg { line-height:1.65 !important; font-size:15.5px !important; }
 </style>
 </head>
 <body>
@@ -173,7 +184,14 @@
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
       <div class="logoAnim" style="margin-bottom:18px"><div class="ring logoFloat" style="width:84px;height:84px"><div class="letter" style="font-size:44px">A</div></div></div>
-      <h1>Enna help venum, Sreejith?</h1>
+      <h1>Enna help venum?</h1>
+      <div class="chipRow">
+        <button class="chip" onclick="chipAsk(this)">Java programming explain pannu</button>
+        <button class="chip" onclick="chipAsk(this)">Exam notes python</button>
+        <button class="chip" onclick="chipAsk(this)">Weather Chennai</button>
+        <button class="chip" onclick="chipAsk(this)">Motivation kodu</button>
+        <button class="chip" onclick="chipAsk(this)">Joke sollu</button>
+      </div>
       <p>Animals, birds, plants, science, maths, food, engineering, nursing, doctors — ella subject-um kelu.<br>
          “weather chennai” · “innaiku update” · “maths solve pannu 25*4” · “pdf ready pannu python” ·<br>
          “notes ready pannu photosynthesis” · “ppt ready pannu india” · “website create pannu my shop”</p>
@@ -430,7 +448,14 @@ document.getElementById("menuBtn").onclick = () =>
   document.getElementById("sidebar").classList.toggle("open");
 document.getElementById("newChat").onclick = () => {
   currentChatId = null;
-  wrap.innerHTML = '<div id="empty"><div class="logoAnim" style="margin-bottom:18px"><div class="ring logoFloat" style="width:84px;height:84px"><div class="letter" style="font-size:44px">A</div></div></div><h1>Enna help venum, Sreejith?</h1><p>Pudhu chat start pannu.</p></div>';
+  wrap.innerHTML = '<div id="empty"><div class="logoAnim" style="margin-bottom:18px"><div class="ring logoFloat" style="width:84px;height:84px"><div class="letter" style="font-size:44px">A</div></div></div><h1>Enna help venum?</h1>
+      <div class="chipRow">
+        <button class="chip" onclick="chipAsk(this)">Java programming explain pannu</button>
+        <button class="chip" onclick="chipAsk(this)">Exam notes python</button>
+        <button class="chip" onclick="chipAsk(this)">Weather Chennai</button>
+        <button class="chip" onclick="chipAsk(this)">Motivation kodu</button>
+        <button class="chip" onclick="chipAsk(this)">Joke sollu</button>
+      </div><p>Pudhu chat start pannu.</p></div>';
   saveChats();
   document.getElementById("sidebar").classList.remove("open");
 };
@@ -659,14 +684,14 @@ async function brainAsk(text) {
   const name = arivuMemory.peru || "friend";
   const prompt = "You are Arivu AI, a friendly AI created by Sreejith. " +
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
-    "clear and complete like Gemini, with steps or points when useful. Understand the question first, then answer that exact question. Never give unrelated answers. " +
+    "best quality answer like Gemini: direct answer first, then clear explanation with points/examples. Understand the question first, answer that exact question, never unrelated. Be friendly and smart. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
   try {
-    const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
+    if (false) { const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt })
     });
-    if (pr.ok) { const pd = await pr.json(); if (pd.text) return pd.text.trim(); }
+    if (pr.ok) { const pd = await pr.json(); if (pd.text) return pd.text.trim(); } }
   } catch (e) {}
   const gkey = localStorage.getItem("arivu_gemini_key");
   if (gkey) {
@@ -684,7 +709,7 @@ async function brainAsk(text) {
           const gd = await gr.json().catch(() => ({}));
           lastBrainError = "Gemini " + gr.status + ": " + (gd.error?.message || "error");
           if (gr.status !== 503 && gr.status !== 429) break;
-          await new Promise(r => setTimeout(r, 2000));
+          await new Promise(r => setTimeout(r, 800));
         }
       }
     }
@@ -854,6 +879,10 @@ function speak(text) {
   if (ta) u.voice = ta;
   speechSynthesis.speak(u);
 }
+function chipAsk(btn) {
+  document.getElementById("input").value = btn.textContent;
+  submit();
+}
 function submit() {
   const input = document.getElementById("input");
   const text = input.value.trim();
@@ -861,7 +890,8 @@ function submit() {
   input.value = "";
   lastQuestion = text;
   addMsg(text, "me");
-  const wait = addMsg("Yosikiren...", "ai");
+  const wait = addMsg("", "ai");
+    wait.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
   setTimeout(async () => {
     try {
       let answer = null;
