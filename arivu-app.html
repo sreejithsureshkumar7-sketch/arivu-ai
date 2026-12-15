@@ -646,6 +646,7 @@ async function examNotes(topic) {
 
 
 // ---------- ready brain mode ----------
+let lastBrainError = "";
 let brainOn = localStorage.getItem("arivu_brain") !== "off";
 async function brainAsk(text) {
   const name = arivuMemory.peru || "friend";
@@ -669,7 +670,11 @@ async function brainAsk(text) {
     if (gr.ok) {
       const gd = await gr.json();
       const gans = (gd.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-      if (gans) return gans;
+      if (gans) return gans + "\n\n🧠 Gemini brain";
+      lastBrainError = "Gemini empty answer";
+    } else {
+      const gd = await gr.json().catch(() => ({}));
+      lastBrainError = "Gemini " + gr.status + ": " + (gd.error?.message || "error");
     }
   }
   const r = await fetch("https://text.pollinations.ai/openai", {
@@ -774,7 +779,8 @@ async function liveTool(text) {
   if (mem) return mem;
   const toolWords = /\b(notes|pdf|ppt|excel|word|image|photo|picture|padam|weather|mazhai|news|update|website|app create|plan|letter|essay)\b/;
   if (brainOn && navigator.onLine !== false && !toolWords.test(t)) {
-    try { return await brainAsk(text); } catch (e) {}
+    try { return await brainAsk(text); }
+    catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
   const help = helperTool(text);
   if (help) return help;
@@ -854,7 +860,11 @@ function submit() {
       try { answer = await liveTool(text); } catch (e) {
         answer = "Live information edukka mudiyala da, internet check pannu.";
       }
-      if (answer === null) answer = ask(text);
+      if (answer === null) {
+        answer = ask(text) + "\n\n⚙️ Scratch model" +
+          (lastBrainError ? " (brain: " + lastBrainError + ")" : "");
+        lastBrainError = "";
+      }
       if (answer && answer.image) {
         wait.textContent = answer.text;
         const im = document.createElement("img");
