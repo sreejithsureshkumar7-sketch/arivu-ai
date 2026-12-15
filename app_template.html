@@ -653,7 +653,7 @@ async function brainAsk(text) {
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
     "short and clear, like a helpful friend. Understand the question first, then answer that exact question. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
-  const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
+  const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast");
   if (!r.ok) throw new Error("brain busy");
   const ans = (await r.text()).trim();
   if (!ans || ans.length < 2 || ans.startsWith("{")) throw new Error("brain empty");
