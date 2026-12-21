@@ -713,7 +713,7 @@ async function brainAsk(text) {
     (tamilScript ? "User wrote in Tamil script, reply in Tamil script. " : "") +
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
     "best quality answer like Gemini: direct answer first, then clear explanation with points/examples. Understand the question first, answer that exact question, never unrelated. Be friendly and smart. " +
-    "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
+    "You are this user's own personal AI assistant. Call them by their name. If asked who created you or who made Arivu, proudly say Sreejith created Arivu AI. Otherwise just help like their own AI. Question: " + text;
   try {
     if (true) { const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -1091,7 +1091,7 @@ function renderApps(id, apps) {
 }
 
 const loginPage = document.getElementById("loginPage");
-const GOOGLE_CLIENT_ID = "PASTE_CLIENT_ID";
+const GOOGLE_CLIENT_ID = "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com";
 if (!localStorage.getItem("arivu_google_user")) loginPage.style.display = "flex";
 function finishLogin(name, email) {
   arivuMemory.peru = name; if (email) arivuMemory.email = email; saveMemory();
@@ -1110,7 +1110,7 @@ window.handleGoogleLogin = (resp) => {
   const sc = document.createElement("script");
   sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
   sc.onload = () => {
-    if (!window.google || GOOGLE_CLIENT_ID === "PASTE_CLIENT_ID") {
+    if (!window.google || GOOGLE_CLIENT_ID === "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com") {
       document.getElementById("loginStatus").textContent = "Google login setup aagitu iruku...";
       return;
     }
