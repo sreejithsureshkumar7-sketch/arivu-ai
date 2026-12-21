@@ -756,6 +756,22 @@ async function brainAsk(text) {
   return ans;
 }
 // ---------- Muse madhiri helper: plan / letter / essay ----------
+function securityTool(text) {
+  const t = text.toLowerCase();
+  const pinSet = t.match(/pin set (\d{4})/);
+  if (pinSet) { localStorage.setItem("arivu_pin", pinSet[1]); return "🔐 PIN set panniten da. App open panna PIN kekum."; }
+  if (/pin remove|pin off/.test(t)) { localStorage.removeItem("arivu_pin"); return "PIN remove panniten da."; }
+  if (/data delete|chat delete|ellam delete/.test(t)) {
+    ["arivu_chats","arivu_current","arivu_memory","arivu_reminders"].forEach(k => localStorage.removeItem(k));
+    return "🗑️ Chat + memory ellam delete panniten da.";
+  }
+  if (/logout/.test(t)) {
+    localStorage.removeItem("arivu_google_user");
+    document.getElementById("loginPage").style.display = "flex";
+    return "Logout panniten da.";
+  }
+  return null;
+}
 function extraTool2(text) {
   const t = text.toLowerCase();
   if (/game mode|quiz game|story game/.test(t)) {
@@ -996,6 +1012,7 @@ async function liveTool(text) {
     try { return await brainAsk(text); }
     catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
+  const sec = securityTool(text); if (sec) return sec;
   const ex2 = extraTool2(text); if (ex2) return ex2;
   const ex = extraTool(text); if (ex) return ex;
   const rem = reminderTool(text); if (rem) return rem;
@@ -1245,6 +1262,13 @@ function renderApps(id, apps) {
 const loginPage = document.getElementById("loginPage");
 const GOOGLE_CLIENT_ID = "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com";
 if (!localStorage.getItem("arivu_google_user")) loginPage.style.display = "flex";
+else if (localStorage.getItem("arivu_pin")) {
+  const entered = prompt("🔐 Arivu PIN kodu");
+  if (entered !== localStorage.getItem("arivu_pin")) {
+    document.body.innerHTML = "<div style='color:#ececec;text-align:center;margin-top:40vh;font-family:sans-serif'><h2>🔐 PIN thappu</h2><p>App close panni thirumba open pannu</p></div>";
+    throw new Error("pin");
+  }
+}
 function finishLogin(name, email) {
   arivuMemory.peru = name; if (email) arivuMemory.email = email; saveMemory();
   localStorage.setItem("arivu_google_user", email || name);
