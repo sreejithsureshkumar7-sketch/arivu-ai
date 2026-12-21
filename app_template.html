@@ -183,7 +183,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v27 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v28 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
   </div>
@@ -754,6 +754,43 @@ async function brainAsk(text) {
   return ans;
 }
 // ---------- Muse madhiri helper: plan / letter / essay ----------
+function reminderTool(text) {
+  const t = text.toLowerCase();
+  if (/reminder list|en reminder/.test(t)) {
+    const list = JSON.parse(localStorage.getItem("arivu_reminders") || "[]");
+    if (!list.length) return "Reminder onnum illa da. 'reminder 5 minute la water kudi' nu sollu.";
+    return "⏰ Un reminders:\n" + list.map(r => "• " + new Date(r.at).toLocaleString() + " — " + r.text).join("\n");
+  }
+  const m = t.match(/reminder\s+(\d+)\s*(minute|min|hour|mani)\s*(?:la|later)?\s*(.*)/);
+  if (m) {
+    const mins = m[2].startsWith("hour") || m[2] === "mani" ? +m[1] * 60 : +m[1];
+    const what = (m[3] || "reminder").trim();
+    const list = JSON.parse(localStorage.getItem("arivu_reminders") || "[]");
+    list.push({ at: Date.now() + mins * 60000, text: what });
+    localStorage.setItem("arivu_reminders", JSON.stringify(list));
+    if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+    return "⏰ Sari da, " + mins + " minute-la '" + what + "' nu reminder vechuten.";
+  }
+  if (/calendar|event add/.test(t)) {
+    const title = text.replace(/calendar|event add|pannu|la/gi, "").trim() || "Arivu Event";
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title);
+    window.open(url, "_blank");
+    return "📅 Google Calendar open panniten da, '" + title + "' event date/time set panni Save pannu.";
+  }
+  return null;
+}
+setInterval(() => {
+  const list = JSON.parse(localStorage.getItem("arivu_reminders") || "[]");
+  const due = list.filter(r => r.at <= Date.now());
+  if (!due.length) return;
+  localStorage.setItem("arivu_reminders", JSON.stringify(list.filter(r => r.at > Date.now())));
+  due.forEach(r => {
+    addMsg("⏰ Reminder: " + r.text, "ai");
+    speak("Reminder. " + r.text);
+    if (window.Notification && Notification.permission === "granted")
+      new Notification("Arivu AI Reminder", { body: r.text });
+  });
+}, 20000);
 function helperTool(text) {
   const t = text.toLowerCase().trim();
   const name = arivuMemory.peru || "friend";
@@ -847,6 +884,7 @@ async function liveTool(text) {
     try { return await brainAsk(text); }
     catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
+  const rem = reminderTool(text); if (rem) return rem;
   const help = helperTool(text);
   if (help) return help;
   const factQ = t.match(/^(?:what is|who is|when is|where is|(.+?) na enna|(.+?) yaaru|(.+?) eppo|(.+?) enga)\b/);
