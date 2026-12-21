@@ -183,7 +183,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v29 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v30 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
   </div>
@@ -754,6 +754,45 @@ async function brainAsk(text) {
   return ans;
 }
 // ---------- Muse madhiri helper: plan / letter / essay ----------
+function extraTool2(text) {
+  const t = text.toLowerCase();
+  if (/game mode|quiz game|story game/.test(t)) {
+    const topic = text.replace(/game mode|quiz game|story game|ready pannu/gi, "").trim() || "Tamil history";
+    return brainAsk("Game mode: " + topic + " pathi oru fun quiz game start pannu. First question options oda kodu, naan answer panna next question. Tanglish.");
+  }
+  if (/homework|sum solve|kanakku solve/.test(t)) {
+    return "✍️ Homework photo anupu da 📷 button la, step-by-step solve panni tharen. Illa sum type pannu.";
+  }
+  if (/camera live|camera kaattu/.test(t)) { openCamera(); return "📸 Camera open pandren da, photo edutha enna iruku nu solluven."; }
+  if (/light theme|white theme/.test(t)) { document.body.style.background="#f5f5f5"; document.body.style.color="#111"; localStorage.setItem("arivu_theme","light"); return "☀️ Light theme set panniten da."; }
+  if (/dark theme/.test(t)) { document.body.style.background="#212121"; document.body.style.color="#ececec"; localStorage.setItem("arivu_theme","dark"); return "🌙 Dark theme set panniten da."; }
+  if (/daily update on|kaalai update/.test(t)) {
+    localStorage.setItem("arivu_daily","1");
+    if (window.Notification && Notification.permission==="default") Notification.requestPermission();
+    return "🔔 Daily update ON da, kaalaila weather + news solluven.";
+  }
+  return null;
+}
+async function openCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = document.createElement("video"); v.srcObject = stream; v.autoplay = true; v.playsInline = true;
+    v.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:300";
+    const btn = document.createElement("button"); btn.textContent = "📸 Photo edu";
+    btn.style.cssText = "position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:301;padding:14px 28px;border-radius:999px;background:#f5b301;border:none;font-weight:700";
+    document.body.append(v, btn);
+    btn.onclick = () => {
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      stream.getTracks().forEach(x => x.stop()); v.remove(); btn.remove();
+      c.toBlob(b => {
+        const dt = new DataTransfer(); dt.items.add(new File([b], "camera.jpg", { type: "image/jpeg" }));
+        const inp = document.getElementById("photoInput"); inp.files = dt.files;
+        inp.dispatchEvent(new Event("change"));
+      }, "image/jpeg");
+    };
+  } catch (e) { addMsg("Camera open aagala da, permission kodu", "ai"); }
+}
 function extraTool(text) {
   const t = text.toLowerCase();
   if (/^run code|^code run/.test(t)) {
@@ -955,6 +994,7 @@ async function liveTool(text) {
     try { return await brainAsk(text); }
     catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
+  const ex2 = extraTool2(text); if (ex2) return ex2;
   const ex = extraTool(text); if (ex) return ex;
   const rem = reminderTool(text); if (rem) return rem;
   const help = helperTool(text);
