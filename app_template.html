@@ -183,9 +183,9 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v25 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v26 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
-    <button id="voiceToggle" type="button">🔊 Voice reply: OFF</button>
+    <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
@@ -207,6 +207,8 @@
     <form id="form">
       <input id="input" placeholder="Arivu kitta kelu..." autocomplete="off" enterkeyhint="send">
       <span id="voiceStatus"></span>
+      <button class="mic" id="photoBtn" type="button" title="Photo anupu">📷</button>
+      <input id="photoInput" type="file" accept="image/*" style="display:none">
       <button class="mic" id="mic" type="button" title="Voice la kelu">🎤</button>
       <button class="send" id="send" type="button" title="Send">↑</button>
     </form>
@@ -687,7 +689,11 @@ let lastBrainError = "";
 let brainOn = true;
 async function brainAsk(text) {
   const name = arivuMemory.peru || "friend";
+  const tamilScript = /[\u0B80-\u0BFF]/.test(text);
+  const memText = Object.entries(arivuMemory).map(([k,v]) => k + ": " + v).join(", ");
   const prompt = "You are Arivu AI, a friendly AI created by Sreejith. " +
+    (memText ? "Remember about user: " + memText + ". " : "") +
+    (tamilScript ? "User wrote in Tamil script, reply in Tamil script. " : "") +
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
     "best quality answer like Gemini: direct answer first, then clear explanation with points/examples. Understand the question first, answer that exact question, never unrelated. Be friendly and smart. " +
     "If asked who created you, say Sreejith created Arivu AI. Question: " + text;
@@ -863,12 +869,12 @@ async function liveTool(text) {
   if (m && /^(google|search|information|info)\b/.test(t)) return infoSearch(m[1]);
   return null;
 }
-let voiceReply = false;
+let voiceReply = true;
 const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
 voiceToggle.onclick = () => {
   voiceReply = !voiceReply;
-  voiceToggle.textContent = voiceReply ? "🔊 Voice reply: ON" : "🔊 Voice reply: OFF";
+  voiceToggle.textContent = voiceReply ? "🔊 Voice reply: ON" : "🔊 Voice reply: ON";
   if (!voiceReply && window.speechSynthesis) speechSynthesis.cancel();
 };
 function speak(text) {
@@ -881,6 +887,37 @@ function speak(text) {
   if (ta) u.voice = ta;
   speechSynthesis.speak(u);
 }
+document.getElementById("photoBtn").onclick = () => document.getElementById("photoInput").click();
+document.getElementById("photoInput").onchange = async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const q = document.getElementById("input").value.trim() || "Indha photo la enna iruku? Explain pannu";
+  addMsg("📷 " + q, "me");
+  const wait = addMsg("", "ai");
+  wait.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+  try {
+    const b64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(",")[1]);
+      r.onerror = rej; r.readAsDataURL(file);
+    });
+    const key = localStorage.getItem("arivu_gemini_key");
+    if (!key) throw new Error("no key");
+    const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [
+        { text: "You are Arivu AI. Reply in Tanglish. " + q },
+        { inline_data: { mime_type: file.type || "image/jpeg", data: b64 } }
+      ] }] })
+    });
+    const gd = await gr.json();
+    const ans = gd.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    wait.textContent = ans || "Photo puriyala da, thirumba anupu";
+    if (ans) { recordMsg(ans, "ai"); speak(ans); }
+  } catch (err) {
+    wait.textContent = "Photo paaka brain venum da, internet / key check pannu";
+  }
+  chat.scrollTop = chat.scrollHeight;
+};
 function chipAsk(btn) {
   document.getElementById("input").value = btn.textContent;
   submit();
