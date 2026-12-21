@@ -183,7 +183,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v28 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v29 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
   </div>
@@ -754,6 +754,77 @@ async function brainAsk(text) {
   return ans;
 }
 // ---------- Muse madhiri helper: plan / letter / essay ----------
+function extraTool(text) {
+  const t = text.toLowerCase();
+  if (/^run code|^code run/.test(t)) {
+    const code = text.replace(/^run code|^code run/i, "").trim();
+    if (!code) return "Code kodu da. Example: run code console.log(2+3)";
+    const logs = [];
+    try {
+      const fn = new Function("console", code);
+      fn({ log: (...a) => logs.push(a.join(" ")) });
+      return "💻 Output:\n" + (logs.join("\n") || "(output illa)");
+    } catch (e) { return "💻 Code error da: " + e.message; }
+  }
+  if (/quiz|flashcard|study mode/.test(t)) {
+    const topic = text.replace(/quiz|flashcard|study mode|ready pannu|kodu/gi, "").trim() || "general knowledge";
+    return brainAsk("Study mode: " + topic + " pathi 5 quiz questions with options and answers at end, plus 5 flashcards (front/back). Tanglish la kodu.");
+  }
+  if (/video create|video ready|video generate/.test(t)) {
+    const topic = text.replace(/video create|video ready|video generate|pannu/gi, "").trim() || "Arivu AI";
+    makeVideo(topic);
+    return "🎬 '" + topic + "' video ready pandren da, konjam wait pannu, download aagum.";
+  }
+  if (/voice call/.test(t)) {
+    startVoiceCall();
+    return "📞 Voice call mode ON da, pesu. Stop panna mic button amukku.";
+  }
+  return null;
+}
+function makeVideo(topic) {
+  const c = document.createElement("canvas"); c.width = 720; c.height = 1280;
+  const ctx = c.getContext("2d");
+  const stream = c.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const chunks = []; rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+    a.download = "arivu-video.webm"; a.click();
+  };
+  rec.start();
+  const start = performance.now();
+  (function frame(now) {
+    const p = Math.min((now - start) / 5000, 1);
+    const g = ctx.createLinearGradient(0, 0, 0, 1280);
+    g.addColorStop(0, "#1a1033"); g.addColorStop(1, "#000");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
+    ctx.fillStyle = "#f5b301"; ctx.beginPath();
+    ctx.arc(360, 420, 90 + Math.sin(p * 12) * 12, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 90px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("A", 360, 455);
+    ctx.font = "bold 44px sans-serif";
+    const words = topic.split(" ");
+    words.forEach((w, i) => { if (p > i / words.length) ctx.fillText(w, 360, 640 + i * 60); });
+    ctx.font = "28px sans-serif"; ctx.fillStyle = "#f5b301";
+    ctx.fillText("Arivu AI — created by Sreejith", 360, 1180);
+    if (p < 1) requestAnimationFrame(frame); else rec.stop();
+  })(start);
+}
+let voiceCallOn = false;
+function startVoiceCall() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  voiceCallOn = true; voiceReply = true;
+  const rec = new SR(); rec.lang = "ta-IN";
+  rec.onresult = e => {
+    document.getElementById("input").value = e.results[0][0].transcript;
+    submit();
+    setTimeout(() => { if (voiceCallOn) try { rec.start(); } catch (err) {} }, 4000);
+  };
+  rec.onerror = () => { voiceCallOn = false; };
+  try { rec.start(); } catch (e) {}
+}
 function reminderTool(text) {
   const t = text.toLowerCase();
   if (/reminder list|en reminder/.test(t)) {
@@ -884,6 +955,7 @@ async function liveTool(text) {
     try { return await brainAsk(text); }
     catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
+  const ex = extraTool(text); if (ex) return ex;
   const rem = reminderTool(text); if (rem) return rem;
   const help = helperTool(text);
   if (help) return help;
