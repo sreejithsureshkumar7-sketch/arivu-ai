@@ -183,7 +183,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v26 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v27 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
   </div>
@@ -207,6 +207,8 @@
     <form id="form">
       <input id="input" placeholder="Arivu kitta kelu..." autocomplete="off" enterkeyhint="send">
       <span id="voiceStatus"></span>
+      <button class="mic" id="pdfBtn" type="button" title="PDF upload">📄</button>
+      <input id="pdfInput" type="file" accept="application/pdf" style="display:none">
       <button class="mic" id="photoBtn" type="button" title="Photo anupu">📷</button>
       <input id="photoInput" type="file" accept="image/*" style="display:none">
       <button class="mic" id="mic" type="button" title="Voice la kelu">🎤</button>
@@ -650,6 +652,21 @@ function makeWebsite(kind, name) {
 async function imageCreate(prompt) {
   prompt = (prompt || "").trim();
   if (!prompt) return "Enna image venum nu sollu da. Example: 'image create pannu tiger cub'";
+  const key = localStorage.getItem("arivu_gemini_key");
+  if (key) {
+    try {
+      const gr = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-image:generateContent?key=" + key, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: "Generate an image: " + prompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] } })
+      });
+      const gd = await gr.json();
+      const part = gd.candidates?.[0]?.content?.parts?.find(x => x.inlineData || x.inline_data);
+      const data = part?.inlineData?.data || part?.inline_data?.data;
+      if (data) return { image: "data:image/png;base64," + data,
+        text: "🎨 " + prompt + " image generate panniten da!" };
+    } catch (e) {}
+  }
   const r = await (await fetch("https://api.openverse.org/v1/images/?page_size=5&q=" +
     encodeURIComponent(prompt))).json();
   const hit = (r.results || []).find(x => x.url);
@@ -887,6 +904,39 @@ function speak(text) {
   if (ta) u.voice = ta;
   speechSynthesis.speak(u);
 }
+document.getElementById("pdfBtn").onclick = () => document.getElementById("pdfInput").click();
+document.getElementById("pdfInput").onchange = async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const q = document.getElementById("input").value.trim() || "Indha PDF summary sollu, important points kodu";
+  addMsg("📄 " + file.name + " — " + q, "me");
+  const wait = addMsg("", "ai");
+  wait.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+  try {
+    if (!window.pdfjsLib) {
+      await new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+      });
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let text = "";
+    for (let i = 1; i <= Math.min(pdf.numPages, 20); i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      text += tc.items.map(x => x.str).join(" ") + "\n";
+      if (text.length > 12000) break;
+    }
+    const ans = await brainAsk(q + "\n\nPDF content:\n" + text.slice(0, 12000));
+    wait.textContent = ans; recordMsg(ans, "ai"); speak(ans);
+  } catch (err) {
+    wait.textContent = "PDF padika mudiyala da, vera PDF try pannu";
+  }
+  chat.scrollTop = chat.scrollHeight;
+};
 document.getElementById("photoBtn").onclick = () => document.getElementById("photoInput").click();
 document.getElementById("photoInput").onchange = async (e) => {
   const file = e.target.files[0]; if (!file) return;
@@ -1041,20 +1091,35 @@ function renderApps(id, apps) {
 }
 
 const loginPage = document.getElementById("loginPage");
-if (!arivuMemory.peru) loginPage.style.display = "flex";
-function finishLogin(name) {
-  if (name) { arivuMemory.peru = name; saveMemory(); }
+const GOOGLE_CLIENT_ID = "PASTE_CLIENT_ID";
+if (!localStorage.getItem("arivu_google_user")) loginPage.style.display = "flex";
+function finishLogin(name, email) {
+  arivuMemory.peru = name; if (email) arivuMemory.email = email; saveMemory();
+  localStorage.setItem("arivu_google_user", email || name);
   loginPage.style.display = "none";
 }
-document.getElementById("nameLogin").onclick = () => {
-  const n = document.getElementById("loginName").value.trim();
-  if (n) finishLogin(n.charAt(0).toUpperCase() + n.slice(1));
+window.handleGoogleLogin = (resp) => {
+  try {
+    const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+    finishLogin(payload.given_name || payload.name || "friend", payload.email || "");
+  } catch (e) {
+    document.getElementById("loginStatus").textContent = "Login puriyala, thirumba try pannu";
+  }
 };
-document.getElementById("googleLogin").onclick = () => {
-  window.open("https://accounts.google.com/", "_blank");
-  document.getElementById("loginName").placeholder = "Google login mudinja, un peru type pannu";
-  document.getElementById("loginName").focus();
-};
+(function loadGoogle() {
+  const sc = document.createElement("script");
+  sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = () => {
+    if (!window.google || GOOGLE_CLIENT_ID === "PASTE_CLIENT_ID") {
+      document.getElementById("loginStatus").textContent = "Google login setup aagitu iruku...";
+      return;
+    }
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleLogin });
+    google.accounts.id.renderButton(document.getElementById("googleBtn"),
+      { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 320 });
+  };
+  document.head.appendChild(sc);
+})();
 renderApps("googleApps", GOOGLE_APPS);
 document.getElementById("geminiKey").value = localStorage.getItem("arivu_gemini_key") || "";
 document.getElementById("testKey").onclick = async () => {
@@ -1087,13 +1152,9 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
     <div style="width:84px;height:84px;margin:0 auto 14px;border:3px solid #f5b301;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#fff">A</div>
     <h1 style="color:#ececec;font-size:28px;margin:0">Arivu AI</h1>
     <p style="color:#9b9b9b;margin:8px 0 24px">Sreejith create panna sondha AI<br>Login panni start pannu</p>
-    <button id="googleLogin" style="width:100%;padding:13px;border-radius:999px;border:1px solid #424242;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">
-      <span style="color:#4285f4;font-weight:800">G</span> Continue with Google</button>
-    <p style="color:#777;margin:16px 0">illa</p>
-    <input id="loginName" placeholder="Un peru type pannu"
-      style="width:100%;box-sizing:border-box;padding:13px 16px;border-radius:999px;border:1px solid #424242;background:#212121;color:#ececec;font-size:15px">
-    <button id="nameLogin" style="width:100%;margin-top:12px;padding:13px;border-radius:999px;border:none;background:#f5b301;color:#111;font-size:15px;font-weight:700;cursor:pointer">Start pannu</button>
-    <p style="color:#666;font-size:12px;margin-top:16px">Peru un phone-laye save aagum. Password Arivu kekadhu.</p>
+    <div id="googleBtn" style="display:flex;justify-content:center"></div>
+    <p id="loginStatus" style="color:#9b9b9b;font-size:13px;margin-top:14px">Google login panna dhaan app use panna mudiyum</p>
+    <p style="color:#666;font-size:12px;margin-top:16px">Password Arivu kekadhu, Google dhaan login check pannum.</p>
   </div>
 </div>
 </body>
