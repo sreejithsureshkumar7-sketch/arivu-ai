@@ -63,7 +63,7 @@
   button.send { background: #ececec; color: #171717; font-weight: 800; }
   button.send:active, button.mic:active { transform: scale(.94); }
   .note { text-align: center; font-size: 12px; color: #9b9b9b; padding-top: 8px; }
-  #voiceStatus { font-size: 12px; color: #9b9b9b; }
+  #voiceStatus { display:none; } #form { display:flex; align-items:center; gap:2px; } #input { flex:1; min-width:0; } button.mic svg { width:22px; height:22px; display:block; margin:auto; }
 
   /* animated logo splash */
   #splash { position: fixed; inset: 0; z-index: 50; background: #171717; display: grid;
@@ -185,9 +185,9 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v30 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v31 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
-    <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
+    <button id="voiceToggle" type="button">Voice reply: ON</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
@@ -209,11 +209,11 @@
     <form id="form">
       <input id="input" placeholder="Arivu kitta kelu..." autocomplete="off" enterkeyhint="send">
       <span id="voiceStatus"></span>
-      <button class="mic" id="pdfBtn" type="button" title="PDF upload">📄</button>
+      <button class="mic" id="pdfBtn" type="button" title="PDF upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></button>
       <input id="pdfInput" type="file" accept="application/pdf" style="display:none">
-      <button class="mic" id="photoBtn" type="button" title="Photo anupu">📷</button>
+      <button class="mic" id="photoBtn" type="button" title="Photo anupu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <input id="photoInput" type="file" accept="image/*" style="display:none">
-      <button class="mic" id="mic" type="button" title="Voice la kelu">🎤</button>
+      <button class="mic" id="mic" type="button" title="Voice la kelu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
       <button class="send" id="send" type="button" title="Send">↑</button>
     </form>
     <div class="note">Arivu AI scratch model — sila badhil thappa irukalam. Mukkiyamana vishayathula check pannu.</div>
@@ -1060,7 +1060,7 @@ const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
 voiceToggle.onclick = () => {
   voiceReply = !voiceReply;
-  voiceToggle.textContent = voiceReply ? "🔊 Voice reply: ON" : "🔊 Voice reply: ON";
+  voiceToggle.textContent = voiceReply ? "Voice reply: ON" : "Voice reply: ON";
   if (!voiceReply && window.speechSynthesis) speechSynthesis.cancel();
 };
 function speak(text) {
@@ -1287,7 +1287,7 @@ window.handleGoogleLogin = (resp) => {
   sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
   sc.onload = () => {
     if (!window.google || GOOGLE_CLIENT_ID === "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com") {
-      document.getElementById("loginStatus").textContent = "Google login setup aagitu iruku...";
+      document.getElementById("loginStatus").innerHTML = '<a href="https://sreejithsureshkumar7-sketch.github.io/arivu-ai/arivu-app.html" style="color:#f5b301">Google login page open pannu</a>';
       return;
     }
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleLogin });
