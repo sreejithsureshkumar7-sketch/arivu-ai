@@ -180,14 +180,15 @@
   <div class="side-label">Recent</div>
   <div id="recent"></div>
   <div class="spacer"></div>
-  <div class="profile"><div class="avatar">S</div><div>Sreejith<br><span style="color:#9b9b9b;font-size:12px">Scratch AI · Tanglish</span></div></div>
+  <div class="profile" id="sideProfile"><div class="avatar" id="sideAvatar">S</div><div><span id="sideName">Sreejith</span><br><span style="color:#9b9b9b;font-size:12px">Arivu AI · Tanglish</span></div></div>
 </aside>
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v34 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v35 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">Voice reply: ON</button>
+    <button id="profileBtn" type="button" title="Profile" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b1d6e,#f5b301);color:#fff;font-weight:800;border:none">S</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
@@ -220,6 +221,19 @@
   </div>
 </div>
 
+<div id="profilePanel" style="display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:20px">
+  <div style="width:min(380px,100%);background:#212121;border:1px solid #424242;border-radius:20px;padding:24px;text-align:center;color:#ececec">
+    <div id="profAvatar" style="width:76px;height:76px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#3b1d6e,#f5b301);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800">S</div>
+    <h2 id="profName" style="margin:0">Sreejith</h2>
+    <p id="profEmail" style="color:#9b9b9b;margin:6px 0 18px;font-size:14px"></p>
+    <button class="profOpt" data-cmd="en pathi enna theriyum">En pathi Arivu-ku enna theriyum</button>
+    <button class="profOpt" data-cmd="pin set">PIN lock set pannu</button>
+    <button class="profOpt" data-cmd="data delete">En data delete pannu</button>
+    <button class="profOpt" data-cmd="logout">Logout</button>
+    <button id="profClose" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #424242;background:none;color:#ececec">Close</button>
+  </div>
+</div>
+<style>.profOpt{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid #424242;background:#2f2f2f;color:#ececec;font-size:15px;text-align:left}</style>
 <div id="loginPage" style="display:flex;position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 30%,#2a1a4a,#171717 70%);align-items:center;justify-content:center;padding:20px">
   <div style="width:min(400px,100%);text-align:center">
     <div style="width:96px;height:96px;margin:0 auto 16px;border:3px solid #f5b301;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b1d6e,#171717);box-shadow:0 0 40px rgba(245,179,1,.35)">A</div>
@@ -421,11 +435,20 @@ function ask(text) {
 // ---------- chat UI ----------
 const chat = document.getElementById("chat");
 const wrap = document.getElementById("wrap");
+function formatAnswer(t) {
+  let h = String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  h = h.replace(/^#{1,3} (.+)$/gm, "<b style='font-size:17px'>$1</b>");
+  h = h.replace(/^- (.+)$/gm, "• $1");
+  h = h.replace(/\n/g, "<br>");
+  return h;
+}
 function addMsg(text, who, restoring) {
   const empty = document.getElementById("empty");
   if (empty) empty.remove();
   const div = document.createElement("div");
-  div.className = "msg " + who; div.textContent = text;
+  div.className = "msg " + who;
+  if (who === "ai") div.innerHTML = formatAnswer(text); else div.textContent = text;
   wrap.appendChild(div); chat.scrollTop = chat.scrollHeight;
   if (!restoring && who === "me") recordMsg(text, who);
   return div;
@@ -726,7 +749,7 @@ async function brainAsk(text) {
     (memText ? "Remember about user: " + memText + ". " : "") +
     (tamilScript ? "User wrote in Tamil script, reply in Tamil script. " : "") +
     "The user's name is " + name + ". Reply in Tanglish (Tamil written in English letters), " +
-    "best quality answer like Gemini: direct answer first, then clear explanation with points/examples. Understand the question first, answer that exact question, never unrelated. Be friendly and smart. " +
+    "Answer format: first line direct answer. Then heading with **bold**, bullet points with - , example if needed, last line short summary. Match the question type: if user asks list give numbered list, if asks explain give points, if asks code give code block. Never dump one big paragraph. Understand question, answer exact question. " +
     "You are this user's own personal AI assistant. Call them by their name. If asked who created you or who made Arivu, proudly say Sreejith created Arivu AI. Otherwise just help like their own AI. Question: " + text;
   try {
     if (true) { const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
@@ -1321,6 +1344,26 @@ return;
   };
   document.head.appendChild(sc);
 })();
+function refreshProfile() {
+  const nm = arivuMemory.peru || "Sreejith";
+  const em = arivuMemory.email || localStorage.getItem("arivu_google_user") || "";
+  document.getElementById("profName").textContent = nm;
+  document.getElementById("profEmail").textContent = em;
+  document.getElementById("profAvatar").textContent = nm.charAt(0).toUpperCase();
+  document.getElementById("profileBtn").textContent = nm.charAt(0).toUpperCase();
+  document.getElementById("sideName").textContent = nm;
+  document.getElementById("sideAvatar").textContent = nm.charAt(0).toUpperCase();
+}
+refreshProfile();
+document.getElementById("profileBtn").onclick = () => { refreshProfile(); document.getElementById("profilePanel").style.display = "flex"; };
+document.getElementById("sideProfile").onclick = () => { refreshProfile(); document.getElementById("profilePanel").style.display = "flex"; };
+document.getElementById("profClose").onclick = () => document.getElementById("profilePanel").style.display = "none";
+document.querySelectorAll(".profOpt").forEach(b => b.onclick = () => {
+  document.getElementById("profilePanel").style.display = "none";
+  const cmd = b.dataset.cmd;
+  if (cmd === "pin set") { const pin = prompt("4 digit PIN kodu"); if (pin) { localStorage.setItem("arivu_pin", pin); addMsg("PIN set aachu. Adutha vaati open panna PIN kekum.", "ai"); } return; }
+  document.getElementById("input").value = cmd; submit();
+});
 renderApps("googleApps", GOOGLE_APPS);
 document.getElementById("geminiKey").value = localStorage.getItem("arivu_gemini_key") || "";
 document.getElementById("testKey").onclick = async () => {
