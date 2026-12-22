@@ -185,7 +185,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v46 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v47 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">Voice reply: ON</button>
     <button id="profileBtn" type="button" title="Profile" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b1d6e,#f5b301);color:#fff;font-weight:800;border:none">S</button>
@@ -254,11 +254,39 @@
         <button id="otpVerify" style="width:100%;padding:13px;border-radius:999px;border:none;background:#fff;color:#111;font-size:16px;font-weight:700">Login pannu</button>
       </div>
     </div>
-    <p id="loginStatus" style="color:#9b9b9b;font-size:13px;margin-top:14px">Google login panna dhaan app use panna mudiyum</p>
+    <div id="recaptcha"></div><p id="loginStatus" style="color:#9b9b9b;font-size:13px;margin-top:14px">Google login panna dhaan app use panna mudiyum</p>
     <p style="color:#666;font-size:12px;margin-top:16px">Password Arivu kekadhu, Google dhaan login check pannum.</p>
   </div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
+try { firebase.initializeApp({apiKey:"AIzaSyDfXXTG-Mm51WxjXC6GCGAUtcIUEvSfyJI",authDomain:"ai-skill-academy-eca9c.firebaseapp.com",projectId:"ai-skill-academy-eca9c",appId:"1:163999406519:web:445b4c35eee7060b573032"}); } catch(e) {}
+var _confirm = null;
+document.getElementById("otpBtn").onclick = function() {
+  var nm = document.getElementById("loginName").value.trim();
+  var mob = document.getElementById("loginMobile").value.trim();
+  if (!nm || mob.length !== 10) { document.getElementById("loginStatus").textContent = "Peru + 10 digit mobile number kodu"; return; }
+  document.getElementById("loginStatus").textContent = "OTP anupuren...";
+  if (!window._recap) window._recap = new firebase.auth.RecaptchaVerifier("recaptcha", {size:"invisible"});
+  firebase.auth().signInWithPhoneNumber("+91" + mob, window._recap).then(function(c) {
+    _confirm = c;
+    document.getElementById("otpBox").style.display = "block";
+    document.getElementById("loginStatus").textContent = "OTP un phone-ku SMS vandhurukum, kodu";
+  }).catch(function(e) { document.getElementById("loginStatus").textContent = "OTP anupa mudiyala, thirumba try pannu"; });
+};
+document.getElementById("otpVerify").onclick = function() {
+  var code = document.getElementById("loginOtp").value.trim();
+  if (!_confirm) { document.getElementById("loginStatus").textContent = "Munaadi OTP anupu"; return; }
+  _confirm.confirm(code).then(function() {
+    var nm = document.getElementById("loginName").value.trim();
+    var mob = document.getElementById("loginMobile").value.trim();
+    try { var mem = JSON.parse(localStorage.getItem("arivu_memory") || "{}"); mem.peru = nm; mem.mobile = mob; localStorage.setItem("arivu_memory", JSON.stringify(mem)); } catch(e) {}
+    localStorage.setItem("arivu_google_user", mob);
+    document.getElementById("loginPage").style.display = "none";
+    location.reload();
+  }).catch(function() { document.getElementById("loginStatus").textContent = "OTP thappu, thirumba paaru"; });
+};
 var _otp = "";
 document.getElementById("otpBtn").onclick = function() {
   var nm = document.getElementById("loginName").value.trim();
