@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src https: data: blob:; media-src blob:; connect-src https:;">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Arivu AI</title>
 <style>
@@ -61,7 +63,7 @@
   button.send { background: #ececec; color: #171717; font-weight: 800; }
   button.send:active, button.mic:active { transform: scale(.94); }
   .note { text-align: center; font-size: 12px; color: #9b9b9b; padding-top: 8px; }
-  #voiceStatus { font-size: 12px; color: #9b9b9b; }
+  #voiceStatus { display:none; } #form { display:flex; align-items:center; gap:2px; } #input { flex:1; min-width:0; } button.mic svg { width:22px; height:22px; display:block; margin:auto; }
 
   /* animated logo splash */
   #splash { position: fixed; inset: 0; z-index: 50; background: #171717; display: grid;
@@ -183,9 +185,9 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v29 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v31 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
-    <button id="voiceToggle" type="button">🔊 Voice reply: ON</button>
+    <button id="voiceToggle" type="button">Voice reply: ON</button>
   </div>
   <div id="chat"><div class="wrap" id="wrap">
     <div id="empty">
@@ -207,11 +209,11 @@
     <form id="form">
       <input id="input" placeholder="Arivu kitta kelu..." autocomplete="off" enterkeyhint="send">
       <span id="voiceStatus"></span>
-      <button class="mic" id="pdfBtn" type="button" title="PDF upload">📄</button>
+      <button class="mic" id="pdfBtn" type="button" title="PDF upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></button>
       <input id="pdfInput" type="file" accept="application/pdf" style="display:none">
-      <button class="mic" id="photoBtn" type="button" title="Photo anupu">📷</button>
+      <button class="mic" id="photoBtn" type="button" title="Photo anupu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <input id="photoInput" type="file" accept="image/*" style="display:none">
-      <button class="mic" id="mic" type="button" title="Voice la kelu">🎤</button>
+      <button class="mic" id="mic" type="button" title="Voice la kelu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
       <button class="send" id="send" type="button" title="Send">↑</button>
     </form>
     <div class="note">Arivu AI scratch model — sila badhil thappa irukalam. Mukkiyamana vishayathula check pannu.</div>
@@ -754,6 +756,61 @@ async function brainAsk(text) {
   return ans;
 }
 // ---------- Muse madhiri helper: plan / letter / essay ----------
+function securityTool(text) {
+  const t = text.toLowerCase();
+  const pinSet = t.match(/pin set (\d{4})/);
+  if (pinSet) { localStorage.setItem("arivu_pin", pinSet[1]); return "🔐 PIN set panniten da. App open panna PIN kekum."; }
+  if (/pin remove|pin off/.test(t)) { localStorage.removeItem("arivu_pin"); return "PIN remove panniten da."; }
+  if (/data delete|chat delete|ellam delete/.test(t)) {
+    ["arivu_chats","arivu_current","arivu_memory","arivu_reminders"].forEach(k => localStorage.removeItem(k));
+    return "🗑️ Chat + memory ellam delete panniten da.";
+  }
+  if (/logout/.test(t)) {
+    localStorage.removeItem("arivu_google_user");
+    document.getElementById("loginPage").style.display = "flex";
+    return "Logout panniten da.";
+  }
+  return null;
+}
+function extraTool2(text) {
+  const t = text.toLowerCase();
+  if (/game mode|quiz game|story game/.test(t)) {
+    const topic = text.replace(/game mode|quiz game|story game|ready pannu/gi, "").trim() || "Tamil history";
+    return brainAsk("Game mode: " + topic + " pathi oru fun quiz game start pannu. First question options oda kodu, naan answer panna next question. Tanglish.");
+  }
+  if (/homework|sum solve|kanakku solve/.test(t)) {
+    return "✍️ Homework photo anupu da 📷 button la, step-by-step solve panni tharen. Illa sum type pannu.";
+  }
+  if (/camera live|camera kaattu/.test(t)) { openCamera(); return "📸 Camera open pandren da, photo edutha enna iruku nu solluven."; }
+  if (/light theme|white theme/.test(t)) { document.body.style.background="#f5f5f5"; document.body.style.color="#111"; localStorage.setItem("arivu_theme","light"); return "☀️ Light theme set panniten da."; }
+  if (/dark theme/.test(t)) { document.body.style.background="#212121"; document.body.style.color="#ececec"; localStorage.setItem("arivu_theme","dark"); return "🌙 Dark theme set panniten da."; }
+  if (/daily update on|kaalai update/.test(t)) {
+    localStorage.setItem("arivu_daily","1");
+    if (window.Notification && Notification.permission==="default") Notification.requestPermission();
+    return "🔔 Daily update ON da, kaalaila weather + news solluven.";
+  }
+  return null;
+}
+async function openCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = document.createElement("video"); v.srcObject = stream; v.autoplay = true; v.playsInline = true;
+    v.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:300";
+    const btn = document.createElement("button"); btn.textContent = "📸 Photo edu";
+    btn.style.cssText = "position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:301;padding:14px 28px;border-radius:999px;background:#f5b301;border:none;font-weight:700";
+    document.body.append(v, btn);
+    btn.onclick = () => {
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      stream.getTracks().forEach(x => x.stop()); v.remove(); btn.remove();
+      c.toBlob(b => {
+        const dt = new DataTransfer(); dt.items.add(new File([b], "camera.jpg", { type: "image/jpeg" }));
+        const inp = document.getElementById("photoInput"); inp.files = dt.files;
+        inp.dispatchEvent(new Event("change"));
+      }, "image/jpeg");
+    };
+  } catch (e) { addMsg("Camera open aagala da, permission kodu", "ai"); }
+}
 function extraTool(text) {
   const t = text.toLowerCase();
   if (/^run code|^code run/.test(t)) {
@@ -955,6 +1012,8 @@ async function liveTool(text) {
     try { return await brainAsk(text); }
     catch (e) { lastBrainError = lastBrainError || String(e.message || e); }
   }
+  const sec = securityTool(text); if (sec) return sec;
+  const ex2 = extraTool2(text); if (ex2) return ex2;
   const ex = extraTool(text); if (ex) return ex;
   const rem = reminderTool(text); if (rem) return rem;
   const help = helperTool(text);
@@ -1001,7 +1060,7 @@ const voiceToggle = document.getElementById("voiceToggle");
 const voiceStatus = document.getElementById("voiceStatus");
 voiceToggle.onclick = () => {
   voiceReply = !voiceReply;
-  voiceToggle.textContent = voiceReply ? "🔊 Voice reply: ON" : "🔊 Voice reply: ON";
+  voiceToggle.textContent = voiceReply ? "Voice reply: ON" : "Voice reply: ON";
   if (!voiceReply && window.speechSynthesis) speechSynthesis.cancel();
 };
 function speak(text) {
@@ -1203,6 +1262,13 @@ function renderApps(id, apps) {
 const loginPage = document.getElementById("loginPage");
 const GOOGLE_CLIENT_ID = "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com";
 if (!localStorage.getItem("arivu_google_user")) loginPage.style.display = "flex";
+else if (localStorage.getItem("arivu_pin")) {
+  const entered = prompt("🔐 Arivu PIN kodu");
+  if (entered !== localStorage.getItem("arivu_pin")) {
+    document.body.innerHTML = "<div style='color:#ececec;text-align:center;margin-top:40vh;font-family:sans-serif'><h2>🔐 PIN thappu</h2><p>App close panni thirumba open pannu</p></div>";
+    throw new Error("pin");
+  }
+}
 function finishLogin(name, email) {
   arivuMemory.peru = name; if (email) arivuMemory.email = email; saveMemory();
   localStorage.setItem("arivu_google_user", email || name);
@@ -1221,7 +1287,7 @@ window.handleGoogleLogin = (resp) => {
   sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
   sc.onload = () => {
     if (!window.google || GOOGLE_CLIENT_ID === "1006930969084-koqh4k1ra5bijgcf4aqkbe888rh7h9v6.apps.googleusercontent.com") {
-      document.getElementById("loginStatus").textContent = "Google login setup aagitu iruku...";
+      document.getElementById("loginStatus").innerHTML = '<a href="https://sreejithsureshkumar7-sketch.github.io/arivu-ai/arivu-app.html" style="color:#f5b301">Google login page open pannu</a>';
       return;
     }
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleLogin });
