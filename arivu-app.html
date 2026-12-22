@@ -185,7 +185,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v38 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v39 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">Voice reply: ON</button>
     <button id="profileBtn" type="button" title="Profile" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b1d6e,#f5b301);color:#fff;font-weight:800;border:none">S</button>
@@ -760,7 +760,7 @@ async function brainAsk(text) {
     (memText ? "Remember about user: " + memText + ". " : "") +
     (tamilScript ? "User wrote in Tamil script, reply in Tamil script. " : "") +
     "The user's name is " + name + ". Reply in the same language style as the question: English question in English, Tanglish in Tanglish, Tamil script in Tamil script. " +
-    "No fixed answer format. Give the format the user asks for - table, list, short, essay, code, letter, points, paragraph, anything. If no format is asked, answer naturally in the way that fits the question, short for simple questions. Never say you can answer only in one format. Understand question, answer exact question. " +
+    "User may write with spelling mistakes, broken Tanglish, short forms - understand the meaning anyway and answer, never complain about spelling, never ask to retype unless truly unclear. No fixed answer format. Give the format the user asks for - table, list, short, essay, code, letter, points, paragraph, anything. If no format is asked, answer naturally in the way that fits the question, short for simple questions. Never say you can answer only in one format. Understand question, answer exact question. " +
     "You are this user's own personal AI assistant. Call them by their name. If asked who created you or who made Arivu, proudly say Sreejith created Arivu AI. Otherwise just help like their own AI. Question: " + text;
   try {
     if (true) { const pr = await fetch("https://arivu-ai-brain.vercel.app/api/brain", {
