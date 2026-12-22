@@ -185,7 +185,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu">☰</button>
-    <div id="modelName">Arivu AI <span>v44 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v45 ▾</span></div>
     <button id="appsBtn" type="button">⊞ Apps</button>
     <button id="voiceToggle" type="button">Voice reply: ON</button>
     <button id="profileBtn" type="button" title="Profile" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b1d6e,#f5b301);color:#fff;font-weight:800;border:none">S</button>
@@ -267,19 +267,25 @@ const START = index["<start>"], END = index["<end>"], UNK = index["<unk>"];
 
 // decode base64 float32 weights
 const P = {};
-for (const name in DATA.weights) {
-  const bin = atob(DATA.weights[name]);
-  const buf = new ArrayBuffer(bin.length);
-  const bytes = new Uint8Array(buf);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  if (DATA.quant === "int8") {
-    const q = new Int8Array(buf), out = new Float32Array(q.length), sc = DATA.scales[name];
-    for (let i = 0; i < q.length; i++) out[i] = q[i] * sc;
-    P[name] = { data: out, shape: DATA.shapes[name] };
-  } else {
-    P[name] = { data: new Float32Array(buf), shape: DATA.shapes[name] };
+let modelReady = false;
+async function decodeWeights() {
+  for (const name in DATA.weights) {
+    const bin = atob(DATA.weights[name]);
+    const buf = new ArrayBuffer(bin.length);
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (DATA.quant === "int8") {
+      const q = new Int8Array(buf), out = new Float32Array(q.length), sc = DATA.scales[name];
+      for (let i = 0; i < q.length; i++) out[i] = q[i] * sc;
+      P[name] = { data: out, shape: DATA.shapes[name] };
+    } else {
+      P[name] = { data: new Float32Array(buf), shape: DATA.shapes[name] };
+    }
+    await new Promise(r => setTimeout(r, 0));
   }
+  modelReady = true;
 }
+setTimeout(decodeWeights, 500);
 
 // ---------- BPE tokenizer (same as Python bpe.py) ----------
 const EOW = "</w>";
@@ -1213,7 +1219,7 @@ function submit() {
         answer = "Live information edukka mudiyala da, internet check pannu.";
       }
       if (answer === null) {
-        answer = ask(text);
+        answer = modelReady ? ask(text) : "Konjam wait pannu da, Arivu ready aagitu iruku. Thirumba kelu.";
         lastBrainError = "";
       }
       if (answer && answer.image) {
