@@ -37,6 +37,32 @@ export default async function handler(req, res) {
     if (!t) throw new Error("empty");
     return t;
   }
+  async function viaMistral() {
+    const k = process.env.MISTRAL_API_KEY;
+    if (!k) throw new Error("no mistral");
+    const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
+      body: JSON.stringify({ model: "mistral-small-latest", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+    });
+    const d = await r.json();
+    const t = d.choices?.[0]?.message?.content || "";
+    if (!t) throw new Error("empty");
+    return t;
+  }
+  async function viaDeepSeek() {
+    const k = process.env.DEEPSEEK_API_KEY;
+    if (!k) throw new Error("no deepseek");
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
+      body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+    });
+    const d = await r.json();
+    const t = d.choices?.[0]?.message?.content || "";
+    if (!t) throw new Error("empty");
+    return t;
+  }
   async function viaGemini() {
     const key = process.env.GEMINI_API_KEY;
     if (!key) throw new Error("no gemini");
@@ -50,7 +76,7 @@ export default async function handler(req, res) {
     return text;
   }
   try {
-    const text = await Promise.any([viaCerebras(), viaGroq(), viaGemini()]);
+    const text = await Promise.any([viaCerebras(), viaGroq(), viaMistral(), viaDeepSeek(), viaGemini()]);
     return res.status(200).json({ text });
   } catch (e) {
     return res.status(502).json({ error: "brain busy" });
