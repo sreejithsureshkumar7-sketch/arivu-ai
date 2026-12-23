@@ -24,6 +24,19 @@ export default async function handler(req, res) {
     if (!t) throw new Error("empty");
     return t;
   }
+  async function viaCerebras() {
+    const k = process.env.CEREBRAS_API_KEY;
+    if (!k) throw new Error("no cerebras");
+    const r = await fetch("https://api.cerebras.ai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
+      body: JSON.stringify({ model: "llama-3.3-70b", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+    });
+    const d = await r.json();
+    const t = d.choices?.[0]?.message?.content || "";
+    if (!t) throw new Error("empty");
+    return t;
+  }
   async function viaGemini() {
     const key = process.env.GEMINI_API_KEY;
     if (!key) throw new Error("no gemini");
@@ -37,7 +50,7 @@ export default async function handler(req, res) {
     return text;
   }
   try {
-    const text = await Promise.any([viaGroq(), viaGemini()]);
+    const text = await Promise.any([viaCerebras(), viaGroq(), viaGemini()]);
     return res.status(200).json({ text });
   } catch (e) {
     return res.status(502).json({ error: "brain busy" });
