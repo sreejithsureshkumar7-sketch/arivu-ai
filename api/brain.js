@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
-      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: prompt }], max_tokens: 500 })
     });
     const d = await r.json();
     const t = d.choices?.[0]?.message?.content || "";
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     const r = await fetch("https://api.cerebras.ai/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
-      body: JSON.stringify({ model: "llama-3.3-70b", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+      body: JSON.stringify({ model: "llama-3.3-70b", messages: [{ role: "user", content: prompt }], max_tokens: 500 })
     });
     const d = await r.json();
     const t = d.choices?.[0]?.message?.content || "";
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
-      body: JSON.stringify({ model: "mistral-small-latest", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+      body: JSON.stringify({ model: "mistral-small-latest", messages: [{ role: "user", content: prompt }], max_tokens: 500 })
     });
     const d = await r.json();
     const t = d.choices?.[0]?.message?.content || "";
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     const r = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k },
-      body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: prompt }], max_tokens: 800 })
+      body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: prompt }], max_tokens: 500 })
     });
     const d = await r.json();
     const t = d.choices?.[0]?.message?.content || "";
