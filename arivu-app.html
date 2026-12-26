@@ -486,6 +486,118 @@
     line-height: 1.6; }
   .exConfirm.open { display: block; }
 </style>
+<style>
+  /* AI Types entry in sidebar (44px target, matches .side-item look) */
+  #v56Btn { display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 44px; text-align: left; background: none; border: 0;
+    color: #ececec; font-size: 14px; padding: 10px; border-radius: 10px;
+    cursor: pointer; font-family: inherit; box-sizing: border-box; }
+  #v56Btn svg { width: 19px; height: 19px; flex: none; color: #f5b301; }
+  #v56Btn:hover { background: #2f2f2f; }
+  #v56Btn:active { transform: scale(.99); }
+
+  /* AI Types drawer */
+  #v56Panel { position: fixed; inset: 0; z-index: 170;
+    background: rgba(0,0,0,.65); display: none; }
+  #v56Panel.v56-open { display: block; }
+  .v56-sheet { position: absolute; right: 0; top: 0; height: 100dvh;
+    width: min(440px, 100%); background: #212121; color: #ececec;
+    border-left: 1px solid #424242; display: flex; flex-direction: column;
+    animation: v56In .22s ease; box-sizing: border-box; }
+  @keyframes v56In { from { transform: translateX(24px); opacity: .4; } }
+  @media (max-width: 560px) { .v56-sheet { width: 100%; border-left: 0; } }
+  .v56-head { display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 10px; }
+  .v56-head > svg { width: 22px; height: 22px; color: #f5b301; flex: none; }
+  .v56-head-text { flex: 1; min-width: 0; }
+  .v56-head h2 { font-size: 18px; font-weight: 650; margin: 0; }
+  .v56-head p { color: #9b9b9b; font-size: 12.5px; margin: 2px 0 0;
+    line-height: 1.45; }
+  .v56-close { width: 44px; height: 44px; flex: none; display: grid;
+    place-items: center; background: none; border: 1px solid #424242;
+    border-radius: 50%; color: #ececec; cursor: pointer; }
+  .v56-close svg { width: 18px; height: 18px; }
+  .v56-body { flex: 1; overflow-y: auto; overflow-x: hidden;
+    padding: 4px 16px calc(18px + env(safe-area-inset-bottom));
+    box-sizing: border-box; }
+  .v56-card { background: #2a2a2a; border: 1px solid #3a3a3a;
+    border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    box-sizing: border-box; }
+  .v56-card h3 { font-size: 15px; font-weight: 650; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 8px; }
+  .v56-card h3 svg { width: 18px; height: 18px; color: #f5b301; flex: none; }
+  .v56-hint { color: #9b9b9b; font-size: 12.5px; line-height: 1.55;
+    margin: 0 0 10px; }
+  .v56-note { color: #ffd54d; font-size: 12.5px; line-height: 1.55;
+    background: #2b2100; border: 1px solid #5a4a00; border-radius: 12px;
+    padding: 10px 12px; margin: 0 0 10px; }
+  .v56-label { display: block; font-size: 12.5px; color: #bdbdbd;
+    margin: 10px 0 5px; }
+  .v56-input, .v56-area { width: 100%; box-sizing: border-box;
+    background: #171717; border: 1px solid #424242; border-radius: 12px;
+    color: #ececec; padding: 11px 12px; font-size: 16px;
+    font-family: inherit; outline: none; }
+  .v56-input { min-height: 44px; }
+  .v56-area { min-height: 84px; resize: vertical; line-height: 1.5; }
+  .v56-input:focus, .v56-area:focus { border-color: #f5b301; }
+  .v56-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .v56-btn { min-height: 44px; padding: 10px 16px; border-radius: 12px;
+    border: 1px solid #424242; background: #2f2f2f; color: #ececec;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: inherit; display: inline-flex; align-items: center;
+    gap: 8px; box-sizing: border-box; }
+  .v56-btn svg { width: 17px; height: 17px; flex: none; }
+  .v56-btn:hover { border-color: #f5b301; }
+  .v56-btn:active { transform: scale(.98); }
+  .v56-btn.v56-primary { background: #f5b301; border-color: #f5b301;
+    color: #171717; }
+  .v56-btn.v56-danger { border-color: #5a2a2a; color: #f0a3a3;
+    background: none; }
+  .v56-btn[disabled] { opacity: .45; cursor: default; transform: none; }
+  .v56-status { min-height: 20px; color: #ffd54d; font-size: 13px;
+    line-height: 1.5; margin-top: 10px; }
+  .v56-out { color: #ececec; font-size: 14px; line-height: 1.6;
+    margin-top: 10px; white-space: pre-wrap; word-break: break-word; }
+  .v56-out:empty { margin-top: 0; }
+  .v56-out ul { margin: 0; padding-left: 20px; }
+  .v56-out li { margin-bottom: 6px; }
+  .v56-score { font-size: 30px; font-weight: 700; line-height: 1.15;
+    color: #ffd54d; }
+  .v56-item { display: flex; align-items: flex-start; gap: 10px;
+    background: #171717; border: 1px solid #3a3a3a; border-radius: 12px;
+    padding: 11px 12px; margin-top: 8px; box-sizing: border-box; }
+  .v56-item-text { flex: 1; min-width: 0; font-size: 14px;
+    line-height: 1.5; word-break: break-word; }
+  .v56-item-text b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .v56-item-text span { color: #9b9b9b; font-size: 12.5px;
+    line-height: 1.5; display: block; }
+  .v56-mini { min-height: 44px; min-width: 44px; flex: none;
+    padding: 8px 12px; border-radius: 10px; border: 1px solid #424242;
+    background: none; color: #ececec; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px; }
+  .v56-mini svg { width: 15px; height: 15px; flex: none; }
+  .v56-mini:hover { border-color: #f5b301; }
+  .v56-mini.v56-danger { border-color: #5a2a2a; color: #f0a3a3; }
+  .v56-empty { text-align: center; color: #9b9b9b;
+    border: 1px dashed #424242; border-radius: 14px; padding: 16px;
+    font-size: 13.5px; line-height: 1.6; margin-top: 10px; }
+  .v56-type { display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #3a3a3a; }
+  .v56-type:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .v56-type svg { width: 19px; height: 19px; color: #f5b301; flex: none;
+    margin-top: 1px; }
+  .v56-type-text { flex: 1; min-width: 0; }
+  .v56-type-text b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .v56-type-text span { color: #9b9b9b; font-size: 12.5px;
+    line-height: 1.5; display: block; }
+  .v56-pill { flex: none; font-size: 11.5px; font-weight: 650;
+    border: 1px solid #424242; border-radius: 999px; padding: 5px 10px;
+    color: #bdbdbd; white-space: nowrap; }
+  .v56-pill.v56-ready { border-color: #2e5a2e; color: #a3d9a5; }
+  .v56-subhead { font-size: 13px; font-weight: 650; color: #bdbdbd;
+    margin: 14px 0 2px; }
+</style>
 </head>
 <body>
 <div id="splash"><div class="logoAnim">
@@ -502,12 +614,19 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
   <span>Extras</span>
 </button>
+    <button id="v56Btn" type="button" aria-haspopup="dialog"
+        aria-controls="v56Panel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+  <span>AI Types</span>
+</button>
     <div class="profile" id="sideProfile"><div class="avatar" id="sideAvatar">?</div><div><span id="sideName">Profile</span><br><span style="color:#9b9b9b;font-size:12px">Arivu AI · Tanglish</span></div></div>
 </aside>
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div id="modelName">Arivu AI <span>v55 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v56 ▾</span></div>
     <button id="knowledgeBtn" type="button" title="Knowledge — en notes" aria-label="Knowledge, en notes open pannu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 </button>
@@ -8204,6 +8323,4033 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("./sw.js").catch(function () {});
   });
 }
+</script>
+<script>
+/* v56 predict-module.js */
+/*
+ * Arivu AI v56 — Predictive / Recommendation / Reinforcement module.
+ *
+ * Pure local logic only: no network, no upload, no tracking, no timers.
+ * Learning data stays on this phone under localStorage key
+ * "arivu_predict_v1" (in-memory fallback when storage is unavailable or
+ * throws). Only aggregates are kept (per subject/topic correct+total,
+ * study minutes, dismissals, bandit values) — never chat or notes text.
+ *
+ * Standing rules kept: brain default ON (this module has no on/off toggle
+ * and never gates answers), no login, no error-reason dump in chat,
+ * Tanglish/Tamil/English friendly (reason strings are simple English for
+ * the integrator to localise to English + Tamil UI), phone-speed first
+ * (tiny state, O(subjects x topics), no raw event history).
+ *
+ * Honesty: readiness is an ESTIMATE from local quiz/study aggregates.
+ * It is never a guarantee of marks; every prediction carries
+ * estimate:true and a disclaimer saying so.
+ *
+ * Reinforcement: a small contextual-bandit / Q-style table.
+ *   Q[arm] += alpha * (reward - Q[arm])   (alpha = 0.25)
+ * Arms: difficulty (easy|medium|hard), answerLength
+ * (short|medium|detailed), style (simple|example|step-by-step|
+ * tamil-mix|custom slug). Rewards come from thumbs feedback (+1/-1)
+ * and quiz scores (2*score-1, weighted by question count so a
+ * 2-question quiz cannot swing difficulty). Weak quiz results and
+ * thumbs-down with a subject/topic raise ragBoost for that
+ * subject/topic (0..1) so the RAG layer can retrieve more grounding
+ * from the user's own notes; strong results decay it.
+ *
+ * UMD: window.ArivuPredict in the browser, module.exports in Node.
+ * Injectable for tests/integration:
+ *   var p = ArivuPredict.createPredictor({ storage: fakeStorage,
+ *                                          now: function () { return ms; } });
+ * storage is localStorage-like {getItem,setItem,removeItem}
+ * (a {get,set,remove} shim is also accepted). now/clock returns ms,
+ * a Date, or an ISO string. The exported object also carries a default
+ * singleton (real localStorage when available) plus configure({...})
+ * to swap its storage/clock.
+ */
+(function (global, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (global) {
+    global.ArivuPredict = api;
+  }
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  var STORAGE_KEY = 'arivu_predict_v1';
+  var VERSION = 1;
+  var ALPHA = 0.25;
+  var MAX_SUBJECTS = 100;
+  var MAX_TOPICS_PER_SUBJECT = 200;
+  var MAX_DISMISSED = 200;
+  var MAX_STYLES = 12;
+  var DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // dismissed recs may return after a week
+  var DISCLAIMER = 'Estimate only, based on your quizzes and study time saved on this phone. ' +
+    'It is not a guarantee of marks.';
+  var DIFFICULTIES = ['easy', 'medium', 'hard'];
+  var LENGTHS = ['short', 'medium', 'detailed'];
+  var KNOWN_STYLES = ['simple', 'example', 'step-by-step', 'tamil-mix'];
+  // Tie-break preference order (sensible defaults win ties).
+  var DIFFICULTY_ORDER = ['medium', 'easy', 'hard'];
+  var LENGTH_ORDER = ['medium', 'short', 'detailed'];
+  var STYLE_ORDER = ['simple', 'example', 'step-by-step', 'tamil-mix'];
+
+  /* ---------------- small helpers ---------------- */
+
+  function clamp(n, lo, hi) {
+    n = Number(n);
+    if (!isFinite(n)) return lo;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function cleanName(v, fallback) {
+    var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 80);
+    return s || fallback;
+  }
+  function keyOf(name) { return String(name || '').toLowerCase(); }
+  function slug(v) {
+    return String(v == null ? '' : v).toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+  }
+  function toMs(v, fallback) {
+    if (v == null) return fallback;
+    if (v instanceof Date) { var d = v.getTime(); return isFinite(d) ? d : fallback; }
+    if (typeof v === 'number') return isFinite(v) ? v : fallback;
+    var parsed = Date.parse(String(v));
+    return isFinite(parsed) ? parsed : fallback;
+  }
+  function daysBetween(fromMs, toMsValue) {
+    return (toMsValue - fromMs) / (24 * 60 * 60 * 1000);
+  }
+
+  /* ---------------- storage ---------------- */
+
+  function memoryStorage() {
+    var map = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; },
+      setItem: function (k, v) { map[k] = String(v); },
+      removeItem: function (k) { delete map[k]; }
+    };
+  }
+
+  // Normalise localStorage-like or {get,set,remove} shims; null if unusable.
+  function adaptStorage(storage) {
+    if (!storage) return null;
+    if (typeof storage.getItem === 'function' && typeof storage.setItem === 'function') {
+      return {
+        getItem: function (k) { return storage.getItem(k); },
+        setItem: function (k, v) { storage.setItem(k, v); },
+        removeItem: function (k) {
+          if (typeof storage.removeItem === 'function') storage.removeItem(k);
+          else storage.setItem(k, '');
+        }
+      };
+    }
+    if (typeof storage.get === 'function' && typeof storage.set === 'function') {
+      return {
+        getItem: function (k) { var v = storage.get(k); return v == null ? null : v; },
+        setItem: function (k, v) { storage.set(k, v); },
+        removeItem: function (k) {
+          if (typeof storage.remove === 'function') storage.remove(k);
+          else if (typeof storage.delete === 'function') storage.delete(k);
+          else storage.set(k, null);
+        }
+      };
+    }
+    return null;
+  }
+
+  function defaultStorage() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        var probe = '__arivu_predict_probe__';
+        localStorage.setItem(probe, '1');
+        localStorage.removeItem(probe);
+        return adaptStorage(localStorage);
+      }
+    } catch (e) { /* private mode / blocked: fall through to memory */ }
+    return null;
+  }
+
+  /* ---------------- state ---------------- */
+
+  function freshState(nowMs) {
+    return {
+      version: VERSION,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+      subjects: {}, // key -> {subject, topics:{}, correct,total,quizAttempts,studyMinutes,studySessions,lastQuizAt,lastStudyAt}
+      totals: { correct: 0, total: 0, quizAttempts: 0, studyMinutes: 0, studySessions: 0 },
+      dismissed: {}, // dismissKey -> dismissedAt ms
+      feedback: { thumbsUp: 0, thumbsDown: 0, quizFeedback: 0 },
+      // Q values with a small prior so defaults (medium/medium/simple) win
+      // until real feedback says otherwise.
+      q: {
+        difficulty: { easy: 0, medium: 0.2, hard: 0 },
+        answerLength: { short: 0, medium: 0.2, detailed: 0 },
+        style: { simple: 0.2, example: 0, 'step-by-step': 0, 'tamil-mix': 0 }
+      },
+      qCounts: { difficulty: {}, answerLength: {}, style: {} },
+      ragBoost: {} // "subject" and "subject|topic" (lowercase keys) -> 0..1
+    };
+  }
+
+  function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+  // Merge a loaded blob over fresh defaults; corrupt/foreign data => fresh.
+  function reviveState(raw, nowMs) {
+    var state = freshState(nowMs);
+    if (!isPlainObject(raw) || raw.version !== VERSION) return state;
+    if (isPlainObject(raw.subjects)) state.subjects = raw.subjects;
+    if (isPlainObject(raw.totals)) {
+      ['correct', 'total', 'quizAttempts', 'studyMinutes', 'studySessions'].forEach(function (k) {
+        state.totals[k] = clamp(raw.totals[k] || 0, 0, 1e9);
+      });
+    }
+    if (isPlainObject(raw.dismissed)) state.dismissed = raw.dismissed;
+    if (isPlainObject(raw.feedback)) {
+      ['thumbsUp', 'thumbsDown', 'quizFeedback'].forEach(function (k) {
+        state.feedback[k] = clamp(raw.feedback[k] || 0, 0, 1e9);
+      });
+    }
+    ['difficulty', 'answerLength', 'style'].forEach(function (group) {
+      if (isPlainObject(raw.q) && isPlainObject(raw.q[group])) {
+        Object.keys(raw.q[group]).forEach(function (arm) {
+          state.q[group][arm] = clamp(raw.q[group][arm], -2, 2);
+        });
+      }
+      if (isPlainObject(raw.qCounts) && isPlainObject(raw.qCounts[group])) {
+        state.qCounts[group] = raw.qCounts[group];
+      }
+    });
+    if (isPlainObject(raw.ragBoost)) {
+      Object.keys(raw.ragBoost).forEach(function (k) {
+        state.ragBoost[k] = clamp(raw.ragBoost[k], 0, 1);
+      });
+    }
+    state.createdAt = toMs(raw.createdAt, nowMs);
+    state.updatedAt = toMs(raw.updatedAt, nowMs);
+    return state;
+  }
+
+  /* ---------------- predictor factory ---------------- */
+
+  function createPredictor(options) {
+    options = options || {};
+    var storageKey = cleanName(options.storageKey, STORAGE_KEY);
+    var clockFn = null;
+    if (typeof options.now === 'function') clockFn = options.now;
+    else if (typeof options.clock === 'function') clockFn = options.clock;
+    else if (options.clock && typeof options.clock.now === 'function') {
+      clockFn = function () { return options.clock.now(); };
+    }
+    function nowMs() {
+      var v = clockFn ? clockFn() : Date.now();
+      return toMs(v, Date.now());
+    }
+
+    var storage = adaptStorage(options.storage) || defaultStorage() || memoryStorage();
+    var persistent = storage !== null && !!adaptStorage(options.storage) || !!defaultStorage();
+    // Note: defaultStorage() probe above is cheap; if both fail we are on memory.
+    var state = load();
+
+    function load() {
+      try {
+        var raw = storage.getItem(storageKey);
+        if (!raw) return freshState(nowMs());
+        return reviveState(JSON.parse(raw), nowMs());
+      } catch (e) {
+        return freshState(nowMs()); // corrupt JSON / blocked storage: start clean, never throw
+      }
+    }
+
+    function persist() {
+      state.updatedAt = nowMs();
+      try {
+        storage.setItem(storageKey, JSON.stringify(state));
+      } catch (e) {
+        // Quota/blocked mid-session: swap to memory so the app keeps working.
+        var mem = memoryStorage();
+        try { mem.setItem(storageKey, JSON.stringify(state)); } catch (e2) { /* give up quietly */ }
+        storage = mem;
+        persistent = false;
+      }
+    }
+
+    function subjectEntry(subjectName, create) {
+      var key = keyOf(subjectName);
+      var entry = state.subjects[key];
+      if (!entry && create) {
+        if (Object.keys(state.subjects).length >= MAX_SUBJECTS) return null;
+        entry = {
+          subject: subjectName, topics: {}, correct: 0, total: 0,
+          quizAttempts: 0, studyMinutes: 0, studySessions: 0,
+          lastQuizAt: null, lastStudyAt: null
+        };
+        state.subjects[key] = entry;
+      }
+      if (entry && !isPlainObject(entry.topics)) entry.topics = {};
+      return entry || null;
+    }
+
+    function accuracyOf(correct, total) {
+      return total > 0 ? correct / total : null;
+    }
+
+    /* ----- RL core ----- */
+
+    function updateQ(group, arm, reward, weight) {
+      if (!arm) return;
+      var w = clamp(weight == null ? 1 : weight, 0, 1);
+      if (w <= 0) return;
+      var table = state.q[group];
+      if (typeof table[arm] !== 'number') table[arm] = 0;
+      table[arm] = clamp(table[arm] + ALPHA * w * (clamp(reward, -1, 1) - table[arm]), -2, 2);
+      state.qCounts[group][arm] = (state.qCounts[group][arm] || 0) + 1;
+    }
+
+    function bestArm(group, order) {
+      var table = state.q[group];
+      var arms = Object.keys(table);
+      // Candidate set: known order first, then any custom arms.
+      var candidates = order.slice();
+      arms.forEach(function (a) { if (candidates.indexOf(a) === -1) candidates.push(a); });
+      var best = candidates[0];
+      candidates.forEach(function (arm) {
+        var v = typeof table[arm] === 'number' ? table[arm] : 0;
+        var bestV = typeof table[best] === 'number' ? table[best] : 0;
+        if (v > bestV + 1e-9) best = arm; // strict: earlier order wins ties
+      });
+      return best;
+    }
+
+    function boostRag(subjectName, topicName, delta) {
+      if (!subjectName) return;
+      var sKey = keyOf(subjectName);
+      state.ragBoost[sKey] = clamp((state.ragBoost[sKey] || 0) + delta, 0, 1);
+      if (topicName && keyOf(topicName) !== 'general') {
+        var tKey = sKey + '|' + keyOf(topicName);
+        state.ragBoost[tKey] = clamp((state.ragBoost[tKey] || 0) + delta, 0, 1);
+      }
+      // Prune zeros so the map stays tiny.
+      Object.keys(state.ragBoost).forEach(function (k) {
+        if (state.ragBoost[k] <= 0.001) delete state.ragBoost[k];
+      });
+    }
+
+    function decayRag(subjectName, topicName, factor) {
+      if (!subjectName) return;
+      var keys = [keyOf(subjectName)];
+      if (topicName) keys.push(keyOf(subjectName) + '|' + keyOf(topicName));
+      keys.forEach(function (k) {
+        if (typeof state.ragBoost[k] === 'number') {
+          state.ragBoost[k] = clamp(state.ragBoost[k] * factor, 0, 1);
+          if (state.ragBoost[k] <= 0.001) delete state.ragBoost[k];
+        }
+      });
+    }
+
+    // Difficulty bandit from a quiz score (0..1), weighted by question count.
+    function learnFromQuizScore(score, questionCount) {
+      var weight = clamp((questionCount || 5) / 5, 0.2, 1);
+      if (score >= 0.8) {
+        updateQ('difficulty', 'hard', 1, weight);
+        updateQ('difficulty', 'medium', 0.3, weight);
+      } else if (score >= 0.5) {
+        updateQ('difficulty', 'medium', 1, weight);
+        updateQ('difficulty', 'hard', -0.3, weight);
+      } else {
+        updateQ('difficulty', 'easy', 1, weight);
+        updateQ('difficulty', 'hard', -0.6, weight);
+        updateQ('difficulty', 'medium', -0.2, weight);
+      }
+    }
+
+    /* ----- recording ----- */
+
+    function recordQuizResult(input) {
+      input = input || {};
+      var total = Math.floor(clamp(input.total, 0, 10000));
+      if (total <= 0) return { ok: false };
+      var correct = Math.floor(clamp(input.correct, 0, total));
+      var subjectName = cleanName(input.subject, 'General');
+      var topicName = cleanName(input.topic, 'General');
+      var at = toMs(input.at, nowMs());
+
+      var entry = subjectEntry(subjectName, true);
+      state.totals.correct += correct;
+      state.totals.total += total;
+      state.totals.quizAttempts += 1;
+      if (entry) {
+        entry.correct += correct;
+        entry.total += total;
+        entry.quizAttempts += 1;
+        entry.lastQuizAt = Math.max(entry.lastQuizAt || 0, at);
+        var tKey = keyOf(topicName);
+        var topic = entry.topics[tKey];
+        if (!topic && Object.keys(entry.topics).length < MAX_TOPICS_PER_SUBJECT) {
+          topic = { topic: topicName, correct: 0, total: 0, attempts: 0, lastAt: null };
+          entry.topics[tKey] = topic;
+        }
+        if (topic) {
+          topic.correct += correct;
+          topic.total += total;
+          topic.attempts += 1;
+          topic.lastAt = Math.max(topic.lastAt || 0, at);
+        }
+      }
+
+      var score = correct / total;
+      learnFromQuizScore(score, total);
+      if (score < 0.6) boostRag(subjectName, topicName, 0.35 * (1 - score) + 0.1);
+      else if (score >= 0.8) decayRag(subjectName, topicName, 0.6);
+      persist();
+      return {
+        ok: true, subject: subjectName, topic: topicName,
+        correct: correct, total: total, score: round1(score * 100)
+      };
+    }
+
+    function recordStudy(input) {
+      input = input || {};
+      var minutes = clamp(input.minutes, 0, 24 * 60);
+      if (minutes <= 0) return { ok: false };
+      var subjectName = cleanName(input.subject, 'General');
+      var at = toMs(input.at, nowMs());
+      var entry = subjectEntry(subjectName, true);
+      state.totals.studyMinutes += minutes;
+      state.totals.studySessions += 1;
+      if (entry) {
+        entry.studyMinutes += minutes;
+        entry.studySessions += 1;
+        entry.lastStudyAt = Math.max(entry.lastStudyAt || 0, at);
+      }
+      persist();
+      return { ok: true, subject: subjectName, minutes: minutes };
+    }
+
+    function parseThumbs(value) {
+      if (value === true) return 1;
+      if (value === false) return -1;
+      if (typeof value === 'number') return value > 0 ? 1 : (value < 0 ? -1 : 0);
+      var v = String(value == null ? '' : value).toLowerCase().trim();
+      if (v === 'up' || v === 'like' || v === 'good' || v === 'helpful' || v === '+1') return 1;
+      if (v === 'down' || v === 'dislike' || v === 'bad' || v === 'not-helpful' || v === '-1') return -1;
+      return 0;
+    }
+
+    function parseQuizScore(input) {
+      if (typeof input.correct === 'number' && typeof input.total === 'number' && input.total > 0) {
+        return clamp(input.correct / input.total, 0, 1);
+      }
+      var v = input.value;
+      if (typeof v === 'number') return v > 1 ? clamp(v / 100, 0, 1) : clamp(v, 0, 1);
+      var s = String(v == null ? '' : v).toLowerCase().trim();
+      if (s === 'correct' || s === 'right') return 1;
+      if (s === 'wrong' || s === 'incorrect') return 0;
+      return null;
+    }
+
+    /*
+     * recordFeedback({kind:'thumbs'|'quiz', value, answerLength, style,
+     *                 difficulty?, subject?, topic?})
+     * thumbs value: 1/-1, 'up'/'down', true/false.
+     * quiz value: 0..1 score (or 0..100, 'correct'/'wrong', or correct/total).
+     */
+    function recordFeedback(input) {
+      input = input || {};
+      var kind = String(input.kind || '').toLowerCase();
+      var lengthArm = LENGTHS.indexOf(slug(input.answerLength)) !== -1 ? slug(input.answerLength) : null;
+      var styleArm = slug(input.style) || null;
+      if (styleArm && Object.keys(state.q.style).length >= MAX_STYLES &&
+          typeof state.q.style[styleArm] !== 'number') {
+        styleArm = null; // cap custom styles; ignore new ones beyond the cap
+      }
+      var difficultyArm = DIFFICULTIES.indexOf(slug(input.difficulty)) !== -1
+        ? slug(input.difficulty) : null;
+      var subjectName = input.subject ? cleanName(input.subject, '') : '';
+      var topicName = input.topic ? cleanName(input.topic, '') : '';
+
+      if (kind === 'thumbs') {
+        var reward = parseThumbs(input.value);
+        if (reward === 0) return { ok: false };
+        if (reward > 0) state.feedback.thumbsUp += 1; else state.feedback.thumbsDown += 1;
+        // Reward the arms that produced the answer; fall back to current prefs.
+        var prefs = getPreferences();
+        updateQ('answerLength', lengthArm || prefs.answerLength, reward, 1);
+        updateQ('style', styleArm || prefs.style, reward, 1);
+        if (difficultyArm) updateQ('difficulty', difficultyArm, reward, 1);
+        if (subjectName) {
+          if (reward < 0) boostRag(subjectName, topicName, 0.3); // ground next answer more in notes
+          else decayRag(subjectName, topicName, 0.8);
+        }
+        persist();
+        return { ok: true, kind: kind, reward: reward, preferences: getPreferences() };
+      }
+
+      if (kind === 'quiz') {
+        var score = parseQuizScore(input);
+        if (score === null) return { ok: false };
+        state.feedback.quizFeedback += 1;
+        learnFromQuizScore(score, input.total || 5);
+        if (lengthArm) updateQ('answerLength', lengthArm, 2 * score - 1, 0.5);
+        if (styleArm) updateQ('style', styleArm, 2 * score - 1, 0.5);
+        if (subjectName) {
+          if (score < 0.6) boostRag(subjectName, topicName, 0.25);
+          else if (score >= 0.8) decayRag(subjectName, topicName, 0.7);
+        }
+        persist();
+        return { ok: true, kind: kind, score: round1(score * 100), preferences: getPreferences() };
+      }
+
+      return { ok: false };
+    }
+
+    /* ----- reading ----- */
+
+    function subjectSummaries() {
+      return Object.keys(state.subjects).map(function (key) {
+        var e = state.subjects[key];
+        var topics = Object.keys(e.topics || {}).map(function (tKey) {
+          var t = e.topics[tKey];
+          var acc = accuracyOf(t.correct, t.total);
+          return {
+            topic: t.topic, correct: t.correct, total: t.total,
+            attempts: t.attempts, accuracy: acc === null ? null : round1(acc * 100),
+            lastAt: t.lastAt || null
+          };
+        }).sort(function (a, b) {
+          var av = a.accuracy === null ? 101 : a.accuracy;
+          var bv = b.accuracy === null ? 101 : b.accuracy;
+          return av - bv;
+        });
+        var acc = accuracyOf(e.correct, e.total);
+        var lastActivityAt = Math.max(e.lastQuizAt || 0, e.lastStudyAt || 0) || null;
+        return {
+          subject: e.subject,
+          correct: e.correct, total: e.total, quizAttempts: e.quizAttempts,
+          accuracy: acc === null ? null : round1(acc * 100),
+          studyMinutes: round1(e.studyMinutes || 0),
+          studySessions: e.studySessions || 0,
+          topics: topics,
+          weak: acc !== null && e.total >= 3 && acc < 0.6,
+          lastQuizAt: e.lastQuizAt || null,
+          lastStudyAt: e.lastStudyAt || null,
+          lastActivityAt: lastActivityAt
+        };
+      }).sort(function (a, b) {
+        var av = a.accuracy === null ? 101 : a.accuracy;
+        var bv = b.accuracy === null ? 101 : b.accuracy;
+        return av - bv;
+      });
+    }
+
+    function getStats() {
+      var acc = accuracyOf(state.totals.correct, state.totals.total);
+      return {
+        subjects: subjectSummaries(),
+        totals: {
+          correct: state.totals.correct,
+          total: state.totals.total,
+          quizAttempts: state.totals.quizAttempts,
+          accuracy: acc === null ? null : round1(acc * 100),
+          studyMinutes: round1(state.totals.studyMinutes),
+          studySessions: state.totals.studySessions
+        },
+        feedback: {
+          thumbsUp: state.feedback.thumbsUp,
+          thumbsDown: state.feedback.thumbsDown,
+          quizFeedback: state.feedback.quizFeedback
+        },
+        dismissedCount: Object.keys(state.dismissed).length,
+        ragBoost: copyRagBoost(),
+        preferences: getPreferences(),
+        persistent: persistent,
+        updatedAt: state.updatedAt
+      };
+    }
+
+    function copyRagBoost() {
+      var out = {};
+      Object.keys(state.ragBoost).forEach(function (k) { out[k] = round1(state.ragBoost[k] * 100) / 100; });
+      return out;
+    }
+
+    // 0..1 boost for a subject (and topic when given: the stronger of the two).
+    function getRagBoost(subject, topic) {
+      var s = state.ragBoost[keyOf(cleanName(subject, ''))] || 0;
+      var t = topic ? (state.ragBoost[keyOf(cleanName(subject, '')) + '|' + keyOf(cleanName(topic, ''))] || 0) : 0;
+      return clamp(Math.max(s, t), 0, 1);
+    }
+
+    function getPreferences() {
+      return {
+        difficulty: bestArm('difficulty', DIFFICULTY_ORDER),
+        answerLength: bestArm('answerLength', LENGTH_ORDER),
+        style: bestArm('style', STYLE_ORDER),
+        ragBoost: copyRagBoost()
+      };
+    }
+
+    /* ----- prediction ----- */
+
+    function normaliseSubjectList(subjects) {
+      if (!Array.isArray(subjects)) return [];
+      var seen = {};
+      var out = [];
+      subjects.forEach(function (s) {
+        var name = cleanName(isPlainObject(s) ? (s.subject || s.name) : s, '');
+        if (name && !seen[keyOf(name)]) { seen[keyOf(name)] = true; out.push(name); }
+      });
+      return out;
+    }
+
+    function predictReadiness(input) {
+      input = input || {};
+      var now = nowMs();
+      var requested = normaliseSubjectList(input.subjects);
+      var summaries = subjectSummaries();
+      var byKey = {};
+      summaries.forEach(function (s) { byKey[keyOf(s.subject)] = s; });
+
+      var examMs = input.examDate == null ? null : toMs(input.examDate, null);
+      var daysLeft = examMs === null ? null : Math.ceil(daysBetween(now, examMs));
+
+      var hasQuiz = state.totals.total > 0;
+      var hasStudy = state.totals.studyMinutes > 0;
+      var reasons = [];
+
+      // Weak subjects: requested-but-untouched first, then low accuracy.
+      var weakSubjects = [];
+      requested.forEach(function (name) {
+        var s = byKey[keyOf(name)];
+        if (!s || (s.total === 0 && s.studyMinutes === 0)) weakSubjects.push(name);
+      });
+      summaries.forEach(function (s) {
+        var inScope = requested.length === 0 ||
+          requested.some(function (n) { return keyOf(n) === keyOf(s.subject); });
+        if (inScope && s.weak && weakSubjects.indexOf(s.subject) === -1) {
+          weakSubjects.push(s.subject);
+        }
+      });
+
+      if (!hasQuiz && !hasStudy) {
+        reasons.push('No quiz or study time saved yet, so there is nothing to estimate from.');
+        reasons.push('Take one short quiz or study one topic, then this estimate can start.');
+        return {
+          score: 0,
+          label: 'Not enough data yet',
+          weakSubjects: weakSubjects,
+          marksRisk: 'unknown',
+          estimate: true,
+          disclaimer: DISCLAIMER,
+          reasons: reasons,
+          daysLeft: daysLeft,
+          confidence: 'low',
+          basedOn: { quizQuestions: 0, studyMinutes: 0, subjectsWithData: 0 }
+        };
+      }
+
+      // Components, each 0..100.
+      var accuracyScore = hasQuiz ? (state.totals.correct / state.totals.total) * 100 : null;
+
+      var subjectsWithData = summaries.filter(function (s) {
+        return s.total > 0 || s.studyMinutes > 0;
+      }).length;
+      var coverageScore;
+      if (requested.length > 0) {
+        var covered = requested.filter(function (name) {
+          var s = byKey[keyOf(name)];
+          return s && (s.total > 0 || s.studyMinutes > 0);
+        }).length;
+        coverageScore = (covered / requested.length) * 100;
+        reasons.push('Covered ' + covered + ' of ' + requested.length + ' subjects so far.');
+      } else {
+        var topicCount = summaries.reduce(function (n, s) { return n + s.topics.length; }, 0);
+        coverageScore = clamp(subjectsWithData * 25 + topicCount * 8, 0, 100);
+      }
+
+      // Study volume with diminishing returns (log scale, 600 min ~ full).
+      var studyScore = clamp(
+        100 * Math.log(1 + state.totals.studyMinutes) / Math.log(1 + 600), 0, 100);
+
+      var lastActivity = summaries.reduce(function (m, s) {
+        return Math.max(m, s.lastActivityAt || 0);
+      }, 0);
+      var recencyScore = 0;
+      if (lastActivity > 0) {
+        var idleDays = daysBetween(lastActivity, now);
+        recencyScore = idleDays <= 1 ? 100 : idleDays <= 3 ? 80 :
+          idleDays <= 7 ? 55 : idleDays <= 14 ? 30 : 10;
+        if (idleDays > 7) {
+          reasons.push('Last study or quiz was ' + Math.floor(idleDays) +
+            ' days ago; a short revision will help.');
+        }
+      }
+
+      var score;
+      if (hasQuiz) {
+        score = accuracyScore * 0.55 + coverageScore * 0.20 +
+          studyScore * 0.15 + recencyScore * 0.10;
+        reasons.push('Quiz accuracy is ' + round1(accuracyScore) + '% over ' +
+          state.totals.total + ' questions.');
+      } else {
+        // Study alone cannot prove mastery: cap the estimate.
+        score = Math.min(45, studyScore * 0.5 + coverageScore * 0.3 + recencyScore * 0.2);
+        reasons.push('Study time is saved, but no quiz yet, so mastery is untested ' +
+          'and this estimate is capped.');
+      }
+      if (hasStudy) {
+        reasons.push('Study time saved: ' + round1(state.totals.studyMinutes) +
+          ' minutes in ' + state.totals.studySessions + ' session(s).');
+      }
+      if (weakSubjects.length > 0) {
+        reasons.push('Weak or untouched subjects: ' + weakSubjects.join(', ') + '.');
+      }
+      score = Math.round(clamp(score, 0, 100));
+
+      var label = score >= 85 ? 'Strong - keep revising' :
+        score >= 70 ? 'Good progress' :
+        score >= 55 ? 'Getting ready' :
+        score >= 40 ? 'Needs more practice' : 'Early stage';
+
+      var marksRisk;
+      if (!hasQuiz) {
+        marksRisk = 'unknown';
+      } else if (daysLeft !== null && daysLeft < 0) {
+        marksRisk = 'unknown';
+        reasons.push('The exam date given has passed; check the date.');
+      } else {
+        marksRisk = score >= 75 ? 'low' : score >= 55 ? 'medium' : 'high';
+        if (daysLeft !== null && daysLeft <= 3) {
+          if (score < 65) marksRisk = 'high';
+          else if (score < 85 && marksRisk === 'low') marksRisk = 'medium';
+          reasons.push('Exam is in ' + Math.max(daysLeft, 0) +
+            ' day(s); focus revision on weak subjects.');
+        } else if (daysLeft !== null && daysLeft >= 21 && marksRisk === 'high' && score >= 45) {
+          marksRisk = 'medium'; // time remains to close the gap
+          reasons.push('Exam is ' + daysLeft + ' days away, so there is time to improve.');
+        } else if (daysLeft !== null) {
+          reasons.push('Exam is ' + daysLeft + ' days away.');
+        }
+      }
+
+      var confidence = state.totals.total >= 50 && coverageScore >= 70 ? 'high' :
+        state.totals.total >= 20 ? 'medium' : 'low';
+
+      return {
+        score: score,
+        label: label,
+        weakSubjects: weakSubjects,
+        marksRisk: marksRisk,
+        estimate: true,
+        disclaimer: DISCLAIMER,
+        reasons: reasons,
+        daysLeft: daysLeft,
+        confidence: confidence,
+        basedOn: {
+          quizQuestions: state.totals.total,
+          studyMinutes: round1(state.totals.studyMinutes),
+          subjectsWithData: subjectsWithData
+        }
+      };
+    }
+
+    /* ----- recommendation ----- */
+
+    function dismissKeyFor(type, subject, topic) {
+      return type + ':' + encodeURIComponent(keyOf(subject || '')) +
+        ':' + encodeURIComponent(keyOf(topic || ''));
+    }
+
+    function isDismissed(key, candidateActivityAt) {
+      var at = state.dismissed[key];
+      if (!at) return false;
+      if (nowMs() - at > DISMISS_TTL_MS) return false; // a week later it may return
+      // New activity on that subject/topic after dismissal re-opens it.
+      if (candidateActivityAt && candidateActivityAt > at) return false;
+      return true;
+    }
+
+    function recommend(input) {
+      input = input || {};
+      var limit = Math.floor(clamp(input.limit == null ? 5 : input.limit, 1, 20));
+      var now = nowMs();
+      var summaries = subjectSummaries();
+      var candidates = [];
+
+      function add(type, subject, topic, reason, priority, activityAt) {
+        candidates.push({
+          type: type, subject: subject, topic: topic, reason: reason,
+          dismissKey: dismissKeyFor(type, subject, topic),
+          _priority: priority, _activityAt: activityAt || null
+        });
+      }
+
+      if (summaries.length === 0 ||
+          (state.totals.total === 0 && state.totals.studyMinutes === 0)) {
+        add('quiz', '', '',
+          'Take a first short quiz so Arivu can find your weak topics. ' +
+          'Everything stays on this phone.',
+          100, null);
+      } else {
+        summaries.forEach(function (s) {
+          var boost = getRagBoost(s.subject);
+          var weakTopics = s.topics.filter(function (t) {
+            return t.accuracy !== null && t.total >= 2 && t.accuracy < 60;
+          });
+
+          weakTopics.slice(0, 3).forEach(function (t) {
+            var tBoost = getRagBoost(s.subject, t.topic);
+            add('topic', s.subject, t.topic,
+              'Weak topic: ' + t.accuracy + '% over ' + t.total +
+              ' questions in ' + s.subject + '. Revise this topic first.',
+              100 - t.accuracy + tBoost * 20, s.lastActivityAt);
+            add('flashcards', s.subject, t.topic,
+              'Flashcards can fix recall for ' + t.topic + ' (' + t.accuracy + '% so far).',
+              72 - t.accuracy * 0.5 + tBoost * 15, s.lastActivityAt);
+            add('quiz', s.subject, t.topic,
+              'Re-test ' + t.topic + ' with a short quiz after revising.',
+              82 - t.accuracy * 0.5, s.lastActivityAt);
+          });
+
+          if (s.total === 0 && s.studyMinutes > 0) {
+            add('quiz', s.subject, '',
+              'You studied ' + s.subject + ' (' + s.studyMinutes +
+              ' min) but have not taken a quiz yet. A short quiz checks what stuck.',
+              78, s.lastActivityAt);
+          }
+          if (s.weak && weakTopics.length === 0) {
+            add('quiz', s.subject, '',
+              s.subject + ' accuracy is ' + s.accuracy + '%. Practise with a short quiz.',
+              85 - s.accuracy * 0.5 + boost * 15, s.lastActivityAt);
+          }
+          if (s.accuracy !== null && s.accuracy < 75 && s.studyMinutes < 30) {
+            add('notes', s.subject, '',
+              'Read your ' + s.subject + ' notes, then quiz again. ' +
+              'Only ' + s.studyMinutes + ' study minutes saved for this subject.',
+              64 + boost * 15, s.lastActivityAt);
+          }
+          // Spaced revision: decent subject untouched for a week+.
+          if (s.lastActivityAt && daysBetween(s.lastActivityAt, now) > 7 && s.total > 0) {
+            add('flashcards', s.subject, '',
+              s.subject + ' was last revised ' +
+              Math.floor(daysBetween(s.lastActivityAt, now)) +
+              ' days ago. Quick flashcards keep it fresh.',
+              52, s.lastActivityAt);
+          }
+        });
+
+        if (candidates.length === 0 && summaries.length > 0) {
+          // Everything looks fine: one gentle maintenance suggestion.
+          var stalest = summaries.slice().sort(function (a, b) {
+            return (a.lastActivityAt || 0) - (b.lastActivityAt || 0);
+          })[0];
+          add('flashcards', stalest.subject, '',
+            'Good progress. Quick flashcards for ' + stalest.subject +
+            ' keep memory fresh.',
+            40, stalest.lastActivityAt);
+        }
+      }
+
+      var seen = {};
+      return candidates
+        .filter(function (c) {
+          if (seen[c.dismissKey]) return false;
+          seen[c.dismissKey] = true;
+          return !isDismissed(c.dismissKey, c._activityAt);
+        })
+        .sort(function (a, b) { return b._priority - a._priority; })
+        .slice(0, limit)
+        .map(function (c) {
+          return {
+            type: c.type, subject: c.subject, topic: c.topic,
+            reason: c.reason, dismissKey: c.dismissKey
+          };
+        });
+    }
+
+    function dismiss(key) {
+      var k = String(key == null ? '' : key).slice(0, 200);
+      if (!k) return { ok: false };
+      state.dismissed[k] = nowMs();
+      var keys = Object.keys(state.dismissed);
+      if (keys.length > MAX_DISMISSED) {
+        keys.sort(function (a, b) { return state.dismissed[a] - state.dismissed[b]; })
+          .slice(0, keys.length - MAX_DISMISSED)
+          .forEach(function (old) { delete state.dismissed[old]; });
+      }
+      persist();
+      return { ok: true, dismissKey: k };
+    }
+
+    function resetLearning() {
+      state = freshState(nowMs());
+      persist(); // overwrite stored blob with the fresh state
+      return { ok: true };
+    }
+
+    return {
+      recordQuizResult: recordQuizResult,
+      recordStudy: recordStudy,
+      getStats: getStats,
+      predictReadiness: predictReadiness,
+      recommend: recommend,
+      dismiss: dismiss,
+      recordFeedback: recordFeedback,
+      getPreferences: getPreferences,
+      getRagBoost: getRagBoost,
+      resetLearning: resetLearning
+    };
+  }
+
+  /* ---------------- default singleton ---------------- */
+
+  var defaultInstance = createPredictor();
+
+  function configure(options) {
+    defaultInstance = createPredictor(options || {});
+    return api;
+  }
+
+  var api = {
+    STORAGE_KEY: STORAGE_KEY,
+    VERSION: VERSION,
+    DISCLAIMER: DISCLAIMER,
+    createPredictor: createPredictor,
+    configure: configure,
+    recordQuizResult: function (input) { return defaultInstance.recordQuizResult(input); },
+    recordStudy: function (input) { return defaultInstance.recordStudy(input); },
+    getStats: function () { return defaultInstance.getStats(); },
+    predictReadiness: function (input) { return defaultInstance.predictReadiness(input); },
+    recommend: function (input) { return defaultInstance.recommend(input); },
+    dismiss: function (key) { return defaultInstance.dismiss(key); },
+    recordFeedback: function (input) { return defaultInstance.recordFeedback(input); },
+    getPreferences: function () { return defaultInstance.getPreferences(); },
+    getRagBoost: function (subject, topic) { return defaultInstance.getRagBoost(subject, topic); },
+    resetLearning: function () { return defaultInstance.resetLearning(); }
+  };
+
+  return api;
+});
+</script>
+<script>
+/* v56 expert-module.js */
+/*
+ * Arivu AI v56 — Expert System department module
+ * Pure logic only: no DOM, no network, no storage, no outside actions.
+ * UMD: window.ArivuExpert in browser, module.exports in Node.
+ *
+ * Engines:
+ *   studyPlan({subjects, days, hoursPerDay, weakSubjects})
+ *   debugChecklist({language, errorText, code})
+ *   scamCheck({message})  -> never definitive, never asks OTP/password
+ *   routeExpert(text)     -> 'study' | 'debug' | 'scam' | null
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.ArivuExpert = api;
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------------- helpers ---------------- */
+
+  function isArr(v) { return Array.isArray(v); }
+  function str(v) { return v == null ? '' : String(v); }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function round5(n) { return Math.max(5, Math.round(n / 5) * 5); }
+
+  function normName(v) {
+    if (v && typeof v === 'object') return str(v.name || v.subject || v.title).trim();
+    return str(v).trim();
+  }
+
+  function snippet(text, index, len) {
+    var start = Math.max(0, index - 25);
+    var end = Math.min(text.length, index + (len || 20) + 25);
+    var s = text.slice(start, end).replace(/\s+/g, ' ').trim();
+    return s.length > 90 ? s.slice(0, 87) + '...' : s;
+  }
+
+  /* ---------------- 1. Study plan expert ----------------
+   * Rules (each firing is reported in rulesFired with its reason):
+   *  S1 weak subjects get 1.5x time weight
+   *  S2 interleave: rotate subjects across days, never one subject all day
+   *     (unless only one subject / very short day)
+   *  S3 spaced revision: every 3rd day starts with revision of earlier work
+   *  S4 last day is revision + mock/self-test, no new topics (days >= 2)
+   *  S5 short runway (<=3 days): prioritise weak + high-weight, practice-heavy
+   *  S6 focus blocks: sessions capped ~50 min, break advice between blocks
+   *  S7 daily load sanity: >6h/day flagged as heavy, sleep/break note
+   */
+  function studyPlan(input) {
+    input = input || {};
+    var rulesFired = [];
+    function fire(id, rule, reason) { rulesFired.push({ id: id, rule: rule, reason: reason }); }
+
+    var rawSubjects = isArr(input.subjects) ? input.subjects : [];
+    var subjects = [];
+    var seen = {};
+    rawSubjects.forEach(function (s) {
+      var name = normName(s);
+      if (!name) return;
+      var key = name.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      var weight = (s && typeof s === 'object' && isFinite(+s.weight) && +s.weight > 0) ? +s.weight : 1;
+      subjects.push({ name: name, weight: weight });
+    });
+
+    var days = Math.floor(+input.days);
+    var hoursPerDay = +input.hoursPerDay;
+    var daysGiven = isFinite(days) && days > 0;
+    var hoursGiven = isFinite(hoursPerDay) && hoursPerDay > 0;
+    if (!daysGiven) days = 7;
+    if (!hoursGiven) hoursPerDay = 2;
+    days = clamp(days, 1, 90);
+    hoursPerDay = clamp(hoursPerDay, 0.5, 12);
+
+    if (!subjects.length) {
+      return {
+        ok: false,
+        uncertain: true,
+        reason: 'No subjects given, so a real plan cannot be made yet.',
+        ask: 'Endha subjects padikkanum nu sollunga (example: Maths, Physics, English), evlo days irukku, daily evlo hours padikkalam?',
+        plan: [],
+        allocation: [],
+        rulesFired: rulesFired,
+        notes: ['Subjects illama plan guess panna mudiyadhu — details kudutha correct-a plan podalam.']
+      };
+    }
+    if (!daysGiven || !hoursGiven) {
+      fire('S0-defaults', 'Missing days/hours filled with defaults',
+        'Days or hours per day was not given, so ' + days + ' days and ' + hoursPerDay +
+        ' hours/day were assumed. Change them and the plan will change.');
+    }
+
+    var weakSet = {};
+    (isArr(input.weakSubjects) ? input.weakSubjects : []).forEach(function (w) {
+      var n = normName(w).toLowerCase();
+      if (n) weakSet[n] = true;
+    });
+    var weakNames = subjects.filter(function (s) { return weakSet[s.name.toLowerCase()]; })
+      .map(function (s) { return s.name; });
+
+    subjects.forEach(function (s) {
+      s.weak = !!weakSet[s.name.toLowerCase()];
+      s.effectiveWeight = s.weight * (s.weak ? 1.5 : 1);
+    });
+    if (weakNames.length) {
+      fire('S1-weak-boost', 'Weak subjects get 1.5x time',
+        weakNames.join(', ') + ' marked weak, so each gets half as much time again as a normal subject. Weak areas improve fastest with extra practice.');
+    }
+
+    var minutesPerDay = Math.round(hoursPerDay * 60);
+    var totalMinutes = minutesPerDay * days;
+    var weightSum = subjects.reduce(function (a, s) { return a + s.effectiveWeight; }, 0);
+    subjects.forEach(function (s) {
+      s.totalMinutes = Math.round(totalMinutes * s.effectiveWeight / weightSum);
+      s.remaining = s.totalMinutes;
+      s.seenCount = 0;
+    });
+
+    var sessionsPerDay = clamp(Math.round(hoursPerDay), 1, Math.min(4, subjects.length));
+    if (subjects.length > 1 && sessionsPerDay > 1) {
+      fire('S2-interleave', 'Rotate subjects every day',
+        'Each day mixes ' + sessionsPerDay + ' subjects instead of one subject all day. Mixing subjects (interleaving) helps memory and avoids boredom.');
+    }
+    if (days >= 3) {
+      fire('S3-spaced-revision', 'Revision every 3rd day',
+        'Every 3rd day starts with revision of what was already studied. Revisiting after a gap is what moves topics into long-term memory.');
+    }
+    if (days >= 2) {
+      fire('S4-last-day-revision', 'Last day: revision + self-test only',
+        'The final day has no new topics — only revision and a mock/self-test, so exam day starts calm and confident.');
+    }
+    if (days <= 3) {
+      fire('S5-short-runway', 'Short runway: practice-heavy, weak first',
+        'Only ' + days + ' day(s) left, so sessions lean on practice questions and weak subjects instead of reading everything from the start.');
+    }
+    fire('S6-focus-blocks', 'Focus blocks with breaks',
+      'Sessions are split into blocks of about 50 minutes or less. Take a 5-10 minute break between blocks; phone away during a block.');
+    if (hoursPerDay > 6) {
+      fire('S7-heavy-load', 'Heavy daily load warning',
+        hoursPerDay + ' hours/day is heavy. Keep sleep fixed and take a longer break every 2 blocks — tired revision does not stick.');
+    }
+
+    var plan = [];
+    for (var d = 1; d <= days; d++) {
+      var isLast = d === days && days >= 2;
+      var isRevisionDay = days >= 3 && d % 3 === 0 && !isLast;
+
+      // Pick today's subjects: most remaining allocation first (weak already boosted).
+      var pool = subjects.slice().sort(function (a, b) { return b.remaining - a.remaining; });
+      var todays = pool.slice(0, Math.min(sessionsPerDay, pool.length));
+      // On revision/last day prefer subjects already seen at least once.
+      if (isLast || isRevisionDay) {
+        var seenPool = pool.filter(function (s) { return s.seenCount > 0; });
+        if (seenPool.length) todays = seenPool.slice(0, Math.min(sessionsPerDay, seenPool.length));
+      }
+
+      var remainSum = todays.reduce(function (a, s) { return a + Math.max(s.remaining, 1); }, 0);
+      var sessions = [];
+      var allocated = 0;
+      todays.forEach(function (s, i) {
+        var mins;
+        if (i === todays.length - 1) {
+          mins = Math.max(10, minutesPerDay - allocated);
+        } else {
+          mins = round5(minutesPerDay * Math.max(s.remaining, 1) / remainSum);
+          mins = Math.min(mins, minutesPerDay - allocated - 10 * (todays.length - i - 1));
+          mins = Math.max(10, mins);
+        }
+        allocated += mins;
+
+        var type, reason;
+        if (isLast) {
+          type = i === todays.length - 1 && todays.length > 1 ? 'mock' : 'revision';
+          reason = type === 'mock'
+            ? 'Timed self-test / previous questions. Mark it, note mistakes, stop there.'
+            : 'Final revision of ' + s.name + ' notes and formulas only — no new topics today.';
+        } else if (isRevisionDay && i === 0) {
+          type = 'revision';
+          reason = 'Spaced revision: re-do earlier ' + s.name + ' questions from memory before opening notes.';
+        } else if (s.seenCount === 0 && days > 3) {
+          type = 'learn';
+          reason = 'First pass on ' + s.name + ': understand concepts, then solve a few easy questions.';
+        } else {
+          type = 'practice';
+          reason = (s.weak ? s.name + ' is a weak subject, so extra practice questions. ' : '')
+            + 'Solve questions, check answers, write down every mistake and why it happened.';
+        }
+
+        sessions.push({ subject: s.name, minutes: mins, type: type, weak: !!s.weak, reason: reason });
+        s.remaining -= mins;
+        s.seenCount += 1;
+      });
+
+      plan.push({
+        day: d,
+        label: isLast ? 'Day ' + d + ' (revision + self-test)' : 'Day ' + d,
+        totalMinutes: sessions.reduce(function (a, x) { return a + x.minutes; }, 0),
+        focus: todays.map(function (s) { return s.name; }),
+        sessions: sessions
+      });
+    }
+
+    var allocation = subjects.map(function (s) {
+      return {
+        subject: s.name,
+        weak: !!s.weak,
+        totalMinutes: s.totalMinutes,
+        sharePercent: Math.round(100 * s.totalMinutes / totalMinutes),
+        reason: s.weak
+          ? 'Weak subject — 1.5x weight, so more total time.'
+          : 'Normal weight share of the total time.'
+      };
+    }).sort(function (a, b) { return b.totalMinutes - a.totalMinutes; });
+
+    return {
+      ok: true,
+      uncertain: !daysGiven || !hoursGiven,
+      days: days,
+      hoursPerDay: hoursPerDay,
+      totalMinutes: totalMinutes,
+      totalHours: Math.round(totalMinutes / 6) / 10,
+      weakSubjects: weakNames,
+      allocation: allocation,
+      plan: plan,
+      rulesFired: rulesFired,
+      notes: [
+        'Oru session miss aana, adutha day double panna try pannadhinga — plan-a continue pannunga.',
+        'Mistakes notebook vechukonga: thappu panna questions revision day-la marubadiyum solve pannunga.'
+      ]
+    };
+  }
+
+  /* ---------------- 2. Debug checklist expert ---------------- */
+
+  var DEBUG_PATTERNS = [
+    // JavaScript
+    { id: 'js-not-defined', lang: 'javascript', re: /ReferenceError|is not defined/i,
+      title: 'Variable/function name not found (ReferenceError)',
+      cause: 'A name is used before it is declared, or spelled differently from its declaration.',
+      check: 'Search the exact name in the file: declaration spelling, capital/small letters, and whether it is declared before this line and in the same scope.' },
+    { id: 'js-null-undefined', lang: 'javascript', re: /Cannot read propert(?:y|ies) of (?:undefined|null)|Cannot set propert/i,
+      title: 'Reading a property of null/undefined',
+      cause: 'The value before the dot is empty — often an element not found, or data not loaded yet.',
+      check: 'console.log the value just before the failing line. If it is an element, check the id/class spelling and that the script runs after the element exists.' },
+    { id: 'js-not-a-function', lang: 'javascript', re: /is not a function/i,
+      title: 'Called something that is not a function',
+      cause: 'The name holds a value (string/object/array) or a different thing than expected, or a library method name is wrong.',
+      check: 'console.log(typeof name) before the call, and verify the method name in the docs for that object type.' },
+    { id: 'js-syntax', lang: 'javascript', re: /SyntaxError|Unexpected token|Unexpected end of input|missing \)|Unexpected identifier/i,
+      title: 'Syntax error — bracket/quote/comma mismatch',
+      cause: 'An unclosed bracket, quote, or template literal, or a missing comma in an object/array.',
+      check: 'Go to the reported line, then check the line above it too. Count opening/closing ( ) { } [ ] in that block; editor bracket-matching helps.' },
+    { id: 'js-const-assign', lang: 'javascript', re: /Assignment to constant variable/i,
+      title: 'Reassigning a const',
+      cause: 'A const variable is given a new value later.',
+      check: 'Change const to let only for that variable, or push into the array/object instead of replacing it.' },
+    { id: 'js-stack', lang: 'javascript', re: /Maximum call stack|too much recursion/i,
+      title: 'Infinite recursion / loop',
+      cause: 'A function calls itself (directly or in a cycle) without a stopping condition that is actually reached.',
+      check: 'Find the self-calling function and verify the base case: log the argument each call and see whether it moves toward stopping.' },
+    { id: 'js-fetch-cors', lang: 'javascript', re: /CORS|Failed to fetch|NetworkError|net::ERR/i,
+      title: 'Network / CORS failure',
+      cause: 'The request was blocked (CORS), the URL is wrong, or the server is down/offline.',
+      check: 'Open DevTools > Network: check the exact URL, status code, and whether the server allows this origin. Try the URL directly in a new tab.' },
+    { id: 'js-await', lang: 'javascript', re: /await is only valid|Unexpected reserved word/i,
+      title: 'await used outside an async function',
+      cause: 'await appears in a normal function or top level without module setup.',
+      check: 'Mark the containing function async, and make sure callers handle the returned promise.' },
+    // Python
+    { id: 'py-indent', lang: 'python', re: /IndentationError|unexpected indent|unindent does not match/i,
+      title: 'Indentation error',
+      cause: 'Mixed tabs/spaces or a block indented differently from its parent.',
+      check: 'Show whitespace in the editor, use 4 spaces everywhere, and align the block under its if/for/def line.' },
+    { id: 'py-name', lang: 'python', re: /NameError|name '[^']+' is not defined/i,
+      title: 'Name not defined (NameError)',
+      cause: 'Variable used before assignment, misspelled, or defined inside another function/scope.',
+      check: 'Find where the name is first assigned; check spelling and that the assignment line actually runs before this line.' },
+    { id: 'py-module', lang: 'python', re: /ModuleNotFoundError|No module named/i,
+      title: 'Module not installed / wrong environment',
+      cause: 'The package is not installed, or installed for a different Python than the one running.',
+      check: 'Run python -m pip install <package> with the same python that runs the script; check the import name spelling (it can differ from the package name).' },
+    { id: 'py-type', lang: 'python', re: /TypeError|unsupported operand|takes \d+ positional|missing \d+ required/i,
+      title: 'Type / argument mismatch (TypeError)',
+      cause: 'Wrong type in an operation (e.g. str + int) or wrong number of function arguments.',
+      check: 'print(type(x)) for each value in the failing line; compare the call arguments with the function definition.' },
+    { id: 'py-index-key', lang: 'python', re: /IndexError|list index out of range|KeyError/i,
+      title: 'Index/key not present',
+      cause: 'The list is shorter than expected or the dict key spelling differs.',
+      check: 'print(len(list)) or print(dict.keys()) just before the line; use .get(key) when a key may be absent.' },
+    { id: 'py-attribute-none', lang: 'python', re: /AttributeError|'NoneType' object has no attribute/i,
+      title: 'Attribute error — value is None or wrong type',
+      cause: 'A function returned None (often missing return) and code then uses .something on it.',
+      check: 'print the value before the line; trace back to the function that produced it and check its return paths.' },
+    { id: 'py-syntax', lang: 'python', re: /SyntaxError|invalid syntax|EOL while scanning|unterminated string/i,
+      title: 'Python syntax error',
+      cause: 'Missing colon after if/for/def, unclosed quote/bracket, or = used instead of ==.',
+      check: 'Check the reported line and the one above: colons, quotes, brackets, and == in conditions.' },
+    { id: 'py-file', lang: 'python', re: /FileNotFoundError|No such file or directory/i,
+      title: 'File path not found',
+      cause: 'Relative path is resolved from the folder the script is run from, not the script folder.',
+      check: 'print(os.getcwd()) and the full path being opened; verify the file name spelling and extension.' },
+    // HTML / CSS
+    { id: 'html-404-asset', lang: 'html', re: /404|Failed to load resource/i,
+      title: 'Asset not loading (404)',
+      cause: 'The src/href path is wrong relative to the page, or the file name case differs on the server.',
+      check: 'Compare the path in the tag with the real folder structure; check capital/small letters in the file name.' },
+    { id: 'html-script-order', lang: 'html', re: /addEventListener.*null|Cannot read propert.*addEventListener/i,
+      title: 'Script ran before the element exists',
+      cause: 'The script is in <head> without defer, so getElementById finds nothing.',
+      check: 'Move the script to the end of <body>, or add defer, and re-check the element id spelling.' }
+  ];
+
+  function detectLanguage(input, errorText, code) {
+    var lang = str(input && input.language).toLowerCase().trim();
+    var aliases = { js: 'javascript', javascript: 'javascript', node: 'javascript',
+      py: 'python', python: 'python', html: 'html', css: 'html', web: 'html' };
+    if (aliases[lang]) return aliases[lang];
+    var hay = errorText + '\n' + code;
+    if (/Traceback \(most recent call last\)|IndentationError|ModuleNotFoundError|\bdef \w+\(|print\(/.test(hay)) return 'python';
+    if (/<\/?(div|span|html|body|button|input|script|link)\b/i.test(code)) return 'html';
+    if (/ReferenceError|TypeError: Cannot|console\.log|function \w+\(|=>|const \w+ =/.test(hay)) return 'javascript';
+    return 'unknown';
+  }
+
+  function htmlTagProblems(code) {
+    var problems = [];
+    if (!code || code.indexOf('<') < 0) return problems;
+    var voidTags = { br: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1, area: 1, base: 1, col: 1, embed: 1, track: 1, wbr: 1 };
+    var stack = [];
+    var re = /<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+    var m;
+    while ((m = re.exec(code)) !== null) {
+      var full = m[0], tag = m[1].toLowerCase(), selfClose = m[3] === '/';
+      if (full.charAt(1) === '/') {
+        if (stack.length && stack[stack.length - 1] === tag) stack.pop();
+        else if (stack.indexOf(tag) >= 0) {
+          problems.push('Closing </' + tag + '> found while <' + stack[stack.length - 1] + '> is still open — tags are crossed or one is unclosed.');
+          while (stack.length && stack[stack.length - 1] !== tag) stack.pop();
+          stack.pop();
+        } else {
+          problems.push('Closing </' + tag + '> has no matching opening tag.');
+        }
+      } else if (!voidTags[tag] && !selfClose) {
+        stack.push(tag);
+      }
+    }
+    stack.forEach(function (tag) {
+      if (tag !== 'html' && tag !== 'body') problems.push('<' + tag + '> is opened but never closed.');
+    });
+    // duplicate ids
+    var ids = {}, idRe = /\bid\s*=\s*["']([^"']+)["']/g, im;
+    while ((im = idRe.exec(code)) !== null) {
+      if (ids[im[1]]) problems.push('Duplicate id="' + im[1] + '" — ids must be unique, getElementById only finds the first.');
+      ids[im[1]] = true;
+    }
+    return problems.slice(0, 5);
+  }
+
+  function debugChecklist(input) {
+    input = input || {};
+    var errorText = str(input.errorText);
+    var code = str(input.code);
+    var language = detectLanguage(input, errorText, code);
+    var hay = errorText + '\n' + code;
+    var rulesFired = [];
+    var detected = [];
+
+    DEBUG_PATTERNS.forEach(function (p) {
+      if (p.re.test(hay)) {
+        // Prefer same-language patterns; keep cross-language only if language unknown.
+        if (language !== 'unknown' && p.lang !== language && !(language === 'html' && p.lang === 'javascript')) return;
+        detected.push({ id: p.id, language: p.lang, title: p.title, likelyCause: p.cause, check: p.check });
+        rulesFired.push({ id: p.id, rule: 'Matched error pattern: ' + p.title, reason: p.cause });
+      }
+    });
+
+    var htmlProblems = (language === 'html' || code.indexOf('<') >= 0) ? htmlTagProblems(code) : [];
+    htmlProblems.forEach(function (prob, i) {
+      detected.push({ id: 'html-structure-' + i, language: 'html',
+        title: 'HTML structure problem', likelyCause: prob,
+        check: 'Fix the tag nesting/id, save, and hard-refresh (Ctrl+Shift+R) so old cached code does not confuse the test.' });
+      rulesFired.push({ id: 'html-structure-' + i, rule: 'HTML structure scan', reason: prob });
+    });
+
+    var secretLike = /(api[_-]?key|secret|password|token)\s*[:=]\s*['"][^'"]{6,}['"]/i.test(code);
+    if (secretLike) {
+      rulesFired.push({ id: 'secret-in-code', rule: 'Secret-looking value in shared code',
+        reason: 'Code contains something that looks like a key/password. Remove it before sharing screenshots or pushing to GitHub; rotate it if it was already shared.' });
+    }
+
+    var steps = [];
+    function step(title, action, reason) {
+      steps.push({ order: steps.length + 1, title: title, action: action, reason: reason });
+    }
+
+    if (secretLike) {
+      step('Remove the secret first',
+        'Delete the key/password value from the code before sharing it anywhere, and move it to an environment variable.',
+        'Shared secrets get copied by bots quickly; fixing the bug is useless if the key leaks.');
+    }
+    step('Read the first error line fully',
+      errorText
+        ? 'Note the error name, message, file and line number from: "' + errorText.replace(/\s+/g, ' ').trim().slice(0, 120) + '"'
+        : 'Open the console/terminal and copy the exact first error line with its file and line number.',
+      'The first error is usually the real one; later errors are often side effects.');
+    detected.forEach(function (d) {
+      step('Check: ' + d.title, d.check, 'Likely cause: ' + d.likelyCause);
+    });
+    step('Reproduce it the same way every time',
+      'Write the exact steps/clicks/input that trigger the error, then confirm it happens again.',
+      'If you cannot reproduce it, you cannot confirm the fix either.');
+    step('Look at the values, not just the code',
+      language === 'python'
+        ? 'Add print() for the variables on the failing line (value + type), run again, then remove the prints.'
+        : 'Add console.log for the variables on the failing line (value + typeof), run again, then remove the logs.',
+      'Most bugs are a value being empty or a different type than expected — seeing it beats guessing.');
+    step('Check what changed last',
+      'Look at the most recent edit (or git diff) before the error started.',
+      'New errors usually come from the newest change, not from old working code.');
+    step('Shrink it to a tiny example',
+      'Comment out halves of the code (or copy the failing part alone) until the smallest piece that still fails remains.',
+      'A small failing piece points at the exact line; a big file hides it.');
+    step('Fix one thing, then re-test the same steps',
+      'Change only the suspected line, run the exact reproduction steps, and also check one nearby feature still works.',
+      'Changing many things at once hides which change fixed it and can break other parts.');
+
+    var uncertain = detected.length === 0;
+    return {
+      ok: true,
+      language: language,
+      uncertain: uncertain,
+      detected: detected,
+      steps: steps,
+      rulesFired: rulesFired,
+      note: uncertain
+        ? 'Exact error pattern match aagala, so this is a general checklist. Full error text (first line + line number) kudutha, innum precise-a sollalam.'
+        : 'Pattern match based on the error text/code given — confirm with the value checks in the steps before changing lots of code.'
+    };
+  }
+
+  /* ---------------- 3. Scam / fraud risk expert ----------------
+   * Explainable rules only. NEVER definitively labels a person/company a scam.
+   * Never asks for OTP/password/PIN/CVV — only warns never to share them.
+   */
+  var SCAM_RULES = [
+    { id: 'otp-password-request', weight: 35,
+      label: 'OTP / password / PIN kekuraanga',
+      reason: 'Banks and real companies never need your OTP, password, PIN or CVV. Anyone asking for it is a strong danger signal.',
+      patterns: [
+        /\b(otp|one[ -]?time password|verification code|pin|cvv|password)\b[^.\n]{0,40}\b(share|send|tell|give|enter|type|kodunga|kodu|sollunga|sollu|anuppunga|anuppu)\b/i,
+        /\b(share|send|tell|give|enter)\b[^.\n]{0,30}\b(otp|password|pin|cvv|verification code)\b/i,
+        /\botp\b\s*(sollu|sollunga|kodu|kodunga|anuppu|anuppunga|share pannu|send pannu)/i,
+        /(password|pin|cvv)\s*(kodu|kodunga|sollu|sollunga|anuppu|anuppunga)/i,
+        /(ஓடிபி|கடவுச்சொல்|ரகசிய எண்)[^.\n]{0,30}(சொல்லு|கொடு|அனுப்பு|பகிர்)/
+      ] },
+    { id: 'money-request', weight: 25,
+      label: 'Panam / money anuppa sollraanga',
+      reason: 'A request to send money, especially to a personal UPI/account, is a core fraud pattern.',
+      patterns: [
+        /\b(send|pay|transfer|deposit)\b[^.\n]{0,40}(₹|rs\.?|inr|money|amount|upi|bank)/i,
+        /(panam|kaasu|kasu|amount)\s*(anuppu|anuppunga|kattunga|kattu|send pannu|pay pannu)/i,
+        /(₹|rs\.?\s?\d+)[^.\n]{0,40}\b(pay|send|anuppu|kattu|seluthu)\b/i,
+        /(பணம்|காசு)[^.\n]{0,25}(அனுப்பு|கட்டு|செலுத்து)/,
+        /\bupi\b[^.\n]{0,30}\b(pay|send|id|number)\b/i
+      ] },
+    { id: 'fee-request', weight: 20,
+      label: 'Fee kattanum nu sollraanga (registration/training/processing)',
+      reason: 'Genuine jobs/admissions rarely demand an upfront fee to a personal account before any official process. "Refundable fee" is a common trap wording.',
+      patterns: [
+        /\b(registration|processing|training|admission|security|joining|activation)\s*fee\b/i,
+        /\bfee\b[^.\n]{0,30}\b(pay|kattu|seluthu|refundable)\b/i,
+        /(fee|kattanam)\s*(kattu|kattunga|seluthu|seluthunga|pay pannu)/i,
+        /refundable\s*(fee|amount|deposit)/i,
+        /(கட்டணம்)[^.\n]{0,25}(கட்டு|செலுத்து)/
+      ] },
+    { id: 'urgency-pressure', weight: 15,
+      label: 'Urgency / bayamuruthuraanga (account block, last chance)',
+      reason: 'Pressure to act immediately stops you from thinking and verifying — a standard fraud technique.',
+      patterns: [
+        /\b(urgent|immediately|right now|last chance|final warning|within \d+\s*(minutes|hours)|act now|hurry)\b/i,
+        /\b(account|card|sim|kyc)\b[^.\n]{0,30}\b(block|suspend|close|deactivate|expire)\b/i,
+        /(ippove|udane|seekiram|seekram)\b[^.\n]{0,30}(pannunga|pannu|anuppunga|kattunga|click)/i,
+        /(account|card)\s*(block|suspend|close)\s*(aagum|aagidum|panniduvaanga|panniduvom)/i,
+        /(உடனே|உடனடியாக|கடைசி வாய்ப்பு)/,
+        /(கணக்கு)[^.\n]{0,25}(முடக்க|மூட|நிறுத்த)/
+      ] },
+    { id: 'suspicious-link', weight: 15,
+      label: 'Link click panna sollraanga',
+      reason: 'Links in unexpected messages can lead to fake pages that steal details. Shortened links hide the real destination.',
+      patterns: [
+        /https?:\/\/\S+/i,
+        /\b(bit\.ly|tinyurl|t\.co|cutt\.ly|rb\.gy|shorturl)\b/i,
+        /\b(click|open)\b[^.\n]{0,25}\b(link|here|below)\b/i,
+        /(link|linka|link-ai)\s*(click|open)\s*(pannu|pannunga)/i,
+        /(லிங்க்|இணைப்பு)[^.\n]{0,20}(கிளிக்|திற)/
+      ] },
+    { id: 'short-link-extra', weight: 10,
+      label: 'Shortened link (real website theriyala)',
+      reason: 'A shortened link hides which website it really opens, so you cannot verify it before clicking.',
+      patterns: [/\b(bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|shorturl\.at|t\.ly)\b/i] },
+    { id: 'refund-prize-lure', weight: 15,
+      label: 'Refund / prize / cashback aasai kaattraanga',
+      reason: 'Unexpected refund, prize or cashback offers are often bait to make you share details or pay a small "release" fee.',
+      patterns: [
+        /\b(refund|cashback|prize|lottery|won|winner|reward|gift card)\b/i,
+        /(refund|parisu|prize|cashback)\s*(vandhurukku|varum|kedaikkum|kedachirukku|claim pannunga|claim pannu)/i,
+        /(பரிசு|பணம் திரும்ப|லாட்டரி)/
+      ] },
+    { id: 'too-good-offer', weight: 15,
+      label: 'Romba easy-a periya income/job promise',
+      reason: 'Guaranteed high income, double money, or a job with no interview/process is usually too good to be true.',
+      patterns: [
+        /\b(guaranteed|double your money|earn ₹?\s?\d+.*(per day|daily)|work from home.*earn|no interview)\b/i,
+        /(daily|per day|maasam|monthly)\s*(₹|rs\.?)?\s*\d{3,}.*(income|sambalam|earn|sampadhikkalam)/i,
+        /(velai|job)\s*(confirm|guarantee|urudhi)/i,
+        /(உறுதியான வேலை|தினமும்.*சம்பாதி)/
+      ] },
+    { id: 'personal-data-request', weight: 20,
+      label: 'Personal/bank details kekuraanga',
+      reason: 'Aadhaar, PAN, bank account or card details sent to a stranger can be misused for loans and fraud in your name.',
+      patterns: [
+        /\b(aadhaar|aadhar|pan card|bank account|account number|card number|ifsc)\b[^.\n]{0,40}\b(send|share|give|kodu|anuppu|sollu|photo|copy)\b/i,
+        /(aadhaar|pan card|bank details|account number)\s*(anuppu|anuppunga|kodu|kodunga|send pannu|photo anuppu)/i,
+        /(ஆதார்|வங்கி விவரம்)[^.\n]{0,25}(அனுப்பு|கொடு)/
+      ] },
+    { id: 'impersonation', weight: 15,
+      label: 'Bank/police/company nu solli pesuraanga',
+      reason: 'Claiming to be from a bank, police, government or a big company is easy to fake in a call/message — identity must be verified independently.',
+      patterns: [
+        /\b(calling|speaking|message|calling you)\b[^.\n]{0,30}\b(bank|police|government|rbi|income tax|customer care|support team)\b/i,
+        /(bank|police|government|company|hr)\s*(la irundhu|lerundhu|irundhu)\s*(pesurom|pesuren|call|message)/i,
+        /(வங்கியில் இருந்து|காவல்துறை|அரசு அலுவலகம்)/
+      ] },
+    { id: 'secrecy-pressure', weight: 15,
+      label: 'Yaarukittayum solladha nu sollraanga',
+      reason: 'Asking you to keep it secret cuts you off from people who would warn you — a strong manipulation signal.',
+      patterns: [
+        /\b(do not|don'?t|never)\s+(tell|inform|share with)\b[^.\n]{0,25}\b(anyone|family|bank|police)\b/i,
+        /(yaarukittayum|yarukittayum|yaarkittayum)\s*solladha/i,
+        /(யாரிடமும் சொல்லாதே|யார்கிட்டயும் சொல்லாத)/
+      ] }
+  ];
+
+  function scamCheck(input) {
+    var message = str(input && input.message != null ? input.message : input);
+    var trimmed = message.trim();
+
+    var baseAdvice = [
+      'Official channel vazhiya neengale verify pannunga: company/bank-oda official app illa website-a neengale type panni open pannunga, message-la vandha link/number use pannadhinga.',
+      'OTP, password, PIN, CVV yaarukkum share pannadhinga — bank/company eppovum idha kekka maattaanga.',
+      'Sandhegam irundha, nambikkaiyana oruthar kitta (family/friend/teacher) message-a kaatti kelunga, apram mudivu edunga.'
+    ];
+    var disclaimer = 'Idhu oru risk check mattum dhaan. Indha person/company scam nu urudhiya solla mudiyadhu — signals vechi risk evlo nu mattum sollalam. Official channel-la verify panna dhaan unmai theriyum.';
+
+    if (trimmed.length < 8) {
+      return {
+        risk: 'unknown', score: 0, signals: [], neverDefinitive: true,
+        advice: ['Message romba chinndhadha irukku, risk judge panna mudiyala. Full message-a (link/number remove pannitu) anuppunga, illa official channel-la neengale verify pannunga.'].concat(baseAdvice),
+        disclaimer: disclaimer, uncertain: true
+      };
+    }
+
+    var signals = [];
+    var score = 0;
+    SCAM_RULES.forEach(function (rule) {
+      for (var i = 0; i < rule.patterns.length; i++) {
+        var m = rule.patterns[i].exec(message);
+        if (m) {
+          score += rule.weight;
+          signals.push({
+            id: rule.id, label: rule.label, weight: rule.weight,
+            reason: rule.reason, evidence: snippet(message, m.index, m[0].length)
+          });
+          break; // one hit per rule keeps the score explainable
+        }
+      }
+    });
+    score = Math.min(100, score);
+
+    var risk;
+    if (score >= 50) risk = 'high';
+    else if (score >= 25) risk = 'medium';
+    else if (score > 0) risk = 'low';
+    else risk = 'low';
+
+    var advice = [];
+    if (risk === 'high') {
+      advice.push('Ippo reply / pay / link click pannadhinga. Konjam wait panni, official channel-la verify pannunga.');
+      advice.push('Already OTP/password share pannirundha illa panam anuppirundha: udane bank-oda official number-ku (card pinnadi irukkum) call panni block/report pannunga, 1930 cyber helpline-kum sollalam.');
+    } else if (risk === 'medium') {
+      advice.push('Pay panna / details kuduka munnadi official channel-la kandippa verify pannunga — urgency-ku bayandhu seekiram mudivu edukkadhinga.');
+    } else if (signals.length) {
+      advice.push('Oru sila signals irukku, aana strong evidence illa. Irundhaalum link/pay vishayathula official channel verify pannitu proceed pannunga.');
+    } else {
+      advice.push('Indha message-la periya danger signals theriyala. Aana idhu safe nu guarantee illa — panam/details vishayam na official channel-la verify pannunga.');
+    }
+    advice = advice.concat(baseAdvice);
+
+    return {
+      risk: risk,
+      score: score,
+      signals: signals,
+      advice: advice,
+      neverDefinitive: true,
+      uncertain: risk === 'low' && signals.length > 0,
+      disclaimer: disclaimer
+    };
+  }
+
+  /* ---------------- 4. Router ---------------- */
+
+  var ROUTE_RULES = {
+    scam: [
+      /\b(scam|fraud|emaath|emath|mosadi|nambalama|nambalaama|safe a|safe-a|unmaiya poi ya)\b/i,
+      /(otp|panam|kaasu|fee|link|refund|password)\b[^.\n]{0,40}(kekura|kekuranga|kekuraanga|sollra|sollranga|vandhuchu|vandhurukku|anuppa sollra)/i,
+      /(message|call|whatsapp)\b[^.\n]{0,40}(vandhuchu|vandhurukku|vandhadhu)[^.\n]{0,40}(nambalama|safe|scam|panam|otp|link)/i,
+      /(job offer|velai)\b[^.\n]{0,40}(fee|nambalama|scam|panam)/i,
+      /(ஏமாற்று|மோசடி|நம்பலாமா)/
+    ],
+    debug: [
+      /\b(error|bug|debug|exception|stack trace|console la|work aagala|work aagamat|run aagala|output varala|fix pannu)\b/i,
+      /\b(referenceerror|typeerror|syntaxerror|nameerror|indentationerror|modulenotfounderror|undefined is not|cannot read propert|is not defined|is not a function)\b/i,
+      /(code|program|html|python|javascript|js|function|website|app)\b[^.\n]{0,40}(error|work aagala|problem|bug|varala)/i,
+      /(பிழை|எரர்)/
+    ],
+    study: [
+      /\b(study plan|study timetable|padikka plan|padikkalam|revision plan|exam plan|timetable podu|plan podu)\b/i,
+      /(exam|test|sem|semester)\b[^.\n]{0,40}(padikka|padikkalam|plan|revision|prepare|eppadi padik)/i,
+      /(padikka|padikalam|padikkalam)\b[^.\n]{0,40}(plan|timetable|eppadi|subjects)/i,
+      /(subjects?|paadam|paadangal)\b[^.\n]{0,40}(padikka|plan|timetable)/i,
+      /(படிக்க|தேர்வு)[^.\n]{0,30}(திட்டம்|plan|எப்படி)/
+    ]
+  };
+
+  function routeExpert(text) {
+    var t = str(text).trim();
+    if (!t) return null;
+    var scores = { scam: 0, debug: 0, study: 0 };
+    Object.keys(ROUTE_RULES).forEach(function (k) {
+      ROUTE_RULES[k].forEach(function (re) { if (re.test(t)) scores[k] += 1; });
+    });
+    // A pasted suspicious message (OTP/money + link/urgency together) routes to scam
+    // even without the word "scam".
+    if (scores.scam === 0) {
+      var quick = scamCheck({ message: t });
+      if (quick.score >= 50) scores.scam += 2;
+    }
+    var best = null, bestScore = 0;
+    // Priority on tie: scam (safety) > debug > study.
+    ['scam', 'debug', 'study'].forEach(function (k) {
+      if (scores[k] > bestScore) { best = k; bestScore = scores[k]; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+
+  return {
+    studyPlan: studyPlan,
+    debugChecklist: debugChecklist,
+    scamCheck: scamCheck,
+    routeExpert: routeExpert,
+    version: 'v56-expert-1'
+  };
+});
+</script>
+<script>
+/* v56 memory-module.js */
+/*
+ * Arivu AI v56 — Memory module (4 memory types, local-only)
+ * Owner: Sreejith. Coordinator integrates; this file does not edit the app,
+ * makes no network calls, and does not deploy anything.
+ *
+ * The 4 memory types:
+ *   1. Short-term  — managed context window for the current chat (session
+ *                    only, never persisted): recent messages + pinned facts.
+ *   2. Long-term   — user profile (name/likes/goals/subjects/class),
+ *                    persisted on this phone only.
+ *   3. Summary     — local extractive chat summaries (no server), persisted
+ *                    on this phone only, deletable per chat.
+ *   4. RAG memory  — read-only status summary of the RAG store
+ *                    (rag-module.js); this module never writes RAG data.
+ *
+ * Standing Arivu rules respected here:
+ * - Chat/notes local-only on each phone; no friends-usage tracking, no upload.
+ * - A user's name NEVER defaults to Sreejith: an empty profile name stays
+ *   empty and is omitted from prompt context. (Creator fact — Sreejith
+ *   created Arivu AI — belongs to the brain/seed knowledge, not to the
+ *   user's profile.)
+ * - Delete must work: forgetField / clearProfile / deleteSummary /
+ *   clearContext actually remove the data, including from storage.
+ * - Phone speed: no dependencies, no heavy work at load, small caps.
+ * - Old keys (arivu_memory, arivu-memory-v2, arivu_chats, arivu_current)
+ *   are deliberately NOT read, so no stale/default name can leak in.
+ *
+ * Browser: exposes window.ArivuMemory (a ready-to-use default instance,
+ * plus createMemory for injection). Node: module.exports (for tests).
+ *
+ * Injectable storage: createMemory({ storage }) where storage is
+ * localStorage-like (getItem/setItem/removeItem), Map-like (get/set/delete),
+ * or a plain object. If storage is missing or throws (private mode, quota),
+ * the module falls back to in-memory storage and keeps working.
+ *
+ * Persisted keys (only these two):
+ *   arivu_memory_v56_profile
+ *   arivu_memory_v56_summaries
+ */
+(function (global) {
+  'use strict';
+
+  var VERSION = '1.0.0'; // v56 memory types
+  var PROFILE_KEY = 'arivu_memory_v56_profile';
+  var SUMMARIES_KEY = 'arivu_memory_v56_summaries';
+
+  var PROFILE_FIELDS = ['name', 'likes', 'goals', 'subjects', 'class'];
+  var ARRAY_FIELDS = { likes: true, goals: true, subjects: true };
+
+  var LIMITS = {
+    contextMessages: 100,   // short-term window kept in RAM
+    messageChars: 4000,     // per message stored in the window
+    defaultContextChars: 4000,
+    profileStringChars: 120,
+    profileArrayItems: 30,
+    profileItemChars: 80,
+    summaryChars: 2000,     // per saved summary
+    summariesKept: 50,
+    defaultSummaryChars: 600,
+    defaultPromptChars: 3000
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Small utilities                                                     */
+  /* ------------------------------------------------------------------ */
+
+  function isObj(v) { return v !== null && typeof v === 'object'; }
+  function clampInt(v, fallback, min, max) {
+    var n = Math.floor(Number(v));
+    if (!isFinite(n)) n = fallback;
+    if (n < min) n = min;
+    if (max != null && n > max) n = max;
+    return n;
+  }
+  function cleanString(v, maxChars) {
+    if (v == null) return '';
+    var s = String(v).replace(/\s+/g, ' ').trim();
+    if (maxChars && s.length > maxChars) s = s.slice(0, maxChars).trim();
+    return s;
+  }
+  function cleanArray(v) {
+    var raw = Array.isArray(v) ? v
+      : (v == null || v === '' ? [] : [v]);
+    var out = [], seen = {};
+    for (var i = 0; i < raw.length && out.length < LIMITS.profileArrayItems; i++) {
+      var item = cleanString(raw[i], LIMITS.profileItemChars);
+      if (!item) continue;
+      var key = item.toLowerCase();
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(item);
+    }
+    return out;
+  }
+  // Hard cap that prefers cutting at a word boundary.
+  function capText(text, maxChars) {
+    text = String(text == null ? '' : text);
+    if (maxChars == null || text.length <= maxChars) return text;
+    if (maxChars <= 0) return '';
+    var cut = text.slice(0, maxChars);
+    var lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace > maxChars * 0.6) cut = cut.slice(0, lastSpace);
+    return cut.trim();
+  }
+  function messageText(m) {
+    if (m == null) return '';
+    if (typeof m === 'string') return m;
+    return String(m.content != null ? m.content
+      : (m.text != null ? m.text : ''));
+  }
+  function messageRole(m) {
+    if (!isObj(m)) return 'user';
+    var r = String(m.role || m.from || 'user').toLowerCase();
+    if (r === 'assistant' || r === 'ai' || r === 'arivu' || r === 'model') return 'assistant';
+    if (r === 'system') return 'system';
+    return 'user';
+  }
+  function normalizeMessage(m) {
+    var text = messageText(m).trim();
+    if (!text) return null;
+    if (text.length > LIMITS.messageChars) text = text.slice(0, LIMITS.messageChars);
+    var out = { role: messageRole(m), content: text };
+    if (isObj(m) && (m.pinned === true || m.pin === true)) out.pinned = true;
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Storage adapter with in-memory fallback                             */
+  /* ------------------------------------------------------------------ */
+
+  function memoryBackend() {
+    var map = {};
+    return {
+      kind: 'memory',
+      persistent: false,
+      get: function (k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; },
+      set: function (k, v) { map[k] = String(v); },
+      remove: function (k) { delete map[k]; }
+    };
+  }
+
+  // Wrap any supported storage shape; every op is guarded so a throwing
+  // store (quota/private mode) degrades to memory instead of breaking chat.
+  function adaptStorage(storage, kind) {
+    var fallback = memoryBackend();
+    var broken = false;
+    function rawGet(k) {
+      if (typeof storage.getItem === 'function') return storage.getItem(k);
+      if (typeof storage.get === 'function') return storage.get(k);
+      return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null;
+    }
+    function rawSet(k, v) {
+      if (typeof storage.setItem === 'function') return storage.setItem(k, v);
+      if (typeof storage.set === 'function') return storage.set(k, v);
+      storage[k] = v;
+    }
+    function rawRemove(k) {
+      if (typeof storage.removeItem === 'function') return storage.removeItem(k);
+      if (typeof storage.delete === 'function') return storage.delete(k);
+      delete storage[k];
+    }
+    return {
+      kind: kind,
+      get persistent() { return !broken; },
+      get backend() { return broken ? 'memory' : kind; },
+      get: function (k) {
+        if (broken) return fallback.get(k);
+        try {
+          var v = rawGet(k);
+          return v == null ? fallback.get(k) : v;
+        } catch (e) { broken = true; return fallback.get(k); }
+      },
+      set: function (k, v) {
+        fallback.set(k, v); // mirror, so a later failure loses nothing
+        if (broken) return;
+        try { rawSet(k, v); } catch (e) { broken = true; }
+      },
+      remove: function (k) {
+        fallback.remove(k);
+        if (broken) return;
+        try { rawRemove(k); } catch (e) { broken = true; }
+      }
+    };
+  }
+
+  function defaultStorage() {
+    try {
+      var ls = global && global.localStorage;
+      if (ls && typeof ls.getItem === 'function') {
+        return adaptStorage(ls, 'localStorage');
+      }
+    } catch (e) { /* access itself can throw in some webviews */ }
+    return memoryBackend();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Extractive summary (local, deterministic, no server)                */
+  /* ------------------------------------------------------------------ */
+
+  var STOPWORDS = {};
+  ('the a an and or but if then else of to in on for with is are was were be ' +
+   'been it its this that these those i you he she we they me my your our ' +
+   'am do does did have has had will would can could should not no yes so ' +
+   'as at by from about into over after before what when where which who ' +
+   'how why all any some more most other than too very just ' +
+   // Tanglish function words
+   'enna eppadi eppo enga yaaru yen epdi sollu sollunga pannu panra ' +
+   'iruku irukku illa illai ama aama ok seri nalla romba konjam ' +
+   'enakku unakku avan aval naan nee neenga avanga idhu adhu indha andha ' +
+   'oru rendu moonu naalu anju mudiyum mudiyadhu venum vendam theriyum')
+    .split(' ').forEach(function (w) { STOPWORDS[w] = true; });
+
+  function tokens(text) {
+    return String(text).toLowerCase()
+      .split(/[^a-z0-9\u0B80-\u0BFF]+/)
+      .filter(function (t) { return t.length > 2 && !STOPWORDS[t]; });
+  }
+  function splitSentences(text) {
+    var parts = String(text).replace(/\s+/g, ' ')
+      .match(/[^.!?\n]+[.!?]?/g) || [];
+    return parts.map(function (p) { return p.trim(); })
+      .filter(function (p) { return p.length >= 12; });
+  }
+
+  /*
+   * summariseChat(messages, { maxChars }) -> string
+   * Scores each sentence by content-word frequency across the chat, a
+   * user-message boost, and a mild early/late position boost; keeps the
+   * best sentences in original order within maxChars. Pure and local.
+   */
+  function summariseChat(messages, opts) {
+    opts = opts || {};
+    var maxChars = clampInt(opts.maxChars, LIMITS.defaultSummaryChars, 0, 20000);
+    if (maxChars === 0 || !Array.isArray(messages) || !messages.length) return '';
+
+    var sentences = [];
+    messages.forEach(function (m) {
+      var role = messageRole(m);
+      splitSentences(messageText(m)).forEach(function (s) {
+        sentences.push({ text: s, role: role, index: sentences.length });
+      });
+    });
+    if (!sentences.length) {
+      // No sentence long enough to score: fall back to capped raw text.
+      var raw = messages.map(messageText).join(' ').replace(/\s+/g, ' ').trim();
+      return capText(raw, maxChars);
+    }
+
+    var freq = {};
+    sentences.forEach(function (s) {
+      s.words = tokens(s.text);
+      var seen = {};
+      s.words.forEach(function (w) {
+        if (!seen[w]) { freq[w] = (freq[w] || 0) + 1; seen[w] = true; }
+      });
+    });
+
+    var total = sentences.length;
+    sentences.forEach(function (s) {
+      var score = 0;
+      s.words.forEach(function (w) { score += freq[w] || 0; });
+      score = s.words.length ? score / Math.sqrt(s.words.length) : 0;
+      if (s.role === 'user') score *= 1.25;          // user's own words matter most
+      if (s.role === 'system') score *= 0.5;
+      var pos = total > 1 ? s.index / (total - 1) : 0;
+      score *= 1 + 0.2 * Math.abs(pos - 0.5) * 2;    // opening + closing boost
+      if (/\?$/.test(s.text)) score *= 0.7;           // questions summarise poorly
+      s.score = score;
+    });
+
+    var ranked = sentences.slice().sort(function (a, b) {
+      return b.score - a.score || a.index - b.index;
+    });
+    var picked = [], used = 0;
+    ranked.forEach(function (s) {
+      var cost = s.text.length + (picked.length ? 1 : 0);
+      if (used + cost <= maxChars) { picked.push(s); used += cost; }
+    });
+    if (!picked.length) return capText(ranked[0].text, maxChars);
+    picked.sort(function (a, b) { return a.index - b.index; });
+    return picked.map(function (s) { return s.text; }).join(' ');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* RAG memory status (read-only view over rag-module.js shapes)        */
+  /* ------------------------------------------------------------------ */
+
+  function countByCollection(items, collections) {
+    var byId = {};
+    (collections || []).forEach(function (c) {
+      if (isObj(c) && c.id) {
+        byId[c.id] = { id: c.id, label: c.label || c.id, documents: 0, chunks: 0 };
+      }
+    });
+    function bucket(id) {
+      id = id || 'my-notes';
+      if (!byId[id]) byId[id] = { id: id, label: id, documents: 0, chunks: 0 };
+      return byId[id];
+    }
+    return { byId: byId, bucket: bucket };
+  }
+
+  function statusFromData(collections, documents, chunks, backend) {
+    var acc = countByCollection(null, collections);
+    (documents || []).forEach(function (d) {
+      acc.bucket(isObj(d) ? d.collection : null).documents += 1;
+      if (isObj(d) && typeof d.chunkCount === 'number' && !chunks) {
+        acc.bucket(d.collection).chunks += d.chunkCount;
+      }
+    });
+    (chunks || []).forEach(function (c) {
+      acc.bucket(isObj(c) ? c.collection : null).chunks += 1;
+    });
+    var list = Object.keys(acc.byId).map(function (k) { return acc.byId[k]; });
+    var totalDocs = list.reduce(function (a, c) { return a + c.documents; }, 0);
+    var totalChunks = list.reduce(function (a, c) { return a + c.chunks; }, 0);
+    return {
+      available: true,
+      backend: backend || null,
+      collections: list,
+      totalDocuments: totalDocs,
+      totalChunks: totalChunks
+    };
+  }
+
+  /*
+   * ragStatus(ragStoreLike) -> status | Promise<status> | { available:false }
+   * Accepts: null/undefined; a seed/result object { collections, chunks } or
+   * { documents, chunks }; or the rag-module store from createStore()
+   * (async listDocuments()/getAllChunks(), in which case a Promise of the
+   * same status shape is returned). Never throws, never writes.
+   */
+  function ragStatus(ragStoreLike) {
+    try {
+      if (!ragStoreLike || typeof ragStoreLike !== 'object') {
+        return { available: false };
+      }
+      var collections = ragStoreLike.collections || ragStoreLike.COLLECTIONS || null;
+      var documents = Array.isArray(ragStoreLike.documents) ? ragStoreLike.documents : null;
+      var chunks = Array.isArray(ragStoreLike.chunks) ? ragStoreLike.chunks : null;
+      if (documents || chunks) {
+        return statusFromData(collections, documents, chunks, ragStoreLike.backend);
+      }
+      var hasList = typeof ragStoreLike.listDocuments === 'function';
+      var hasChunks = typeof ragStoreLike.getAllChunks === 'function';
+      if (hasList || hasChunks) {
+        var docsP = hasList ? ragStoreLike.listDocuments() : [];
+        var chunksP = hasChunks ? ragStoreLike.getAllChunks() : [];
+        if (docsP && typeof docsP.then === 'function' ||
+            chunksP && typeof chunksP.then === 'function') {
+          return Promise.all([docsP, chunksP]).then(function (res) {
+            return statusFromData(collections,
+              Array.isArray(res[0]) ? res[0] : [],
+              Array.isArray(res[1]) ? res[1] : [],
+              ragStoreLike.backend);
+          }).catch(function () { return { available: false }; });
+        }
+        return statusFromData(collections,
+          Array.isArray(docsP) ? docsP : [],
+          Array.isArray(chunksP) ? chunksP : [],
+          ragStoreLike.backend);
+      }
+      return { available: false };
+    } catch (e) {
+      return { available: false };
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Memory instance                                                     */
+  /* ------------------------------------------------------------------ */
+
+  function emptyProfile() {
+    return { name: '', likes: [], goals: [], subjects: [], 'class': '' };
+  }
+
+  function createMemory(options) {
+    options = options || {};
+    var store = options.storage != null
+      ? adaptStorage(options.storage, 'injected')
+      : defaultStorage();
+
+    var context = []; // short-term, session only
+
+    function readJSON(key) {
+      try {
+        var raw = store.get(key);
+        if (raw == null || raw === '') return null;
+        return typeof raw === 'string' ? JSON.parse(raw) : raw;
+      } catch (e) { return null; } // corrupt data reads as empty, never throws
+    }
+    function writeJSON(key, value) {
+      try { store.set(key, JSON.stringify(value)); } catch (e) { /* fallback mirrors */ }
+    }
+
+    /* ---------------- 1. Short-term context window ---------------- */
+
+    // setContext(messages, { pinnedFacts }) — replaces the window.
+    // Pinned facts: messages with pinned:true, or plain strings in
+    // opts.pinnedFacts; they survive trimming ahead of recent messages.
+    function setContext(messages, opts) {
+      opts = opts || {};
+      var next = [];
+      (Array.isArray(opts.pinnedFacts) ? opts.pinnedFacts : []).forEach(function (f) {
+        var m = normalizeMessage(typeof f === 'string'
+          ? { role: 'system', content: f, pinned: true } : f);
+        if (m) { m.pinned = true; next.push(m); }
+      });
+      (Array.isArray(messages) ? messages : []).forEach(function (raw) {
+        var m = normalizeMessage(raw);
+        if (m) next.push(m);
+      });
+      // Keep every pinned fact + the most recent messages, within the cap.
+      var pinned = next.filter(function (m) { return m.pinned; });
+      var rest = next.filter(function (m) { return !m.pinned; });
+      var room = Math.max(0, LIMITS.contextMessages - pinned.length);
+      context = pinned.concat(rest.slice(-room));
+      // Preserve original order (pinned facts were usually early anyway).
+      context.sort(function (a, b) { return next.indexOf(a) - next.indexOf(b); });
+      return context.length;
+    }
+
+    function appendContext(message) {
+      var m = normalizeMessage(message);
+      if (!m) return context.length;
+      context.push(m);
+      if (context.length > LIMITS.contextMessages) {
+        var pinned = context.filter(function (x) { return x.pinned; });
+        var rest = context.filter(function (x) { return !x.pinned; });
+        var room = Math.max(0, LIMITS.contextMessages - pinned.length);
+        context = pinned.concat(rest.slice(-room));
+      }
+      return context.length;
+    }
+
+    /*
+     * getContext({ maxChars }) -> [{ role, content, pinned? }]
+     * Managed window: pinned facts first claim space, then the most recent
+     * messages fill what remains; result is in chat order and the total
+     * "role: content" length never exceeds maxChars. A single oversized
+     * recent message is truncated rather than dropped entirely.
+     */
+    function getContext(opts) {
+      opts = opts || {};
+      var maxChars = clampInt(opts.maxChars, LIMITS.defaultContextChars, 0, 100000);
+      if (maxChars === 0 || !context.length) return [];
+      var lineLen = function (m) { return m.role.length + 2 + m.content.length; };
+
+      var chosen = {}; // index -> message (possibly truncated copy)
+      var used = 0;
+      function claim(i, m) {
+        var cost = lineLen(m) + (Object.keys(chosen).length ? 1 : 0);
+        if (used + cost <= maxChars) { chosen[i] = m; used += cost; return true; }
+        return false;
+      }
+      // Pinned facts first (in order), truncating only if one alone overflows.
+      context.forEach(function (m, i) {
+        if (!m.pinned) return;
+        if (!claim(i, m)) {
+          var room = maxChars - used - (Object.keys(chosen).length ? 1 : 0)
+            - (m.role.length + 2);
+          if (room > 20) {
+            claim(i, { role: m.role, content: capText(m.content, room), pinned: true });
+          }
+        }
+      });
+      // Then most recent first.
+      for (var i = context.length - 1; i >= 0; i--) {
+        if (chosen[i] || context[i].pinned) continue;
+        if (!claim(i, context[i]) && !Object.keys(chosen).length) {
+          var room2 = maxChars - (context[i].role.length + 2);
+          if (room2 > 0) {
+            chosen[i] = { role: context[i].role,
+                          content: capText(context[i].content, room2) };
+            used = maxChars;
+          }
+          break;
+        }
+      }
+      return Object.keys(chosen).map(Number).sort(function (a, b) { return a - b; })
+        .map(function (idx) {
+          var m = chosen[idx];
+          var out = { role: m.role, content: m.content };
+          if (m.pinned) out.pinned = true;
+          return out;
+        });
+    }
+
+    function getContextText(opts) {
+      return getContext(opts).map(function (m) {
+        return m.role + ': ' + m.content;
+      }).join('\n');
+    }
+
+    function clearContext() { context = []; }
+
+    /* ---------------- 2. Long-term profile ---------------- */
+
+    function sanitizeProfile(raw) {
+      var p = emptyProfile();
+      if (!isObj(raw)) return p;
+      p.name = cleanString(raw.name, LIMITS.profileStringChars);
+      p['class'] = cleanString(
+        raw['class'] != null ? raw['class'] : raw.className,
+        LIMITS.profileStringChars);
+      p.likes = cleanArray(raw.likes);
+      p.goals = cleanArray(raw.goals);
+      p.subjects = cleanArray(raw.subjects);
+      return p;
+    }
+
+    // Empty name stays empty — never defaulted to anyone.
+    function getProfile() { return sanitizeProfile(readJSON(PROFILE_KEY)); }
+
+    // setProfile(patch): merges known fields only; arrays replace (deduped).
+    // Unknown keys are ignored so nothing extra is ever tracked/stored.
+    function setProfile(patch) {
+      var p = getProfile();
+      if (isObj(patch)) {
+        PROFILE_FIELDS.forEach(function (field) {
+          var value = patch[field];
+          if (field === 'class' && value === undefined) value = patch.className;
+          if (value === undefined) return;
+          p[field] = ARRAY_FIELDS[field]
+            ? cleanArray(value)
+            : cleanString(value, LIMITS.profileStringChars);
+        });
+      }
+      writeJSON(PROFILE_KEY, p);
+      return getProfile();
+    }
+
+    function forgetField(field) {
+      if (PROFILE_FIELDS.indexOf(field) === -1) return getProfile();
+      var p = getProfile();
+      p[field] = ARRAY_FIELDS[field] ? [] : '';
+      writeJSON(PROFILE_KEY, p);
+      return getProfile();
+    }
+
+    function clearProfile() {
+      store.remove(PROFILE_KEY);
+      return emptyProfile();
+    }
+
+    function profileText() {
+      var p = getProfile();
+      var lines = [];
+      if (p.name) lines.push('Name: ' + p.name);
+      if (p['class']) lines.push('Class: ' + p['class']);
+      if (p.subjects.length) lines.push('Subjects: ' + p.subjects.join(', '));
+      if (p.likes.length) lines.push('Likes: ' + p.likes.join(', '));
+      if (p.goals.length) lines.push('Goals: ' + p.goals.join(', '));
+      return lines.join('\n');
+    }
+
+    /* ---------------- 3. Summary memory ---------------- */
+
+    function readSummaries() {
+      var raw = readJSON(SUMMARIES_KEY);
+      if (!isObj(raw)) return {};
+      var out = {};
+      Object.keys(raw).forEach(function (id) {
+        var s = raw[id];
+        if (isObj(s) && typeof s.summary === 'string' && s.summary.trim()) {
+          out[id] = {
+            chatId: String(s.chatId != null ? s.chatId : id),
+            summary: s.summary.slice(0, LIMITS.summaryChars),
+            updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : 0
+          };
+        }
+      });
+      return out;
+    }
+    function writeSummaries(map) { writeJSON(SUMMARIES_KEY, map); }
+
+    // saveSummary(chatId, summary) — summary: string or { summary|text }.
+    // Re-saving the same chatId replaces it; oldest are evicted past the cap.
+    function saveSummary(chatId, summary) {
+      var id = cleanString(chatId, 120);
+      var text = cleanString(isObj(summary)
+        ? (summary.summary != null ? summary.summary : summary.text)
+        : summary, LIMITS.summaryChars);
+      if (!id || !text) return null;
+      var map = readSummaries();
+      // Monotonic timestamp so same-millisecond saves still order newest-first.
+      var now = Date.now();
+      Object.keys(map).forEach(function (k) {
+        if (map[k].updatedAt >= now) now = map[k].updatedAt + 1;
+      });
+      map[id] = { chatId: id, summary: text, updatedAt: now };
+      var ids = Object.keys(map).sort(function (a, b) {
+        return map[a].updatedAt - map[b].updatedAt;
+      });
+      while (ids.length > LIMITS.summariesKept) delete map[ids.shift()];
+      writeSummaries(map);
+      return { chatId: id, summary: text, updatedAt: map[id].updatedAt };
+    }
+
+    function listSummaries() {
+      var map = readSummaries();
+      return Object.keys(map).map(function (id) {
+        return { chatId: map[id].chatId, summary: map[id].summary,
+                 updatedAt: map[id].updatedAt };
+      }).sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    }
+
+    // deleteSummary(id) -> true only if something was actually removed.
+    function deleteSummary(id) {
+      var map = readSummaries();
+      var key = String(id == null ? '' : id);
+      if (!Object.prototype.hasOwnProperty.call(map, key)) return false;
+      delete map[key];
+      writeSummaries(map);
+      return true;
+    }
+
+    function clearSummaries() { store.remove(SUMMARIES_KEY); }
+
+    // getSummaryContext({ maxChars, chatId }) -> string, newest first.
+    function getSummaryContext(opts) {
+      opts = opts || {};
+      var maxChars = clampInt(opts.maxChars, 1200, 0, 20000);
+      if (maxChars === 0) return '';
+      var list = listSummaries();
+      if (opts.chatId != null) {
+        list = list.filter(function (s) { return s.chatId === String(opts.chatId); });
+      }
+      var lines = [], used = 0;
+      for (var i = 0; i < list.length; i++) {
+        var line = '- ' + list[i].summary;
+        var cost = line.length + (lines.length ? 1 : 0);
+        if (used + cost <= maxChars) { lines.push(line); used += cost; }
+        else if (!lines.length) { lines.push(capText(line, maxChars)); break; }
+      }
+      return lines.join('\n');
+    }
+
+    /* ---------------- Combined prompt context ---------------- */
+
+    /*
+     * buildPromptContext({ question, maxChars }) -> string (<= maxChars)
+     * Order: profile (small, first), summary memory, recent short-term
+     * window, then the question. Each section is labelled and omitted when
+     * empty — in particular no name line appears for an unnamed user.
+     */
+    function buildPromptContext(opts) {
+      opts = opts || {};
+      var maxChars = clampInt(opts.maxChars, LIMITS.defaultPromptChars, 0, 100000);
+      if (maxChars === 0) return '';
+      var question = cleanString(opts.question, 1000);
+
+      var sections = [];
+      var profile = profileText();
+      if (profile) sections.push('[User profile]\n' + profile);
+
+      var summaryBudget = Math.floor(maxChars * 0.35);
+      var summary = getSummaryContext({ maxChars: summaryBudget });
+      if (summary) sections.push('[Earlier chat summaries]\n' + summary);
+
+      var soFar = sections.join('\n\n').length;
+      var questionBlock = question ? '[Question]\n' + question : '';
+      var reserve = questionBlock ? questionBlock.length + 2 : 0;
+      var contextBudget = maxChars - soFar - reserve
+        - (sections.length ? 2 : 0) - '[Recent conversation]\n'.length;
+      if (contextBudget > 40) {
+        var recent = getContextText({ maxChars: contextBudget });
+        if (recent) sections.push('[Recent conversation]\n' + recent);
+      }
+      if (questionBlock) sections.push(questionBlock);
+
+      return capText(sections.join('\n\n'), maxChars);
+    }
+
+    return {
+      VERSION: VERSION,
+      PROFILE_KEY: PROFILE_KEY,
+      SUMMARIES_KEY: SUMMARIES_KEY,
+      LIMITS: LIMITS,
+      // storage introspection (for honest UI/tests, not tracking)
+      storageBackend: function () {
+        return store.backend || store.kind;
+      },
+      isPersistent: function () { return !!store.persistent; },
+      // 1. short-term
+      setContext: setContext,
+      appendContext: appendContext,
+      getContext: getContext,
+      getContextText: getContextText,
+      clearContext: clearContext,
+      // 2. long-term
+      getProfile: getProfile,
+      setProfile: setProfile,
+      forgetField: forgetField,
+      clearProfile: clearProfile,
+      // 3. summary
+      summariseChat: summariseChat,
+      summarizeChat: summariseChat,
+      saveSummary: saveSummary,
+      listSummaries: listSummaries,
+      deleteSummary: deleteSummary,
+      clearSummaries: clearSummaries,
+      getSummaryContext: getSummaryContext,
+      // 4. RAG memory
+      ragStatus: ragStatus,
+      // combined
+      buildPromptContext: buildPromptContext
+    };
+  }
+
+  /* Default instance (localStorage when available, else memory) so the app
+   * can call window.ArivuMemory.setContext(...) directly, while tests and
+   * the coordinator can inject storage via createMemory({ storage }). */
+  var api = createMemory();
+  api.createMemory = createMemory;
+  api.summariseChat = summariseChat;
+  api.summarizeChat = summariseChat;
+  api.ragStatus = ragStatus;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (global) global.ArivuMemory = api;
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : this));
+</script>
+<script>
+/* v56 fallback-module.js */
+/*
+ * Arivu AI v56 — Fallback Matrix module (UI + Fallback Matrix dept)
+ * Owner: Sreejith. Pure decision logic only: no DOM, no network, no
+ * storage, no timers. The integrator / other departments execute the
+ * returned steps; this module only decides the order and the words.
+ *
+ * Standing Arivu rules kept here:
+ * - Brain default ON, no ON/OFF option is ever suggested as a step.
+ * - No login gate, no keys, no tracking, chat/notes local-only.
+ * - No error reason in chat: userLine is one simple Tanglish line,
+ *   never a code, status number or technical cause.
+ * - Honest labels: scratch / drawn card / general answer / text-only
+ *   are labelled as what they are, never dressed up as brain / AI
+ *   photo / notes answer / photo-seen answer.
+ * - Approval gate never bypassed: any outside action (send, publish,
+ *   spend, change settings) keeps approvalRequired:true on its step,
+ *   including when an alternate tool or a later retry is used.
+ * - Scratch is used silently only when the brain is busy/offline
+ *   (it appears in the chain only in those states).
+ *
+ * Every function accepts a plain state object (all fields optional),
+ * never throws, and returns:
+ *   {
+ *     kind,                 // 'brain' | 'image' | 'voice' | 'rag' |
+ *                           // 'photo' | 'offline' | 'agent-tool'
+ *     steps: [ { id, label, honestLabel, approvalRequired,
+ *                local } ],   // ordered, try in this order
+ *     chain: [ stepIds ],   // same order, ids only
+ *     mode,                 // first step id (what to try first)
+ *     degraded,             // true when not the full first-choice route
+ *     userLine,             // simple Tanglish, no error reason
+ *     honestLabel, label,   // honest name of the first-choice route
+ *     approvalGatePreserved: true,
+ *     approvalGate: { preserved:true, bypassed:false,
+ *                     requiredForExternal:true }
+ *   }
+ *
+ * Browser: window.ArivuFallback. Node: module.exports (for tests).
+ */
+(function (global) {
+  'use strict';
+
+  var VERSION = '1.0.0'; // v56 fallback matrix
+
+  /* ---------------------------------------------------------------- */
+  /* Helpers                                                           */
+  /* ---------------------------------------------------------------- */
+
+  function obj(v) {
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+  // true / false / undefined stay distinct: undefined = "not told".
+  function tri(v) { return v === true ? true : (v === false ? false : undefined); }
+
+  function step(id, label, honestLabel, opts) {
+    var o = obj(opts);
+    return {
+      id: id,
+      label: label,
+      honestLabel: honestLabel || label,
+      // Outside actions always need the user's approval first.
+      approvalRequired: o.approvalRequired === true,
+      local: o.local === true
+    };
+  }
+
+  function result(kind, steps, userLine, degraded) {
+    var first = steps[0] || step('wait', 'Wait', 'Wait');
+    return {
+      kind: kind,
+      steps: steps,
+      chain: steps.map(function (s) { return s.id; }),
+      mode: first.id,
+      degraded: degraded === true,
+      userLine: userLine,
+      honestLabel: first.honestLabel,
+      label: first.honestLabel,
+      approvalGatePreserved: true,
+      approvalGate: {
+        preserved: true,
+        bypassed: false,
+        requiredForExternal: true
+      }
+    };
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Brain chain                                                    */
+  /* state: { online, brainAvailable, brainBusy, alternateAvailable,   */
+  /*          scratchAvailable }  (all optional)                       */
+  /* Also accepts a string: 'online' | 'busy' | 'offline'.             */
+  /* ---------------------------------------------------------------- */
+  function brainFallbackChain(state) {
+    var s = obj(state);
+    if (typeof state === 'string') {
+      s = state === 'offline' ? { online: false }
+        : state === 'busy' ? { brainBusy: true } : {};
+    }
+    var online = tri(s.online) !== false;
+    var brainOk = tri(s.brainAvailable) !== false && tri(s.brainBusy) !== true;
+    var altOk = tri(s.alternateAvailable) !== false;
+    var scratchOk = tri(s.scratchAvailable) !== false;
+
+    var brain = step('brain', 'Brain answer', 'Brain answer');
+    var alt = step('alternate-brain', 'Vera brain answer', 'Brain answer');
+    var scratch = step('scratch-local', 'Phone-laye answer', 'Scratch answer',
+      { local: true });
+    var notes = step('saved-notes', 'Save panna notes la irundhu',
+      'Notes answer', { local: true });
+    var wait = step('wait-retry', 'Konjam wait panni marubadiyum kelu',
+      'Wait', { local: true });
+
+    if (online && brainOk) {
+      return result('brain', [brain],
+        'Answer ready pannren, konjam wait pannunga.', false);
+    }
+    if (online && !brainOk) {
+      // Brain busy: alternate brain first, scratch silently after that.
+      var busySteps = [];
+      if (altOk) busySteps.push(alt);
+      if (scratchOk) busySteps.push(scratch);
+      busySteps.push(wait);
+      return result('brain', busySteps,
+        'Konjam wait pannunga, answer ready pannren.', true);
+    }
+    // Offline: everything stays on the phone, nothing is sent out.
+    var offSteps = [];
+    if (scratchOk) offSteps.push(scratch);
+    offSteps.push(notes, wait);
+    return result('brain', offSteps,
+      'Internet illa, phone-laye answer tharen. Notes-um paakkalam.', true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Image chain                                                    */
+  /* state: { online, primaryAvailable, alternateAvailable,            */
+  /*          generativeAvailable }  (all optional)                     */
+  /* A drawn card is never labelled an AI photo.                       */
+  /* ---------------------------------------------------------------- */
+  function imageFallbackChain(state) {
+    var s = obj(state);
+    var online = tri(s.online) !== false;
+    var primaryOk = online && tri(s.primaryAvailable) !== false;
+    var altOk = online && tri(s.alternateAvailable) !== false;
+    var genOk = online && tri(s.generativeAvailable) !== false;
+
+    var primary = step('ai-image', 'AI image', 'AI image');
+    var alt = step('ai-image-alternate', 'AI image (vera route)', 'AI image');
+    var gen = step('generative-image', 'Generative image',
+      'Generative image');
+    var card = step('drawn-card', 'Varanja card', 'Drawn card — AI photo illa',
+      { local: true });
+    var words = step('describe-words', 'Words la sollu', 'Words la description',
+      { local: true });
+    var wait = step('wait-retry', 'Konjam wait panni marubadiyum kelu',
+      'Wait', { local: true });
+
+    if (primaryOk) {
+      return result('image', [primary, alt, gen, card, words].filter(
+        function (st, i) {
+          return i === 0 || (st.id === 'ai-image-alternate' ? altOk
+            : st.id === 'generative-image' ? genOk : true);
+        }),
+        'Image ready pannren, konjam wait pannunga.', false);
+    }
+    var steps = [];
+    if (altOk) steps.push(alt);
+    if (genOk) steps.push(gen);
+    steps.push(card, words, wait);
+    return result('image', steps,
+      online
+        ? 'Vera route la image ready pannren, konjam wait pannunga.'
+        : 'Internet illa, varanja card tharen. Words-layum sollren.',
+      true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Voice                                                          */
+  /* state: { sttSupported, micDenied, ttsVoices, ttsSupported }       */
+  /* ttsVoices: array of voices, a count, or true/false.               */
+  /* ---------------------------------------------------------------- */
+  function voiceFallback(state) {
+    var s = obj(state);
+    var sttOk = tri(s.sttSupported) !== false && tri(s.micDenied) !== true;
+    var voices = s.ttsVoices;
+    var voiceCount = Array.isArray(voices) ? voices.length
+      : (typeof voices === 'number' ? voices
+        : (voices === true ? 1 : (voices === false ? 0 : undefined)));
+    var ttsOk = tri(s.ttsSupported) !== false && voiceCount !== 0;
+
+    var speak = step('voice-input', 'Pesunga, kekuren', 'Voice input',
+      { local: true });
+    var type = step('type-input', 'Type panni kelunga', 'Type input',
+      { local: true });
+    var read = step('voice-read', 'Sathama padikkiren', 'Voice read',
+      { local: true });
+    var textOnly = step('text-only', 'Text mattum', 'Text mattum',
+      { local: true });
+
+    var steps = [];
+    if (sttOk) steps.push(speak);
+    steps.push(type);
+    if (ttsOk) steps.push(read); else steps.push(textOnly);
+
+    var line;
+    if (sttOk && ttsOk) line = 'Pesalam, naan sathamayum padikkiren.';
+    else if (!sttOk && ttsOk) line = 'Type panni kelunga, naan sathama padikkiren.';
+    else if (sttOk && !ttsOk) line = 'Pesalam, answer text-la tharen.';
+    else line = 'Type panni kelunga, answer text-la tharen.';
+
+    return result('voice', steps, line, !(sttOk && ttsOk));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. RAG / notes                                                    */
+  /* state: { hasNotes, hit, pdfReadable, idbAvailable }               */
+  /* A general answer is never labelled a notes answer.                */
+  /* ---------------------------------------------------------------- */
+  function ragFallback(state) {
+    var s = obj(state);
+    var hasNotes = tri(s.hasNotes) === true;
+    var hit = tri(s.hit) === true;
+    var pdfOk = tri(s.pdfReadable) !== false;
+    var idbOk = tri(s.idbAvailable) !== false;
+
+    var fromNotes = step('answer-from-notes', 'Notes la irundhu answer',
+      'Notes answer', { local: true });
+    var searchAgain = step('search-notes-again', 'Vera words la notes thedu',
+      'Notes search', { local: true });
+    var general = step('general-answer', 'General answer',
+      'General answer — notes la illa');
+    var addNotes = step('add-notes', 'Notes add pannunga',
+      'Notes add pannunga', { local: true });
+    var pasteText = step('paste-text', 'Text paste pannunga',
+      'Paste panna text', { local: true });
+    var sessionOnly = step('session-only-notes',
+      'Indha time mattum nyabagam', 'Indha time mattum — save aagathu',
+      { local: true });
+
+    var steps, line, degraded;
+    if (hasNotes && hit) {
+      steps = [fromNotes];
+      line = 'Ungal notes la irundhe answer tharen.';
+      degraded = false;
+    } else if (hasNotes && !hit) {
+      steps = [searchAgain, general, addNotes];
+      line = 'Notes la adhu illa, general-a answer tharen.';
+      degraded = true;
+    } else {
+      steps = [general, addNotes];
+      line = 'Notes innum illa, general-a answer tharen. Notes add panna, adhulaye irundhu solluven.';
+      degraded = true;
+    }
+    if (!pdfOk) steps.push(pasteText);
+    if (!idbOk) steps.push(sessionOnly);
+    if (!pdfOk) {
+      line = 'Andha file padikka mudiyala, text paste pannunga, adha vechu answer tharen.';
+      degraded = true;
+    } else if (!idbOk) {
+      line = 'Indha time mattum nyabagam vechuppen, save aagathu.';
+      degraded = true;
+    }
+    return result('rag', steps, line, degraded);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Photo                                                          */
+  /* state: { visionAvailable, ocrAvailable, online }                  */
+  /* Never claim the photo was seen when it was not.                   */
+  /* ---------------------------------------------------------------- */
+  function photoFallback(state) {
+    var s = obj(state);
+    var online = tri(s.online) !== false;
+    var visionOk = online && tri(s.visionAvailable) === true;
+    var ocrOk = tri(s.ocrAvailable) === true;
+
+    var see = step('photo-see', 'Photo paathu answer', 'Photo paathu answer');
+    var ocr = step('photo-text-read', 'Photo la irukka text padikkiren',
+      'Photo text mattum', { local: true });
+    var askUser = step('ask-describe', 'Neenga sollunga, adha vechu help pannren',
+      'Neenga sonna details', { local: true });
+    var typeText = step('type-photo-text', 'Photo la irukka text type pannunga',
+      'Type panna text', { local: true });
+
+    if (visionOk) {
+      return result('photo', [see, askUser],
+        'Photo paathu answer tharen, konjam wait pannunga.', false);
+    }
+    var steps = [];
+    if (ocrOk) steps.push(ocr);
+    steps.push(askUser, typeText);
+    return result('photo', steps,
+      ocrOk
+        ? 'Photo la irukka text padichu answer tharen.'
+        : 'Photo paakka mudiyala. Adhula enna irukku nu sollunga, adha vechu help pannren.',
+      true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Offline                                                        */
+  /* state: { online, tool }  tool: 'chat'|'image'|'voice'|'notes'|    */
+  /* 'rag'|'search'|'agent'|'photo'|anything else                       */
+  /* Outside work waits for the user; it is never sent on its own      */
+  /* when the connection comes back.                                   */
+  /* ---------------------------------------------------------------- */
+  function offlineFallback(state) {
+    var s = obj(state);
+    var online = tri(s.online) !== false;
+    var tool = typeof s.tool === 'string' ? s.tool.toLowerCase() : 'chat';
+
+    if (online) {
+      return result('offline',
+        [step('normal', 'Normal-a work aagum', 'Normal')],
+        'Ellame normal-a work aagum.', false);
+    }
+
+    var byTool = {
+      chat: {
+        steps: [
+          step('scratch-local', 'Phone-laye answer', 'Scratch answer',
+            { local: true }),
+          step('saved-notes', 'Save panna notes', 'Notes answer',
+            { local: true }),
+          step('wait-retry', 'Internet vandha marubadiyum kelu', 'Wait',
+            { local: true })
+        ],
+        line: 'Internet illa, phone-laye answer tharen.'
+      },
+      image: {
+        steps: [
+          step('drawn-card', 'Varanja card', 'Drawn card — AI photo illa',
+            { local: true }),
+          step('describe-words', 'Words la sollu', 'Words la description',
+            { local: true }),
+          step('wait-retry', 'Internet vandha marubadiyum kelu', 'Wait',
+            { local: true })
+        ],
+        line: 'Internet illa, varanja card tharen.'
+      },
+      voice: {
+        steps: [
+          step('type-input', 'Type panni kelunga', 'Type input',
+            { local: true }),
+          step('text-only', 'Text mattum', 'Text mattum', { local: true })
+        ],
+        line: 'Internet illa, type panni kelunga.'
+      },
+      notes: null, // filled below (same as rag)
+      rag: {
+        steps: [
+          step('answer-from-notes', 'Notes la irundhu answer',
+            'Notes answer', { local: true }),
+          step('scratch-local', 'Phone-laye answer', 'Scratch answer',
+            { local: true })
+        ],
+        line: 'Internet illa, ungal notes la irundhu answer tharen.'
+      },
+      photo: {
+        steps: [
+          step('ask-describe', 'Neenga sollunga, adha vechu help pannren',
+            'Neenga sonna details', { local: true }),
+          step('type-photo-text', 'Photo la irukka text type pannunga',
+            'Type panna text', { local: true })
+        ],
+        line: 'Internet illa, photo pathi neenga sollunga, help pannren.'
+      },
+      search: {
+        steps: [
+          step('saved-notes', 'Save panna notes', 'Notes answer',
+            { local: true }),
+          step('scratch-local', 'Phone-laye answer', 'Scratch answer',
+            { local: true }),
+          step('wait-retry', 'Internet vandha marubadiyum kelu', 'Wait',
+            { local: true })
+        ],
+        line: 'Internet illa, phone la irukka details vechu answer tharen.'
+      },
+      agent: {
+        steps: [
+          step('local-steps', 'Phone-laye seyyalam', 'Phone-laye',
+            { local: true }),
+          step('ask-approval-later',
+            'Veliya seyyanum na, internet vandha unga approval oda seyyalam',
+            'Unga approval thevai', { approvalRequired: true }),
+          step('wait-retry', 'Internet vandha marubadiyum kelu', 'Wait',
+            { local: true })
+        ],
+        line: 'Internet illa, phone-laye seyyalam. Veliya seyyanum na unga approval oda apram seyyalam.'
+      }
+    };
+    byTool.notes = byTool.rag;
+
+    var picked = byTool[tool] || byTool.chat;
+    return result('offline', picked.steps.slice(), picked.line, true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Agent tool                                                     */
+  /* state: { toolFailed, alternate, tool, external, needsApproval }   */
+  /* alternate: true/false, or the alternate tool's name (string).     */
+  /* An alternate route keeps the same approval gate — it is never a   */
+  /* way around asking the user.                                       */
+  /* ---------------------------------------------------------------- */
+  function agentToolFallback(state) {
+    var s = obj(state);
+    var failed = tri(s.toolFailed) === true;
+    var altName = typeof s.alternate === 'string' && s.alternate
+      ? s.alternate : null;
+    var hasAlt = altName !== null || tri(s.alternate) === true;
+    var external = tri(s.external) === true || tri(s.needsApproval) === true;
+    var toolName = typeof s.tool === 'string' && s.tool ? s.tool : null;
+
+    var useTool = step('use-tool',
+      toolName ? toolName + ' use pannren' : 'Tool use pannren',
+      external ? 'Unga approval oda' : 'Tool answer',
+      { approvalRequired: external, local: !external });
+    var useAlt = step('use-alternate',
+      altName ? altName + ' use pannren' : 'Vera vazhi la seyyren',
+      external ? 'Unga approval oda' : 'Vera vazhi',
+      { approvalRequired: external, local: !external });
+    var localWay = step('local-steps', 'Phone-laye seyyalam', 'Phone-laye',
+      { local: true });
+    var manual = step('manual-steps', 'Steps sollren, neenga seyyunga',
+      'Steps mattum', { local: true });
+    var askFirst = step('ask-approval',
+      'Veliya seyyanum na unga approval thevai', 'Unga approval thevai',
+      { approvalRequired: true });
+
+    if (!failed) {
+      return result('agent-tool', external ? [askFirst, useTool] : [useTool],
+        external
+          ? 'Idha seyyanum na unga approval thevai. Ok na sollunga.'
+          : 'Seiren, konjam wait pannunga.',
+        false);
+    }
+    if (hasAlt) {
+      var altSteps = external ? [askFirst, useAlt, localWay, manual]
+        : [useAlt, localWay, manual];
+      return result('agent-tool', altSteps,
+        external
+          ? 'Vera vazhi irukku. Veliya seyyanum na unga approval thevai.'
+          : 'Vera vazhi la seyyren, konjam wait pannunga.',
+        true);
+    }
+    return result('agent-tool',
+      external ? [localWay, manual, askFirst] : [localWay, manual],
+      'Phone-laye seyyalam, illa steps sollren neenga seyyunga.',
+      true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Matrix summary (for UI / integrator checks)                       */
+  /* ---------------------------------------------------------------- */
+  function fallbackMatrix() {
+    return [
+      { kind: 'brain', fn: 'brainFallbackChain' },
+      { kind: 'image', fn: 'imageFallbackChain' },
+      { kind: 'voice', fn: 'voiceFallback' },
+      { kind: 'rag', fn: 'ragFallback' },
+      { kind: 'photo', fn: 'photoFallback' },
+      { kind: 'offline', fn: 'offlineFallback' },
+      { kind: 'agent-tool', fn: 'agentToolFallback' }
+    ];
+  }
+
+  var api = {
+    VERSION: VERSION,
+    brainFallbackChain: brainFallbackChain,
+    imageFallbackChain: imageFallbackChain,
+    voiceFallback: voiceFallback,
+    ragFallback: ragFallback,
+    photoFallback: photoFallback,
+    offlineFallback: offlineFallback,
+    agentToolFallback: agentToolFallback,
+    fallbackMatrix: fallbackMatrix
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  global.ArivuFallback = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* v56 image-fallback.js */
+// Arivu AI image fallback chain (v56). UMD: window.ArivuImageFallback in the
+// browser, module.exports in Node (for tests).
+//
+// Order: 1) Arivu server /api/image (Gemini, AI-generated)
+//        2) Pollinations (generative fallback, AI-generated by that service)
+//        3) Openverse stock photo — ALWAYS labelled stock, never AI-generated
+//        4) prompt-only card object so the UI can show the prompt + retry
+// Every result: {kind, label, src?, prompt, width, height, ...}
+//   kind: "ai" | "generative-fallback" | "stock" | "prompt-only"
+// No error reasons are exposed to the user; labels are honest about source.
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.ArivuImageFallback = api;
+})(typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : null,
+function () {
+  "use strict";
+
+  var DEFAULT_API_URL = "https://arivu-ai-brain.vercel.app/api/image";
+  var DEFAULT_TIMEOUT_MS = 30000;
+
+  var LABELS = {
+    "ai": "AI-generated image",
+    "generative-fallback": "AI-generated image (fallback generator)",
+    "stock": "Stock photo (not AI-generated)",
+    "prompt-only": "Image could not be generated right now",
+  };
+
+  function clampDim(v, fallback) {
+    var n = Math.round(Number(v));
+    if (!(n > 0)) return fallback;
+    return Math.min(2048, Math.max(64, n));
+  }
+
+  function withTimeout(fetchFn, url, options, timeoutMs) {
+    var controller = null;
+    var opts = options || {};
+    if (typeof AbortController !== "undefined") {
+      controller = new AbortController();
+      opts = Object.assign({}, opts, { signal: controller.signal });
+    }
+    var timer = null;
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        if (controller) { try { controller.abort(); } catch (e) {} }
+        reject(new Error("timeout"));
+      }, timeoutMs);
+    });
+    return Promise.race([Promise.resolve().then(function () { return fetchFn(url, opts); }), timeout])
+      .then(function (r) { clearTimeout(timer); return r; },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function contentType(res) {
+    try {
+      if (res && res.headers && typeof res.headers.get === "function") {
+        return String(res.headers.get("content-type") || "").toLowerCase();
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function isImageResponse(res) {
+    if (!res || !res.ok) return false;
+    var ct = contentType(res);
+    return ct === "" || ct.indexOf("image/") === 0;
+  }
+
+  async function tryApi(ctx) {
+    var res = await withTimeout(ctx.fetchFn, ctx.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: ctx.prompt, width: ctx.width, height: ctx.height }),
+    }, ctx.timeoutMs);
+    if (!res || !res.ok || typeof res.json !== "function") return null;
+    var data = await res.json();
+    var src = data && (data.image || data.src || data.url);
+    if (!src || typeof src !== "string") return null;
+    if (src.indexOf("data:image/") !== 0 && src.indexOf("https://") !== 0) return null;
+    return {
+      kind: "ai", label: LABELS.ai, src: src,
+      prompt: ctx.prompt, width: ctx.width, height: ctx.height,
+      model: (data && data.model) || null, source: "ai",
+    };
+  }
+
+  async function tryPollinations(ctx) {
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(ctx.prompt) +
+      "?width=" + ctx.width + "&height=" + ctx.height + "&nologo=true&model=flux";
+    var res = await withTimeout(ctx.fetchFn, url, { method: "GET" }, ctx.timeoutMs);
+    if (!isImageResponse(res)) return null;
+    // Verified reachable + image content-type; hand the URL to <img> (cache
+    // serves the same generation). Labelled as fallback generator, honestly.
+    return {
+      kind: "generative-fallback", label: LABELS["generative-fallback"], src: url,
+      prompt: ctx.prompt, width: ctx.width, height: ctx.height,
+      model: "pollinations-flux", source: "generative-fallback",
+    };
+  }
+
+  async function tryStock(ctx) {
+    var url = "https://api.openverse.org/v1/images/?q=" + encodeURIComponent(ctx.prompt) +
+      "&page_size=5&license_type=all";
+    var res = await withTimeout(ctx.fetchFn, url, { method: "GET" }, ctx.timeoutMs);
+    if (!res || !res.ok || typeof res.json !== "function") return null;
+    var data = await res.json();
+    var results = (data && data.results) || [];
+    for (var i = 0; i < results.length; i++) {
+      var item = results[i];
+      var src = item && (item.url || item.foreign_landing_url);
+      if (src && typeof src === "string" && src.indexOf("https://") === 0) {
+        return {
+          kind: "stock", label: LABELS.stock, src: src,
+          prompt: ctx.prompt, width: ctx.width, height: ctx.height,
+          source: "stock",
+          attribution: {
+            title: item.title || null,
+            creator: item.creator || null,
+            license: item.license || null,
+            landingPage: item.foreign_landing_url || null,
+          },
+        };
+      }
+    }
+    return null;
+  }
+
+  async function generateImage(options) {
+    var opts = options || {};
+    var prompt = String(opts.prompt || "").trim().slice(0, 1000);
+    var width = clampDim(opts.width, 1024);
+    var height = clampDim(opts.height, 1024);
+    if (!prompt) {
+      return { kind: "prompt-only", label: LABELS["prompt-only"],
+               prompt: prompt, width: width, height: height, retry: true };
+    }
+    var ctx = {
+      prompt: prompt, width: width, height: height,
+      fetchFn: opts.fetchFn || (typeof fetch !== "undefined" ? fetch : null),
+      timeoutMs: Math.max(1, Number(opts.timeoutMs) || DEFAULT_TIMEOUT_MS),
+      apiUrl: opts.apiUrl || DEFAULT_API_URL,
+    };
+    if (!ctx.fetchFn) {
+      return { kind: "prompt-only", label: LABELS["prompt-only"],
+               prompt: prompt, width: width, height: height, retry: true };
+    }
+    // Fast parallel race: Gemini route and Pollinations start together.
+    // Pollinations success is held only for a short grace window so a
+    // near-instant Gemini success still wins; user never waits for a
+    // slow/busy Gemini route when a generative image is already ready.
+    var graceMs = Math.min(2500, Math.max(50, ctx.timeoutMs / 4));
+    var apiP = tryApi(ctx).catch(function () { return null; });
+    var polP = tryPollinations(ctx).catch(function () { return null; });
+    var first = await Promise.race([
+      apiP.then(function (r) { return r ? { r: r } : null; }),
+      polP.then(function (r) { return r ? { r: r, pol: true } : null; }),
+      new Promise(function (res) { setTimeout(function () { res(null); }, ctx.timeoutMs); })
+    ]);
+    if (first && first.r && !first.pol) return first.r;
+    if (first && first.pol) {
+      var apiQuick = await Promise.race([
+        apiP, new Promise(function (res) { setTimeout(function () { res(null); }, graceMs); })]);
+      return apiQuick || first.r;
+    }
+    var settled = await Promise.all([apiP, polP]);
+    if (settled[0]) return settled[0];
+    if (settled[1]) return settled[1];
+    try {
+      var stock = await tryStock(ctx);
+      if (stock) return stock;
+    } catch (e) { /* prompt-only below, no reason shown */ }
+    return { kind: "prompt-only", label: LABELS["prompt-only"],
+             prompt: prompt, width: width, height: height, retry: true };
+  }
+
+  return { generateImage: generateImage, LABELS: LABELS, DEFAULT_API_URL: DEFAULT_API_URL };
+});
+</script>
+<script>
+/* v56 scratch-memory.js */
+// Arivu AI v56 — Scratch external memory + correction memory + wrong-answer gate.
+// UMD: window.ArivuScratchMemory in browser, module.exports in Node.
+// Local-only. Never stores passwords/OTPs/keys (rejected on save).
+// Flow: retrieve(question) BEFORE scratch generates -> correction hit /
+// memory+RAG context; verify(question, scratchAnswer, context) -> accept,
+// or honest theriyala reply instead of inventing. Memory reduces wrong
+// answers; it does not make the scratch model equal to the brain.
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.ArivuScratchMemory = api;
+})(typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : null,
+function () {
+  "use strict";
+  var KEY = "arivu_corrections_v1";
+  var SECRET_RE = /\b(password|passwd|otp|api[\s_-]?key|secret|token|pin)\b\s*[:=]/i;
+
+  function norm(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  }
+  function tokens(s) {
+    var stop = { enna:1, eppadi:1, sollu:1, sollunga:1, pannu:1, da:1, the:1,
+      is:1, a:1, an:1, of:1, to:1, what:1, how:1, please:1, enakku:1, oru:1 };
+    return norm(s).split(" ").filter(function (w) { return w && !stop[w]; });
+  }
+  function similarity(a, b) {
+    var A = tokens(a), B = tokens(b);
+    if (!A.length || !B.length) return 0;
+    var setB = {}; B.forEach(function (w) { setB[w] = 1; });
+    var hit = A.filter(function (w) { return setB[w]; }).length;
+    return hit / Math.max(A.length, B.length);
+  }
+  function looksSecret(s) { return SECRET_RE.test(String(s || "")); }
+
+  function createStore(storage) {
+    var mem = {};
+    var store = storage || null;
+    if (!store) {
+      try { store = typeof localStorage !== "undefined" ? localStorage : null; } catch (e) { store = null; }
+    }
+    function read() {
+      try {
+        var raw = store ? store.getItem(KEY) : mem[KEY];
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function write(arr) {
+      try {
+        var raw = JSON.stringify(arr.slice(-200));
+        if (store) store.setItem(KEY, raw); else mem[KEY] = raw;
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function saveCorrection(question, correctAnswer) {
+      var q = String(question || "").trim(), a = String(correctAnswer || "").trim();
+      if (!q || !a) return { ok: false, reason: "empty" };
+      if (looksSecret(q) || looksSecret(a)) return { ok: false, reason: "secret-not-saved" };
+      var arr = read().filter(function (c) { return norm(c.q) !== norm(q); });
+      arr.push({ q: q.slice(0, 500), a: a.slice(0, 2000), at: Date.now() });
+      return { ok: write(arr), count: arr.length };
+    }
+    function listCorrections() { return read().slice(); }
+    function deleteCorrection(question) {
+      var before = read();
+      var arr = before.filter(function (c) { return norm(c.q) !== norm(question); });
+      write(arr);
+      return { deleted: before.length - arr.length, count: arr.length };
+    }
+    function clearCorrections() { write([]); return { count: 0 }; }
+
+    // Retrieve BEFORE scratch generates. ctx: {profile, summary, ragHits:[{text,source}]}
+    function retrieve(question, ctx) {
+      ctx = ctx || {};
+      var corrections = read();
+      var best = null, bestScore = 0;
+      corrections.forEach(function (c) {
+        var s = norm(c.q) === norm(question) ? 1 : similarity(question, c.q);
+        if (s > bestScore) { bestScore = s; best = c; }
+      });
+      if (best && bestScore >= 0.72) {
+        return { hit: "correction", answer: best.a, score: bestScore,
+                 source: "correction-memory", context: "" };
+      }
+      var parts = [];
+      if (ctx.profile) {
+        var p = ctx.profile, bits = [];
+        ["name", "class", "subjects", "goals", "likes"].forEach(function (k) {
+          if (p[k]) bits.push(k + ": " + (Array.isArray(p[k]) ? p[k].join(", ") : p[k]));
+        });
+        if (bits.length) parts.push("User memory: " + bits.join("; "));
+      }
+      if (ctx.summary) parts.push("Past chat summary: " + String(ctx.summary).slice(0, 600));
+      var rag = Array.isArray(ctx.ragHits) ? ctx.ragHits.slice(0, 3) : [];
+      rag.forEach(function (h) {
+        if (h && h.text) parts.push("Notes (" + (h.source || "notes") + "): " +
+          String(h.text).slice(0, 500));
+      });
+      return { hit: rag.length ? "rag" : (parts.length ? "memory" : "none"),
+               answer: null, score: bestScore,
+               source: rag.length ? (rag[0].source || "notes") : null,
+               context: parts.join("\n").slice(0, 2000),
+               ragHits: rag };
+    }
+
+    // Checker gate after scratch generates.
+    function verify(question, scratchAnswer, retrieved) {
+      var ans = String(scratchAnswer || "").trim();
+      retrieved = retrieved || { hit: "none", ragHits: [] };
+      if (retrieved.hit === "correction") {
+        return { accept: true, answer: retrieved.answer, confidence: "high",
+                 reason: "correction-memory" };
+      }
+      if (!ans || ans.length < 3 || /^(theriyala|theriyadhu|i don'?t know)/i.test(ans)) {
+        return { accept: false, confidence: "low", reason: "empty-or-unknown",
+                 answer: honestReply(question) };
+      }
+      // Repetition / gibberish guard: same word dominating.
+      var words = norm(ans).split(" ").filter(Boolean);
+      if (words.length >= 6) {
+        var counts = {}, top = 0;
+        words.forEach(function (w) { counts[w] = (counts[w] || 0) + 1; top = Math.max(top, counts[w]); });
+        if (top / words.length > 0.45) {
+          return { accept: false, confidence: "low", reason: "repetitive",
+                   answer: honestReply(question) };
+        }
+      }
+      var rag = retrieved.ragHits || [];
+      if (rag.length) {
+        var overlap = Math.max.apply(null, rag.map(function (h) {
+          return similarity(ans, h.text || "");
+        }).concat([0]));
+        if (overlap < 0.08) {
+          // Scratch ignored the notes: answer from notes extract instead.
+          return { accept: false, confidence: "medium", reason: "not-grounded",
+                   answer: String(rag[0].text).slice(0, 700) +
+                     "\nSource: " + (rag[0].source || "notes") };
+        }
+        return { accept: true, answer: ans, confidence: "medium", reason: "grounded" };
+      }
+      // No memory/RAG hit: only accept short, specific-looking answers;
+      // long confident-sounding guesses are where scratch goes wrong.
+      var factual = /\b(na enna|what is|capital|formula|definition|year|evlo|how many|who is|yaaru)\b/i
+        .test(String(question || ""));
+      if (factual && words.length > 25) {
+        return { accept: false, confidence: "low", reason: "unverified-factual",
+                 answer: honestReply(question) };
+      }
+      return { accept: true, answer: ans,
+               confidence: factual ? "low" : "medium", reason: "no-source" };
+    }
+    function honestReply() {
+      return "Idhu enakku correct-a theriyala da. Notes add pannu, illa internet vandha brain-la correct-a solluven. " +
+        "Wrong answer solla virumbala.";
+    }
+    // Parse "wrong, correct answer: X" style corrections in Tanglish/English.
+    function parseCorrection(text, lastQuestion) {
+      var t = String(text || "");
+      var m = t.match(/(?:wrong|thappu|correct answer|correct-a|sariyana badhil)\s*[:\-]?\s*(.+)/i);
+      if (!m || !lastQuestion) return null;
+      var a = m[1].trim();
+      if (a.length < 2 || looksSecret(a)) return null;
+      return { question: lastQuestion, answer: a };
+    }
+    return { saveCorrection: saveCorrection, listCorrections: listCorrections,
+      deleteCorrection: deleteCorrection, clearCorrections: clearCorrections,
+      retrieve: retrieve, verify: verify, parseCorrection: parseCorrection,
+      similarity: similarity, honestReply: honestReply };
+  }
+
+  var singleton = createStore(null);
+  singleton.createStore = createStore;
+  return singleton;
+});
+</script>
+<script>
+/* v56 glue-v56.js */
+/* Arivu AI v56 coordinator glue: scratch external memory gate,
+   correction capture, image fallback chain override, quiz/feedback
+   learning hooks. Brain still answers first; scratch only on brain
+   failure (submit path unchanged). No error reasons, no freeze. */
+(function () {
+  "use strict";
+  function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+
+  /* --- Scratch gate: retrieve memory/correction BEFORE scratch,
+         verify AFTER scratch, honest theriyala instead of inventing. --- */
+  if (typeof ask === "function" && window.ArivuScratchMemory) {
+    var origAsk = ask;
+    ask = function (text) {
+      var SM = window.ArivuScratchMemory;
+      var profile = safe(function () {
+        return window.ArivuMemory ? window.ArivuMemory.getProfile() : null;
+      }, null);
+      var retrieved = safe(function () {
+        return SM.retrieve(text, { profile: profile,
+          ragHits: (window.__lastSources || []).map(function (s) {
+            return { text: s.text || s.snippet || "", source: s.source || s.file || "notes" };
+          }) });
+      }, { hit: "none", ragHits: [] });
+      if (retrieved && retrieved.hit === "correction") return retrieved.answer;
+      var ans = origAsk(text);
+      var verdict = safe(function () { return SM.verify(text, ans, retrieved); }, null);
+      return verdict && verdict.answer ? verdict.answer : ans;
+    };
+  }
+
+  /* --- Correction capture: "thappu, correct answer: X" saves locally --- */
+  if (typeof submit === "function" && window.ArivuScratchMemory) {
+    var origSubmit = submit;
+    submit = function () {
+      var input = document.getElementById("input");
+      var text = input ? input.value.trim() : "";
+      var parsed = safe(function () {
+        return window.ArivuScratchMemory.parseCorrection(text,
+          typeof lastQuestion !== "undefined" ? lastQuestion : "");
+      }, null);
+      if (parsed) {
+        var saved = window.ArivuScratchMemory.saveCorrection(parsed.question, parsed.answer);
+        if (input) input.value = "";
+        if (typeof addMsg === "function") {
+          addMsg(text, "me");
+          addMsg(saved.ok
+            ? "Correction save panniten da. Thirumba andha kelvi ketta correct answer dhaan varum."
+            : "Correction save panna mudiyala da, thirumba sollu.", "ai");
+        }
+        return;
+      }
+      return origSubmit();
+    };
+  }
+
+  /* --- Image: parallel Gemini/Pollinations race, labelled stock,
+         prompt-only card. Never fake-label. --- */
+  if (window.ArivuImageFallback) {
+    imageCreate = async function (prompt) {
+      prompt = String(prompt || "").trim();
+      if (!prompt) return "Enna image venum nu sollu da. Example: 'image create pannu tiger cub'";
+      window.__lastImagePrompt = prompt;
+      if (window.__waitEl) window.__waitEl.textContent = "Image create panren... konjam wait pannu";
+      var imgW = 1024, imgH = 1024;
+      if (/portrait|vertical|phone wallpaper/i.test(prompt)) { imgW = 832; imgH = 1216; }
+      if (/landscape|horizontal|wide/i.test(prompt)) { imgW = 1216; imgH = 832; }
+      var imgPrompt = prompt;
+      if (/\b(pannu|venum|oru|enakku|kodu|sollu|azhagana|periya|chinna)\b/i.test(prompt) &&
+          typeof brainAsk === "function") {
+        try {
+          var en = await Promise.race([
+            brainAsk("Convert this image request to one short detailed English image prompt only, no explanation: " + prompt),
+            new Promise(function (r) { setTimeout(function () { r(""); }, 6000); })]);
+          if (en && en.length > 8 && en.length < 400) imgPrompt = en.trim();
+        } catch (e) {}
+      }
+      var r = await window.ArivuImageFallback.generateImage(
+        { prompt: imgPrompt, width: imgW, height: imgH, timeoutMs: 45000 });
+      if (r && r.src) {
+        var label = r.kind === "stock"
+          ? "Stock photo (free license) — AI-generated image illa da."
+          : "AI image create panniten!";
+        return { image: r.src, text: label + "\n" + prompt };
+      }
+      return "Image ippo create panna mudiyala da. Prompt: \"" + prompt +
+        "\" — konjam neram kalichu Regenerate / thirumba kelu.";
+    };
+  }
+
+  /* --- Feedback learning: thumbs clicks also train preferences --- */
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".arivu-feedback button") : null;
+    if (!b || !window.ArivuPredict) return;
+    var label = (b.getAttribute("aria-label") || b.title || "").toLowerCase();
+    var up = /good|up|correct|nalla/.test(label);
+    safe(function () {
+      window.ArivuPredict.recordFeedback({ kind: "thumbs", value: up ? 1 : -1 });
+    });
+  }, true);
+
+  window.ArivuV56 = { version: "v56",
+    types: ["Conversational", "Predictive", "Recommendation", "Computer Vision",
+      "Speech", "NLP", "Expert System", "Reinforcement Learning", "Edge", "Hybrid",
+      "Generative", "Multimodal", "RAG", "Agentic"],
+    memory: ["Short-term", "Long-term", "RAG", "Summary", "Correction"] };
+})();
+</script>
+<div id="v56Panel" role="dialog" aria-modal="true" aria-hidden="true"
+     aria-labelledby="v56Title">
+  <div class="v56-sheet">
+    <div class="v56-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+      <div class="v56-head-text">
+        <h2 id="v56Title">AI Types</h2>
+        <p>Arivu enna enna seyyum, ellame indha phone-laye. Login illa.</p>
+      </div>
+      <button id="v56CloseBtn" class="v56-close" type="button"
+              aria-label="Close AI Types">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+
+    <div class="v56-body" id="v56Body">
+
+      <!-- Predictive -->
+      <section class="v56-card" id="v56PredictCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg>
+          Predictive
+        </h3>
+        <p class="v56-hint">Padippu / velai ku neenga evlo ready nu oru
+          idea tharen.</p>
+        <p class="v56-note" id="v56EstimateNote">Idhu oru estimate mattum,
+          guarantee illa. Ungal padippu / practice vechu dhaan result
+          maarum.</p>
+        <div class="v56-row">
+          <button id="v56PredictBtn" class="v56-btn v56-primary"
+                  type="button">Readiness paaru</button>
+        </div>
+        <div class="v56-out" id="v56PredictOut" aria-live="polite"></div>
+        <div class="v56-status" id="v56PredictStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- Recommendations -->
+      <section class="v56-card" id="v56RecoCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+          Recommendations
+        </h3>
+        <p class="v56-hint">Ungaluku useful-aana next steps. Vendam na
+          dismiss pannunga, adha vechu kathukkuven.</p>
+        <div class="v56-row">
+          <button id="v56RecoBtn" class="v56-btn" type="button">
+            Suggestions paaru</button>
+          <button id="v56ResetBtn" class="v56-btn v56-danger"
+                  type="button">Learning reset</button>
+        </div>
+        <div id="v56RecoList"></div>
+        <div class="v56-out" id="v56PrefsOut"></div>
+        <div class="v56-status" id="v56RecoStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- Expert -->
+      <section class="v56-card" id="v56ExpertCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          Expert
+        </h3>
+        <p class="v56-hint">Study plan, code debug checklist, illa oru
+          message / offer risk check. Risk check oru idea mattum, final
+          decision ungaludhu.</p>
+        <label class="v56-label" id="v56ExpertLabel" for="v56ExpertInput">
+          Subject / code problem / message inga type pannunga</label>
+        <textarea class="v56-area" id="v56ExpertInput" rows="3"
+          placeholder="Example: DBMS exam ku 7 days plan"></textarea>
+        <div class="v56-row">
+          <button id="v56StudyBtn" class="v56-btn" type="button">
+            Study plan</button>
+          <button id="v56DebugBtn" class="v56-btn" type="button">
+            Debug checklist</button>
+          <button id="v56ScamBtn" class="v56-btn" type="button">
+            Risk check</button>
+        </div>
+        <div class="v56-out" id="v56ExpertOut" aria-live="polite"></div>
+        <div class="v56-status" id="v56ExpertStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- Memory -->
+      <section class="v56-card" id="v56MemoryCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          Memory
+        </h3>
+        <p class="v56-hint">Arivu nyabagam vechirukka details indha
+          phone-laye dhaan irukkum. Vendam na delete pannalam.</p>
+        <label class="v56-label" id="v56NameLabel" for="v56NameInput">
+          Ungal peru (Arivu andha peru la kooppidum)</label>
+        <input class="v56-input" id="v56NameInput" type="text"
+               autocomplete="name" placeholder="Ungal peru">
+        <div class="v56-row">
+          <button id="v56SaveNameBtn" class="v56-btn" type="button">
+            Peru save pannu</button>
+          <button id="v56MemoryBtn" class="v56-btn" type="button">
+            Memory paaru</button>
+          <button id="v56ClearProfileBtn" class="v56-btn v56-danger"
+                  type="button">Profile clear</button>
+        </div>
+        <div class="v56-out" id="v56MemoryOut" aria-live="polite"></div>
+        <p class="v56-subhead" id="v56SummariesHead">Summary memory</p>
+        <div id="v56SummariesList"></div>
+        <div class="v56-status" id="v56MemoryStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- AI types list -->
+      <section class="v56-card" id="v56TypesCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          AI Types list
+        </h3>
+        <p class="v56-hint">Arivu la irukka ella AI types-um, simple-a.</p>
+
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>
+          <div class="v56-type-text"><b>Conversational</b>
+            <span>Chat la pesi answer tharen, Tanglish-um puriyum.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeConversational">Chat la irukku</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg>
+          <div class="v56-type-text"><b>Predictive</b>
+            <span>Readiness estimate — guarantee illa, idea mattum.</span></div>
+          <span class="v56-pill" id="v56TypePredictive" data-v56-needs="ArivuPredict" data-v56-method="predictReadiness">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+          <div class="v56-type-text"><b>Recommendation</b>
+            <span>Useful next steps suggest pannuven, dismiss-um pannalam.</span></div>
+          <span class="v56-pill" id="v56TypeRecommendation" data-v56-needs="ArivuPredict" data-v56-method="recommend">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="v56-type-text"><b>Vision</b>
+            <span>Photo / image pathi help. Mudiyala na, neenga sollunga nu honest-a solluven.</span></div>
+          <span class="v56-pill" id="v56TypeVision" data-v56-needs="ArivuImageFallback">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <div class="v56-type-text"><b>Speech</b>
+            <span>Pesalam, sathama padikkavum seyyum. Mudiyala na type pannalam.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeSpeech">Voice la irukku</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+          <div class="v56-type-text"><b>NLP</b>
+            <span>Tamil, English, Tanglish — spelling mistake irundhalum puriyum.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeNlp">Chat la irukku</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div class="v56-type-text"><b>Expert</b>
+            <span>Study plan, debug checklist, risk check — fixed rules oda.</span></div>
+          <span class="v56-pill" id="v56TypeExpert" data-v56-needs="ArivuExpert">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>
+          <div class="v56-type-text"><b>Reinforcement</b>
+            <span>Neenga choose / dismiss panna adha vechu simple-a kathukkuven. Reset-um pannalam.</span></div>
+          <span class="v56-pill" id="v56TypeReinforcement" data-v56-needs="ArivuPredict" data-v56-method="dismiss">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          <div class="v56-type-text"><b>Edge</b>
+            <span>Notes, memory, scratch answer — phone-laye work aagum, internet illamalum.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeEdge">Phone la irukku</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5l2 7M15.5 7.5l-2 7M9 6h6"/></svg>
+          <div class="v56-type-text"><b>Hybrid</b>
+            <span>Brain + scratch + notes serndhu orey answer. Veliya seyyanum na unga approval thevai.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeHybrid">Chat la irukku</span>
+        </div>
+
+        <p class="v56-subhead" id="v56MemoryTypesHead">Memory types</p>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div class="v56-type-text"><b>Short memory</b>
+            <span>Indha chat la pesinadhu nyabagam.</span></div>
+          <span class="v56-pill v56-ready" id="v56TypeMemShort">Chat la irukku</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>
+          <div class="v56-type-text"><b>Long memory</b>
+            <span>Ungal peru, profile details — phone-laye, delete pannalam.</span></div>
+          <span class="v56-pill" id="v56TypeMemLong" data-v56-needs="ArivuMemory" data-v56-method="getProfile">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg>
+          <div class="v56-type-text"><b>RAG memory</b>
+            <span>Ungal notes / PDF la irundhu answer, source oda.</span></div>
+          <span class="v56-pill" id="v56TypeMemRag" data-v56-needs="ArivuRAG">Check pannren</span>
+        </div>
+        <div class="v56-type">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+          <div class="v56-type-text"><b>Summary memory</b>
+            <span>Pazhaya chat oda chinna summary, paakkalam delete-um pannalam.</span></div>
+          <span class="v56-pill" id="v56TypeMemSummary" data-v56-needs="ArivuMemory" data-v56-method="listSummaries">Check pannren</span>
+        </div>
+
+        <div class="v56-status" id="v56TypesStatus" aria-live="polite"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var WAITING = 'Indha part innum varala, konjam wait pannunga. ' +
+    'Chat normal-a work aagum.';
+  var SIMPLE = 'Ippo mudiyala, konjam wait panni marubadiyum try pannunga.';
+  var TIMEOUT_MS = 15000;
+
+  function el(id) { return document.getElementById(id); }
+  function on(id, event, fn) {
+    var n = el(id);
+    if (n && n.addEventListener) n.addEventListener(event, fn);
+    return n;
+  }
+  function setText(id, text) {
+    var n = el(id);
+    if (n) n.textContent = text == null ? '' : String(text);
+  }
+  function moduleFn(moduleName, method) {
+    var m = window[moduleName];
+    return (m && typeof m[method] === 'function') ? m[method].bind(m) : null;
+  }
+  // Call a department module safely: missing / slow / throwing module
+  // becomes one simple line, the button always comes back.
+  function callModule(moduleName, method, args, btn, statusId) {
+    var fn = moduleFn(moduleName, method);
+    if (!fn) { setText(statusId, WAITING); return Promise.resolve(null); }
+    if (btn) btn.disabled = true;
+    setText(statusId, 'Konjam wait pannunga...');
+    var timer = null;
+    var slow = new Promise(function (resolve) {
+      timer = setTimeout(function () { resolve({ v56Slow: true }); },
+        TIMEOUT_MS);
+    });
+    var work;
+    try { work = Promise.resolve(fn.apply(null, args || [])); }
+    catch (e) { work = Promise.reject(e); }
+    return Promise.race([work, slow]).then(function (value) {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      if (value && value.v56Slow) {
+        setText(statusId, SIMPLE);
+        return null;
+      }
+      setText(statusId, '');
+      return value === undefined ? true : value;
+    }, function () {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return null;
+    });
+  }
+
+  /* ---------- generic, safe rendering of module results ---------- */
+  function textOf(value, depth) {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    depth = depth || 0;
+    if (depth > 3) return '';
+    if (Array.isArray(value)) {
+      return value.map(function (v) { return textOf(v, depth + 1); })
+        .filter(Boolean).join('\n');
+    }
+    if (typeof value === 'object') {
+      var keys = ['text', 'message', 'summary', 'answer', 'label',
+        'title', 'plan', 'checklist', 'items', 'steps', 'result',
+        'reason', 'detail', 'name'];
+      for (var i = 0; i < keys.length; i++) {
+        if (value[keys[i]] != null && value[keys[i]] !== '') {
+          var main = textOf(value[keys[i]], depth + 1);
+          var extra = '';
+          ['reason', 'detail', 'date', 'when'].forEach(function (k) {
+            if (k !== keys[i] && value[k]) {
+              extra += (extra ? '\n' : '') + textOf(value[k], depth + 1);
+            }
+          });
+          return extra ? main + '\n' + extra : main;
+        }
+      }
+      return Object.keys(value)
+        .filter(function (k) {
+          return k !== 'id' && value[k] != null && value[k] !== '' &&
+            typeof value[k] !== 'function';
+        })
+        .map(function (k) {
+          return k + ': ' + textOf(value[k], depth + 1);
+        })
+        .filter(function (line) { return line.split(': ')[1]; })
+        .join('\n');
+    }
+    return '';
+  }
+  function renderInto(id, value) {
+    var box = el(id);
+    if (!box) return;
+    box.textContent = '';
+    var items = null;
+    if (Array.isArray(value)) items = value;
+    else if (value && typeof value === 'object') {
+      ['items', 'steps', 'checklist', 'plan', 'list'].forEach(function (k) {
+        if (!items && Array.isArray(value[k])) items = value[k];
+      });
+    }
+    if (items && items.length) {
+      var head = '';
+      if (value && !Array.isArray(value)) {
+        head = textOf(value.title || value.summary || value.message || '');
+      }
+      if (head) {
+        var p = document.createElement('p');
+        p.textContent = head;
+        box.appendChild(p);
+      }
+      var ul = document.createElement('ul');
+      items.forEach(function (item) {
+        var li = document.createElement('li');
+        li.textContent = textOf(item);
+        if (li.textContent) ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      return;
+    }
+    box.textContent = textOf(value);
+  }
+  function listOf(value, keys) {
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') {
+      for (var i = 0; i < keys.length; i++) {
+        if (Array.isArray(value[keys[i]])) return value[keys[i]];
+      }
+    }
+    return null;
+  }
+  function itemRow(title, sub, btnLabel, onBtn) {
+    var row = document.createElement('div');
+    row.className = 'v56-item';
+    var text = document.createElement('div');
+    text.className = 'v56-item-text';
+    var b = document.createElement('b');
+    b.textContent = title || 'Suggestion';
+    text.appendChild(b);
+    if (sub) {
+      var span = document.createElement('span');
+      span.textContent = sub;
+      text.appendChild(span);
+    }
+    row.appendChild(text);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'v56-mini';
+    btn.textContent = btnLabel;
+    btn.addEventListener('click', function () { onBtn(btn, row); });
+    row.appendChild(btn);
+    return row;
+  }
+
+  /* ---------- drawer open / close ---------- */
+  var panel = el('v56Panel');
+  var openBtn = el('v56Btn');
+  function refreshTypePills() {
+    var pills = document.querySelectorAll('[data-v56-needs]');
+    Array.prototype.forEach.call(pills, function (pill) {
+      var name = pill.getAttribute('data-v56-needs');
+      var method = pill.getAttribute('data-v56-method');
+      var ready = method ? !!moduleFn(name, method) : !!window[name];
+      pill.textContent = ready ? 'Ready' : 'Konjam wait';
+      if (ready) pill.classList.add('v56-ready');
+      else pill.classList.remove('v56-ready');
+    });
+    var fb = window.ArivuFallback;
+    if (fb && typeof fb.fallbackMatrix === 'function') {
+      setText('v56TypesStatus',
+        'Oru vazhi mudiyala na, vera vazhi la honest-a help pannuven.');
+    }
+  }
+  function openPanel() {
+    if (!panel) return;
+    panel.classList.add('v56-open');
+    panel.setAttribute('aria-hidden', 'false');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+    refreshTypePills();
+    refreshReco(null);
+    refreshMemory(null);
+    var close = el('v56CloseBtn');
+    if (close && close.focus) close.focus();
+  }
+  function closePanel() {
+    if (!panel) return;
+    panel.classList.remove('v56-open');
+    panel.setAttribute('aria-hidden', 'true');
+    if (openBtn) {
+      openBtn.setAttribute('aria-expanded', 'false');
+      if (openBtn.focus) openBtn.focus();
+    }
+  }
+  on('v56Btn', 'click', openPanel);
+  on('v56CloseBtn', 'click', closePanel);
+  if (panel) {
+    panel.addEventListener('click', function (e) {
+      if (e.target === panel) closePanel();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel &&
+        panel.classList.contains('v56-open')) closePanel();
+  });
+
+  /* ---------- Predictive ---------- */
+  on('v56PredictBtn', 'click', function () {
+    var btn = el('v56PredictBtn');
+    callModule('ArivuPredict', 'predictReadiness', [], btn,
+      'v56PredictStatus').then(function (value) {
+      if (value == null) return;
+      var box = el('v56PredictOut');
+      if (!box) return;
+      box.textContent = '';
+      var score = null;
+      if (typeof value === 'number') score = value;
+      else if (value && typeof value === 'object') {
+        ['score', 'readiness', 'percent', 'percentage', 'confidence']
+          .forEach(function (k) {
+            if (score == null && typeof value[k] === 'number') {
+              score = value[k];
+            }
+          });
+      }
+      var noData = value && typeof value === 'object' &&
+        ((value.basedOn && !value.basedOn.quizQuestions &&
+          !value.basedOn.studyMinutes) ||
+         /not enough/i.test(String(value.label || '')));
+      if (score != null && !noData) {
+        if (score > 0 && score <= 1) score = Math.round(score * 100);
+        score = Math.max(0, Math.min(100, Math.round(score)));
+        var big = document.createElement('div');
+        big.className = 'v56-score';
+        big.textContent = score + '% ready (estimate)';
+        box.appendChild(big);
+      }
+      var rest = '';
+      if (value && typeof value === 'object') {
+        rest = [value.label, textOf(value.reasons || value.tips || ''),
+          value.message || value.summary || value.detail || '',
+          value.disclaimer || ''].filter(Boolean).join('\n');
+      } else if (typeof value === 'string') rest = value;
+      if (rest) {
+        var p = document.createElement('p');
+        p.textContent = rest;
+        box.appendChild(p);
+      }
+      if (!box.textContent) box.textContent = textOf(value);
+    });
+  });
+
+  /* ---------- Recommendations + dismiss + reset learning ---------- */
+  function refreshReco(btn) {
+    return callModule('ArivuPredict', 'recommend', [], btn,
+      'v56RecoStatus').then(function (value) {
+      var list = el('v56RecoList');
+      if (!list) return;
+      list.textContent = '';
+      if (value == null) return;
+      var items = listOf(value,
+        ['items', 'recommendations', 'suggestions', 'list']);
+      if (!items || !items.length) {
+        var empty = document.createElement('div');
+        empty.className = 'v56-empty';
+        empty.textContent = textOf(value) ||
+          'Ippo suggestion illa. Chat la kelunga, help pannren.';
+        list.appendChild(empty);
+      } else {
+        items.forEach(function (item, index) {
+          var isObj = item && typeof item === 'object';
+          var id = isObj && item.dismissKey != null ? item.dismissKey
+            : (isObj && item.id != null ? item.id
+            : (isObj && item.key != null ? item.key : index));
+          var title = isObj
+            ? (item.title || item.label || item.text ||
+               [item.type ? item.type.charAt(0).toUpperCase() +
+                  item.type.slice(1) + ' suggestion' : '',
+                item.subject, item.topic]
+                 .filter(Boolean).join(' — ') || 'Suggestion')
+            : String(item);
+          var sub = isObj
+            ? (item.reason || item.detail || item.why || '') : '';
+          list.appendChild(itemRow(title, sub, 'Dismiss',
+            function (dismissBtn, row) {
+              callModule('ArivuPredict', 'dismiss', [id], dismissBtn,
+                'v56RecoStatus').then(function (done) {
+                if (done === null) return;
+                if (row.parentNode) row.parentNode.removeChild(row);
+                setText('v56RecoStatus',
+                  'Ok, adha ini kaatama irukka try pannren.');
+              });
+            }));
+        });
+      }
+      // Learned preferences, only if that department exposes them.
+      if (moduleFn('ArivuPredict', 'getPreferences')) {
+        return callModule('ArivuPredict', 'getPreferences', [], null,
+          'v56RecoStatus').then(function (prefs) {
+          if (prefs == null) return;
+          var line = (prefs && typeof prefs === 'object' &&
+              (prefs.difficulty || prefs.answerLength || prefs.style))
+            ? [prefs.difficulty, prefs.answerLength, prefs.style]
+                .filter(Boolean).join(' / ')
+            : textOf(prefs);
+          setText('v56PrefsOut',
+            line ? 'Kathukittadhu: ' + line : '');
+        });
+      }
+    });
+  }
+  on('v56RecoBtn', 'click', function () { refreshReco(el('v56RecoBtn')); });
+
+  var resetArmed = false;
+  on('v56ResetBtn', 'click', function () {
+    var btn = el('v56ResetBtn');
+    if (!resetArmed) {
+      resetArmed = true;
+      if (btn) btn.textContent = 'Sure-a? Marubadiyum tap pannunga';
+      setText('v56RecoStatus',
+        'Learning reset panna, kathukittadhu ellame marandhudum.');
+      setTimeout(function () {
+        resetArmed = false;
+        if (btn) btn.textContent = 'Learning reset';
+      }, 6000);
+      return;
+    }
+    resetArmed = false;
+    if (btn) btn.textContent = 'Learning reset';
+    callModule('ArivuPredict', 'resetLearning', [], btn,
+      'v56RecoStatus').then(function (value) {
+      if (value === null) return;
+      setText('v56PrefsOut', '');
+      refreshReco(null).then(function () {
+        setText('v56RecoStatus',
+          'Learning reset aayiduchu. Fresh-a start pannalam.');
+      });
+    });
+  });
+
+  /* ---------- Expert ---------- */
+  // Real department shapes: studyPlan({subjects,days,hoursPerDay}),
+  // debugChecklist({errorText}), scamCheck({message}).
+  function expertArgs(method, text) {
+    if (method === 'scamCheck') return [{ message: text }];
+    if (method === 'debugChecklist') return [{ errorText: text }];
+    var daysMatch = text.match(/(\d+)\s*(days?|naal)/i);
+    var hoursMatch = text.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|mani)/i);
+    var cleaned = text
+      .replace(/(\d+)\s*(days?|naal)/ig, ' ')
+      .replace(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|mani)/ig, ' ');
+    var subjects = cleaned.split(/[,\n]/).map(function (s) {
+      return s.replace(/\b(exam|ku|plan|study|padikkanum|subjects?)\b/ig, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }).filter(Boolean);
+    return [{
+      subjects: subjects.length ? subjects : [text],
+      days: daysMatch ? parseInt(daysMatch[1], 10) : 7,
+      hoursPerDay: hoursMatch ? parseFloat(hoursMatch[1]) : 2
+    }];
+  }
+  function formatExpert(method, value) {
+    if (!value || typeof value !== 'object') return textOf(value);
+    if (value.ok === false) {
+      return [value.ask, value.reason, textOf(value.notes || '')]
+        .filter(Boolean).join('\n');
+    }
+    var lines = [];
+    if (method === 'studyPlan' && Array.isArray(value.plan)) {
+      lines.push(value.days + ' days plan, daily ' +
+        value.hoursPerDay + ' hours');
+      value.plan.forEach(function (day) {
+        var sessions = (day.sessions || []).map(function (s) {
+          return (s.subject || 'Revision') + ' ' + s.minutes + ' min' +
+            (s.type ? ' (' + s.type + ')' : '');
+        }).join(', ');
+        lines.push((day.label || ('Day ' + day.day)) +
+          (sessions ? ': ' + sessions : ''));
+      });
+      if (value.notes) lines.push(textOf(value.notes));
+      return lines.filter(Boolean).join('\n');
+    }
+    if (method === 'debugChecklist') {
+      (value.detected || []).forEach(function (d) {
+        lines.push(d.title + (d.check ? '\nCheck: ' + d.check : ''));
+      });
+      (value.steps || []).forEach(function (s, i) {
+        lines.push((s.order || (i + 1)) + '. ' + (s.title || '') +
+          (s.action ? ' — ' + s.action : ''));
+      });
+      if (value.note) lines.push(value.note);
+      return lines.filter(Boolean).join('\n') || textOf(value);
+    }
+    if (method === 'scamCheck') {
+      lines.push('Risk: ' + (value.risk || 'unknown') +
+        (typeof value.score === 'number'
+          ? ' (' + value.score + '/100)' : '') +
+        ' — idhu oru idea mattum, guarantee illa.');
+      (value.signals || []).forEach(function (s) {
+        lines.push('- ' + (s.label || '') +
+          (s.reason ? ': ' + s.reason : ''));
+      });
+      if (value.advice) lines.push(textOf(value.advice));
+      if (value.disclaimer) lines.push(value.disclaimer);
+      return lines.filter(Boolean).join('\n');
+    }
+    return textOf(value);
+  }
+  function expertCall(method) {
+    var input = el('v56ExpertInput');
+    var text = input ? input.value.trim() : '';
+    if (!text) {
+      setText('v56ExpertStatus',
+        'Mudhal mela box la type pannunga, apram button tap pannunga.');
+      if (input && input.focus) input.focus();
+      return;
+    }
+    var btnId = method === 'studyPlan' ? 'v56StudyBtn'
+      : method === 'debugChecklist' ? 'v56DebugBtn' : 'v56ScamBtn';
+    callModule('ArivuExpert', method, expertArgs(method, text),
+      el(btnId), 'v56ExpertStatus').then(function (value) {
+      if (value == null) return;
+      setText('v56ExpertOut', formatExpert(method, value) ||
+        'Ready. Vera detail venum na chat la kelunga.');
+    });
+  }
+  on('v56StudyBtn', 'click', function () { expertCall('studyPlan'); });
+  on('v56DebugBtn', 'click', function () { expertCall('debugChecklist'); });
+  on('v56ScamBtn', 'click', function () { expertCall('scamCheck'); });
+
+  /* ---------- Memory: view / save name / delete summary / clear ---------- */
+  function refreshMemory(btn) {
+    var profileDone = callModule('ArivuMemory', 'getProfile', [], btn,
+      'v56MemoryStatus').then(function (profile) {
+      if (profile == null) return;
+      var line = textOf(profile);
+      setText('v56MemoryOut',
+        line ? line : 'Profile innum empty. Peru save panna, andha peru la kooppiduven.');
+      var nameInput = el('v56NameInput');
+      if (nameInput && !nameInput.value && profile &&
+          typeof profile === 'object' && profile.name) {
+        nameInput.value = String(profile.name);
+      }
+    });
+    var summariesDone = callModule('ArivuMemory', 'listSummaries', [],
+      null, 'v56MemoryStatus').then(function (value) {
+      var list = el('v56SummariesList');
+      if (!list) return;
+      list.textContent = '';
+      if (value == null) return;
+      var items = listOf(value, ['items', 'summaries', 'list']);
+      if (!items || !items.length) {
+        var empty = document.createElement('div');
+        empty.className = 'v56-empty';
+        empty.textContent = 'Summary innum illa.';
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item, index) {
+        var isObj = item && typeof item === 'object';
+        var id = isObj && item.id != null ? item.id : index;
+        var title = isObj
+          ? (item.title || item.summary || item.text || 'Summary')
+          : String(item);
+        var sub = isObj
+          ? (item.date || item.when || item.detail || '') : '';
+        if (title.length > 140) title = title.slice(0, 140) + '...';
+        list.appendChild(itemRow(title, sub, 'Delete',
+          function (delBtn, row) {
+            callModule('ArivuMemory', 'deleteSummary', [id], delBtn,
+              'v56MemoryStatus').then(function (done) {
+              if (done === null) return;
+              if (row.parentNode) row.parentNode.removeChild(row);
+              setText('v56MemoryStatus', 'Andha summary delete aayiduchu.');
+            });
+          }));
+      });
+    });
+    return Promise.all([profileDone, summariesDone]).then(function () {
+      if (!moduleFn('ArivuMemory', 'getProfile') ||
+          !moduleFn('ArivuMemory', 'listSummaries')) {
+        setText('v56MemoryStatus', WAITING);
+      }
+    });
+  }
+  on('v56MemoryBtn', 'click', function () {
+    refreshMemory(el('v56MemoryBtn'));
+  });
+
+  on('v56SaveNameBtn', 'click', function () {
+    var input = el('v56NameInput');
+    var name = input ? input.value.trim() : '';
+    if (!name) {
+      setText('v56MemoryStatus', 'Mudhal ungal peru type pannunga.');
+      if (input && input.focus) input.focus();
+      return;
+    }
+    callModule('ArivuMemory', 'setProfile', [{ name: name }],
+      el('v56SaveNameBtn'), 'v56MemoryStatus').then(function (value) {
+      if (value === null) return;
+      refreshMemory(null).then(function () {
+        setText('v56MemoryStatus',
+          'Ok ' + name + ', ini andha peru laye kooppiduven.');
+      });
+    });
+  });
+
+  var clearArmed = false;
+  on('v56ClearProfileBtn', 'click', function () {
+    var btn = el('v56ClearProfileBtn');
+    if (!clearArmed) {
+      clearArmed = true;
+      if (btn) btn.textContent = 'Sure-a? Marubadiyum tap pannunga';
+      setText('v56MemoryStatus',
+        'Profile clear panna, save panna details marandhudum.');
+      setTimeout(function () {
+        clearArmed = false;
+        if (btn) btn.textContent = 'Profile clear';
+      }, 6000);
+      return;
+    }
+    clearArmed = false;
+    if (btn) btn.textContent = 'Profile clear';
+    callModule('ArivuMemory', 'clearProfile', [], btn,
+      'v56MemoryStatus').then(function (value) {
+      if (value === null) return;
+      var nameInput = el('v56NameInput');
+      if (nameInput) nameInput.value = '';
+      refreshMemory(null).then(function () {
+        setText('v56MemoryStatus', 'Profile clear aayiduchu.');
+      });
+    });
+  });
+
+  // First paint: honest status pills even before the drawer opens.
+  refreshTypePills();
+})();
 </script>
 </body>
 </html>
