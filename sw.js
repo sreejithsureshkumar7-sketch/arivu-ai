@@ -17,8 +17,8 @@
 "use strict";
 
 var CACHE = "arivu-v55";
-var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon-192.png"];
-var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon-192.png"];
+var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg"];
+var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
