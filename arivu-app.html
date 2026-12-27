@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src https: data: blob:; media-src blob:; connect-src https:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src blob:; connect-src 'self' https:;">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Arivu AI</title>
+<title>BLACK PANTHER</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -378,7 +378,7 @@
   .msg img { max-width: 100%; height: auto; }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#212121">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="mobile-web-app-capable" content="yes">
@@ -712,974 +712,341 @@
   #input { min-width: 0; }
 </style>
 
-<!-- ================= PART 3 : PANEL =================
-     COORDINATOR: inject these 3 cards INTO the existing
-     #v56Body, right before its closing tag.
-     Do NOT wrap them in a new panel/drawer. No PART 2:
-     no new sidebar button in v59. -->
+<style>
+/* BLACK PANTHER — Style 1 theme (v60 candidate, LOCAL ONLY)
+   Matte black + silver + violet. Flat developer UI:
+   no gradients, no glow, no emoji icons. Line icons only.
+   Inject AFTER all existing <style> blocks so these rules win.
+   Existing ids/classes/storage keys/globals are untouched. */
 
-      <p class="v59-intro" id="v59Intro">v59 pudhu features —
-        class recording notes, long video / PDF summary,
-        share-to-Arivu + Quick Ask. Login illa.</p>
+:root {
+  --bp-bg: #0a0a0c;          /* matte black page */
+  --bp-surface: #141418;     /* card / sidebar */
+  --bp-surface-2: #1b1b21;   /* raised flat surface */
+  --bp-text: #e8e8ec;        /* silver-white text */
+  --bp-silver: #c9ccd6;      /* silver */
+  --bp-muted: #a7a7b3;       /* secondary text (AA on --bp-bg) */
+  --bp-accent: #a78bfa;      /* violet accent text/icon on black */
+  --bp-accent-solid: #7c3aed;/* filled violet (white text on it) */
+  --bp-accent-soft: #241b3d; /* flat violet tint surface */
+  --bp-border: #2c2c34;
+  --bp-radius: 16px;
+}
 
-      <!-- 1. Class Recording to Notes -->
-      <section class="v56-card" id="v59RecCard">
-        <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          Class Recording — Notes ready pannu
-        </h3>
-        <p class="v56-hint">Class record pannunga, mudinjadhum
-          notes ready panni tharuven. Notes save panna neenga
-          "Notes-la save pannu" tap panna mattum dhaan save
-          aagum — automatic-a save aagaadhu.</p>
-        <p class="v56-note" id="v59RecNote">Teacher permission
-          vaangitu dhaan record pannunga — permission illama
-          record pannaadhinga. Notes ready panna audio illa
-          transcript server-ku pogalam; adhu munnaadiye inga
-          solliten. Audio vendam-na "Audio delete pannu" tap
-          pannunga, audio delete aagidum.</p>
-        <label class="v59-check" id="v59RecPermissionLabel"
-               for="v59RecPermission">
-          <input id="v59RecPermission" type="checkbox">
-          <span>Teacher permission vaangiten</span>
-        </label>
-        <div class="v56-row">
-          <button id="v59RecStartBtn" class="v56-btn v56-primary"
-                  type="button">Recording start pannu</button>
-          <button id="v59RecStopBtn" class="v56-btn"
-                  type="button">Stop + notes ready pannu</button>
-        </div>
-        <div class="v56-row">
-          <button id="v59RecSaveBtn" class="v56-btn"
-                  type="button">Notes-la save pannu</button>
-          <button id="v59RecDeleteBtn" class="v56-btn v56-danger"
-                  type="button">Audio delete pannu</button>
-        </div>
-        <div class="v56-out" id="v59RecOut" aria-live="polite"></div>
-        <div class="v56-status" id="v59RecStatus" aria-live="polite"></div>
-      </section>
+/* ---------- base ---------- */
+body.bp-theme {
+  background: var(--bp-bg);
+  color: var(--bp-text);
+}
+body.bp-theme #sidebar {
+  background: var(--bp-surface);
+  border-right: 1px solid var(--bp-border);
+}
+body.bp-theme #main { background: var(--bp-bg); }
+body.bp-theme a { color: var(--bp-accent); }
+body.bp-theme :focus-visible {
+  outline: 2px solid var(--bp-accent);
+  outline-offset: 2px;
+}
 
-      <!-- 2. Long Video / PDF Summary -->
-      <section class="v56-card" id="v59SumCard">
-        <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-          Long Video / PDF — Summary sollu
-        </h3>
-        <p class="v56-hint">Long video link illa PDF kudunga,
-          main points summary-a solluven. Summary notes-la save
-          panna neenga tap panna mattum dhaan save aagum.</p>
-        <p class="v56-note" id="v59SumNote">Video link kudutha,
-          public captions irundha adha vechu summary pannuven —
-          naan video paathadha solla maaten. Captions illana
-          subtitle file kudunga. PDF text
-          edukka mudiyala-na, text-a keela paste pannunga,
-          adha vechu summary pannuven.</p>
-        <label class="v56-label" id="v59SumUrlLabel" for="v59SumUrl">
-          Video link</label>
-        <input class="v56-input" id="v59SumUrl" type="url"
-               inputmode="url" placeholder="Example: https://youtube.com/watch?v=...">
-        <label class="v56-label" id="v59SumSubtitleLabel"
-               for="v59SumSubtitleFile">Subtitle file (.srt / .vtt / .txt)</label>
-        <input class="v59-file" id="v59SumSubtitleFile" type="file"
-               accept=".srt,.vtt,.txt,text/plain">
-        <div class="v56-row">
-          <button id="v59SumVideoBtn" class="v56-btn v56-primary"
-                  type="button">Video summary sollu</button>
-        </div>
-        <label class="v56-label" id="v59SumPdfLabel" for="v59SumPdfFile">
-          PDF file</label>
-        <input class="v59-file" id="v59SumPdfFile" type="file"
-               accept="application/pdf,.pdf">
-        <label class="v56-label" id="v59SumTextLabel" for="v59SumText">
-          Illa text paste pannunga (PDF text varala-na)</label>
-        <textarea class="v56-area" id="v59SumText" rows="4"
-                  placeholder="Summary vendiya text-a inga paste pannunga"></textarea>
-        <div class="v56-row">
-          <button id="v59SumPdfBtn" class="v56-btn v56-primary"
-                  type="button">PDF / text summary sollu</button>
-        </div>
-        <div class="v56-row">
-          <button id="v59SumSaveBtn" class="v56-btn"
-                  type="button">Summary notes-la save pannu</button>
-          <button id="v59SumDownloadBtn" class="v56-btn"
-                  type="button">Summary download pannu</button>
-        </div>
-        <div class="v56-out" id="v59SumOut" aria-live="polite"></div>
-        <div class="v56-status" id="v59SumStatus" aria-live="polite"></div>
-      </section>
+/* Kill legacy gradient/glow looks on the controls we restyle. */
+body.bp-theme .logo,
+body.bp-theme #profileBtn,
+body.bp-theme #profAvatar,
+body.bp-theme .send,
+body.bp-theme #profNameSave,
+body.bp-theme #brainToggle,
+body.bp-theme #voiceToggle,
+body.bp-theme #appsBtn {
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
 
-      <!-- 3. Share-to-Arivu + Quick Ask -->
-      <section class="v56-card" id="v59ShareCard">
-        <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg>
-          Share-to-Arivu + Quick Ask
-        </h3>
-        <p class="v56-hint">Vera app-la irundhu Share press panni
-          Arivu AI select pannunga — andha text / link inga
-          composer-la varum. Neenga check panni send press
-          panna dhaan pogum; naan auto-send illa auto-post
-          panna maaten.</p>
-        <p class="v56-hint" id="v59ShareQuickNote">Quick Ask:
-          home screen-la Arivu icon-a long-press panna
-          "Quick Ask" shortcut varum — tap panna straight-a
-          kelvi type pannalam.</p>
-        <p class="v56-note" id="v59ShareWidgetNote">True Android
-          home-screen widget-ku APK venum — adhu ippo deferred.
-          Ippo Quick Ask shortcut mattum dhaan.</p>
-        <div class="v56-row">
-          <button id="v59ShareApplyBtn" class="v56-btn v56-primary"
-                  type="button">Shared text composer-la podu</button>
-          <button id="v59QuickAskBtn" class="v56-btn"
-                  type="button">Quick Ask — kelvi kelu</button>
-        </div>
-        <div class="v56-row">
-          <button id="v59ShareCopyBtn" class="v56-btn"
-                  type="button">Quick Ask link copy pannu</button>
-        </div>
-        <div class="v56-out" id="v59ShareOut" aria-live="polite"></div>
-        <div class="v56-status" id="v59ShareStatus" aria-live="polite"></div>
-      </section>
+/* ---------- brand / wordmark ---------- */
+body.bp-theme .brand { color: var(--bp-text); }
+body.bp-theme .logo {
+  background: var(--bp-surface-2);
+  border: 1px solid var(--bp-accent);
+  color: var(--bp-silver);
+}
+.bp-logo { width: 34px; height: 34px; flex: none; display: block; }
+.bp-wordmark {
+  display: flex; flex-direction: column; line-height: 1.15;
+  min-width: 0;
+}
+.bp-wordmark .bp-name {
+  font-size: 15px; font-weight: 700; letter-spacing: .14em;
+  color: var(--bp-text); white-space: nowrap;
+}
+.bp-wordmark .bp-sub {
+  font-size: 11px; font-weight: 400; letter-spacing: .18em;
+  color: var(--bp-muted); white-space: nowrap;
+}
+body.bp-theme #modelName {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--bp-text); min-width: 0;
+}
+body.bp-theme #modelName .bp-version {
+  font-size: 12px; color: var(--bp-accent); font-weight: 600;
+  border: 1px solid var(--bp-border); border-radius: 999px;
+  padding: 2px 8px; white-space: nowrap;
+}
 
-<!-- END PART 3 : inject above 3 cards into #v56Body before its closing tag -->
+/* ---------- topbar buttons / small profile ---------- */
+body.bp-theme #menuBtn,
+body.bp-theme #knowledgeBtn,
+body.bp-theme #appsBtn,
+body.bp-theme #voiceToggle,
+body.bp-theme #brainToggle {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-silver);
+  min-height: 44px;
+}
+body.bp-theme #knowledgeBtn:hover,
+body.bp-theme #appsBtn:hover,
+body.bp-theme #voiceToggle:hover,
+body.bp-theme #extrasBtn:hover,
+body.bp-theme #newChat:hover,
+body.bp-theme .side-item:hover {
+  background: var(--bp-surface-2);
+  border-color: var(--bp-accent);
+}
+body.bp-theme #extrasBtn svg { color: var(--bp-accent); }
+body.bp-theme .side-label { color: var(--bp-muted); }
+body.bp-theme .side-item { color: var(--bp-silver); }
+body.bp-theme .avatar {
+  background: var(--bp-accent-soft);
+  border: 1px solid var(--bp-accent);
+  color: var(--bp-text);
+}
+/* Small profile: 44px touch target, smaller flat visual circle. */
+body.bp-theme #profileBtn.bp-profile {
+  width: 44px !important; height: 44px !important;
+  min-width: 44px; min-height: 44px;
+  border: 4px solid transparent !important;
+  border-radius: 50%;
+  background: var(--bp-accent-soft) !important;
+  background-clip: padding-box !important;
+  color: var(--bp-text) !important;
+  font-size: 13px !important; font-weight: 700 !important;
+  flex: none; cursor: pointer;
+}
+body.bp-theme #sideAvatar { width: 28px; height: 28px; font-size: 13px; }
+body.bp-theme #profAvatar {
+  background: var(--bp-accent-soft);
+  border: 1px solid var(--bp-accent);
+  color: var(--bp-text);
+}
+body.bp-theme #profNameSave {
+  background: var(--bp-accent-solid);
+  color: #ffffff;
+}
 
-<!-- ================= PART 4 : JS =================
-     Right before the closing body tag, after v59 modules. -->
-<script>
-(function () {
-  'use strict';
+/* ---------- splash ---------- */
+body.bp-theme #splash { background: var(--bp-bg); color: var(--bp-text); }
+body.bp-theme #splash h2 { letter-spacing: .14em; color: var(--bp-text); }
+body.bp-theme #splash h2 span { color: var(--bp-accent); }
+body.bp-theme #splash p { color: var(--bp-muted); letter-spacing: .18em; }
+body.bp-theme .ring {
+  border-color: var(--bp-border);
+  background: var(--bp-surface);
+}
 
-  var WAITING = 'Indha part innum varala, konjam wait pannunga. ' +
-    'Chat normal-a work aagum.';
-  var SIMPLE = 'Ippo mudiyala, konjam wait panni marubadiyum try pannunga.';
-  var TIMEOUT_MS = 60000;
-  var BRAIN_TEXT_CAP = 12000;
+/* ---------- home / empty state ---------- */
+body.bp-theme #empty {
+  position: relative;
+  max-width: 560px; margin: 0 auto;
+  padding: 4dvh 16px 8px;
+  box-sizing: border-box; width: 100%;
+}
+body.bp-theme #empty h1 {
+  color: var(--bp-text); font-size: clamp(26px, 6vw, 34px);
+  font-weight: 650; line-height: 1.25;
+}
+.bp-greeting-ta {
+  color: var(--bp-silver); font-size: clamp(19px, 4.6vw, 24px);
+  font-weight: 600; line-height: 1.4; margin-top: 6px;
+}
+.bp-home-sub {
+  color: var(--bp-muted); font-size: 14px; line-height: 1.6;
+  margin-top: 10px;
+}
+.bp-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--bp-border); border-radius: 999px;
+  padding: 6px 12px; font-size: 12.5px; color: var(--bp-silver);
+  background: var(--bp-surface); margin-bottom: 16px;
+}
+.bp-status .bp-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--bp-accent); flex: none;
+}
+/* Subtle claw-mark accent: flat SVG strokes, no glow. */
+.bp-claws {
+  position: absolute; top: 0; right: 6px;
+  width: 64px; height: 64px; opacity: .5;
+  pointer-events: none;
+}
+.bp-home-logo { width: 72px; height: 72px; margin: 0 auto 14px; display: block; }
 
-  function el(id) { return document.getElementById(id); }
-  function on(id, event, fn) {
-    var n = el(id);
-    if (n && n.addEventListener) {
-      n.addEventListener(event, function (e) {
-        try { fn(e); } catch (err) { /* never throw to the page */ }
-      });
-    }
-    return n;
-  }
-  function setText(id, text) {
-    var n = el(id);
-    if (n) n.textContent = text == null ? '' : String(text);
-  }
-  function val(id) {
-    var n = el(id);
-    return n && n.value != null ? String(n.value).trim() : '';
-  }
-  function fileOf(id) {
-    var n = el(id);
-    return (n && n.files && n.files[0]) ? n.files[0] : null;
-  }
-  function moduleObj(name) {
-    var m = window[name];
-    return (m && typeof m === 'object') ? m : null;
-  }
-  function pickFn(name, methods) {
-    var m = moduleObj(name);
-    if (!m) return null;
-    for (var i = 0; i < methods.length; i++) {
-      if (typeof m[methods[i]] === 'function') {
-        return m[methods[i]].bind(m);
-      }
-    }
-    return null;
-  }
-  function glueFn(method) {
-    var g = moduleObj('ArivuV59');
-    return (g && typeof g[method] === 'function')
-      ? g[method].bind(g) : null;
-  }
-  function pageSearch() {
-    try {
-      return (window.location && window.location.search) || '';
-    } catch (e) { return ''; }
-  }
+/* Exactly 4 home cards, 2 x 2. */
+.bp-cards {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-top: 22px; text-align: left;
+}
+.bp-card {
+  display: flex; flex-direction: column; gap: 4px;
+  min-height: 104px; padding: 16px;
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  border-radius: var(--bp-radius);
+  color: var(--bp-text); cursor: pointer;
+  font-family: inherit; text-align: left;
+  box-sizing: border-box; width: 100%;
+}
+.bp-card:hover, .bp-card:active { border-color: var(--bp-accent); background: var(--bp-surface-2); }
+.bp-card svg { width: 26px; height: 26px; color: var(--bp-accent); flex: none; }
+.bp-card .bp-card-title { font-size: 16px; font-weight: 650; margin-top: 8px; }
+.bp-card .bp-card-title .bp-card-ta { color: var(--bp-muted); font-weight: 500; font-size: 13.5px; }
+.bp-card .bp-card-sub { font-size: 13px; color: var(--bp-muted); line-height: 1.45; }
 
-  // Call a department module safely. Resolves {ok:true,value} or
-  // {ok:false,missing:true|false}; never rejects, button always
-  // comes back, status line always says something friendly.
-  function callAny(name, methods, args, btn, statusId) {
-    var fn = pickFn(name, methods);
-    if (!fn) {
-      setText(statusId, WAITING);
-      return Promise.resolve({ ok: false, missing: true });
-    }
-    if (btn) btn.disabled = true;
-    setText(statusId, 'Konjam wait pannunga...');
-    var timer = null;
-    var slow = new Promise(function (resolve) {
-      timer = setTimeout(function () { resolve({ v59Slow: true }); },
-        TIMEOUT_MS);
-    });
-    var work;
-    try { work = Promise.resolve(fn.apply(null, args || [])); }
-    catch (e) { work = Promise.reject(e); }
-    return Promise.race([work, slow]).then(function (value) {
-      if (timer) clearTimeout(timer);
-      if (btn) btn.disabled = false;
-      if (value && value.v59Slow) {
-        setText(statusId, SIMPLE);
-        return { ok: false, missing: false };
-      }
-      setText(statusId, '');
-      return { ok: true, value: value === undefined ? true : value };
-    }, function () {
-      if (timer) clearTimeout(timer);
-      if (btn) btn.disabled = false;
-      setText(statusId, SIMPLE);
-      return { ok: false, missing: false };
-    });
-  }
+/* One wide Tools row under the cards. */
+.bp-tools {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; min-height: 56px; margin-top: 12px;
+  padding: 12px 16px; box-sizing: border-box;
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  border-radius: var(--bp-radius);
+  color: var(--bp-text); cursor: pointer;
+  font-family: inherit; text-align: left;
+}
+.bp-tools:hover, .bp-tools:active { border-color: var(--bp-accent); background: var(--bp-surface-2); }
+.bp-tools svg { width: 24px; height: 24px; color: var(--bp-accent); flex: none; }
+.bp-tools .bp-tools-title { font-size: 15.5px; font-weight: 650; white-space: nowrap; }
+.bp-tools .bp-tools-sub { font-size: 13px; color: var(--bp-muted); }
+.bp-tools .bp-tools-arrow { margin-left: auto; color: var(--bp-muted); flex: none; }
 
-  /* ---------- generic, safe rendering (textContent only) ---------- */
-  function textOf(value, depth) {
-    if (value == null) return '';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'number' || typeof value === 'boolean') {
-      return String(value);
-    }
-    depth = depth || 0;
-    if (depth > 3) return '';
-    if (Array.isArray(value)) {
-      return value.map(function (v) { return textOf(v, depth + 1); })
-        .filter(Boolean).join('\n');
-    }
-    if (typeof value === 'object') {
-      var keys = ['notes', 'summary', 'text', 'transcript', 'answer',
-        'message', 'result', 'title', 'label', 'detail'];
-      for (var i = 0; i < keys.length; i++) {
-        if (value[keys[i]] != null && value[keys[i]] !== '') {
-          return textOf(value[keys[i]], depth + 1);
-        }
-      }
-      if (Array.isArray(value.pages)) {
-        return value.pages.map(function (p) {
-          return textOf(p, depth + 1);
-        }).filter(Boolean).join('\n');
-      }
-      return '';
-    }
-    return '';
-  }
-  function render(outId, text) {
-    var out = el(outId);
-    if (!out) return '';
-    out.textContent = '';
-    var d = document.createElement('div');
-    d.className = 'v59-step';
-    d.textContent = text || 'Mudinjidhu.';
-    out.appendChild(d);
-    return text || '';
-  }
+/* Chips: max 4 visible (theme.js hides the rest). */
+body.bp-theme #empty .chipRow { margin-top: 16px; }
+body.bp-theme .chip {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-silver);
+  min-height: 44px;
+}
+body.bp-theme .chip:hover { border-color: var(--bp-accent); color: var(--bp-text); }
+.bp-hidden { display: none !important; }
+body.bp-theme .v59-home-toggle {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-accent);
+  min-height: 44px;
+}
 
-  /* ---------- glue hooks with real local fallbacks ---------- */
-  function downloadFile(name, content, type) {
-    var fn = glueFn('downloadFile');
-    if (fn) {
-      try { fn(name, content, type); return true; }
-      catch (e) { /* fall through to Blob */ }
-    }
-    try {
-      var blob = (content instanceof Blob) ? content
-        : new Blob([content], { type: type || 'text/plain' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = name || 'arivu-file.txt';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      return true;
-    } catch (e) { return false; }
-  }
-  function showAnswer(text) {
-    var fn = glueFn('showAnswer');
-    if (!fn) return false;
-    try { fn(text); return true; } catch (e) { return false; }
-  }
-  // askBrain(text): resolves answer text or null (honest waiting).
-  function askBrain(text, btn, statusId) {
-    var fn = glueFn('askBrain');
-    if (!fn) {
-      setText(statusId, WAITING);
-      return Promise.resolve(null);
-    }
-    if (btn) btn.disabled = true;
-    setText(statusId, 'Arivu yosikkiren, konjam wait pannunga...');
-    var work;
-    try { work = Promise.resolve(fn(text)); }
-    catch (e) { work = Promise.reject(e); }
-    return work.then(function (value) {
-      if (btn) btn.disabled = false;
-      setText(statusId, '');
-      return textOf(value) || null;
-    }, function () {
-      if (btn) btn.disabled = false;
-      setText(statusId, SIMPLE);
-      return null;
-    });
-  }
-  // Save-to-notes: ONLY called from a save-button tap handler.
-  // Glue first; honest fallback is a notes file download.
-  function saveNotesDraft(title, text, btn, statusId, fileName) {
-    var fn = glueFn('saveNotesDraft');
-    if (!fn) {
-      var okDl = downloadFile(fileName, text, 'text/plain');
-      setText(statusId, okDl
-        ? 'Notes save part innum varala, adhanaala notes file ' +
-          'download panniten. ' + WAITING
-        : WAITING);
-      return Promise.resolve(false);
-    }
-    if (btn) btn.disabled = true;
-    var work;
-    try { work = Promise.resolve(fn(title, text)); }
-    catch (e) { work = Promise.reject(e); }
-    return work.then(function () {
-      if (btn) btn.disabled = false;
-      setText(statusId, 'Notes-la save panniten.');
-      return true;
-    }, function () {
-      if (btn) btn.disabled = false;
-      setText(statusId, SIMPLE);
-      return false;
-    });
-  }
-  function readFileText(file) {
-    if (!file) return Promise.resolve('');
-    if (typeof file.text === 'function') {
-      return file.text().then(function (t) {
-        return String(t || '');
-      }, function () { return ''; });
-    }
-    return Promise.resolve('');
-  }
-  // Render a module summary with its chapter/section ranges.
-  function formatSummary(value) {
-    if (value && typeof value === 'object') {
-      var parts = Array.isArray(value.chapters) ? value.chapters
-        : (Array.isArray(value.sections) ? value.sections : null);
-      if (parts && parts.length) {
-        var lines = parts.map(function (part) {
-          var head = [part.title, part.pageRange ||
-            part.timestampRange].filter(Boolean).join(' ');
-          return (head ? head + '\n' : '') + (part.summary || '');
-        }).filter(function (l) { return l.trim(); });
-        if (lines.length) return lines.join('\n\n');
-      }
-    }
-    return textOf(value);
-  }
-  // Summarize plain text: department module first, else brain.
-  function summarizeText(text, title, btn, statusId) {
-    if (pickFn('ArivuLongSummary',
-        ['summarizeText', 'summarize', 'summary'])) {
-      return callAny('ArivuLongSummary',
-        ['summarizeText', 'summarize', 'summary'],
-        [{ text: text, title: title || '' }], btn, statusId)
-        .then(function (r) {
-          return r.ok ? (formatSummary(r.value) || null) : null;
-        });
-    }
-    if (pickFn('ArivuLongSummary', ['summarizePdf'])) {
-      return callAny('ArivuLongSummary', ['summarizePdf'],
-        [[{ page: 1, text: text }]], btn, statusId)
-        .then(function (r) {
-          var out = r.ok ? formatSummary(r.value) : '';
-          return out || null;
-        });
-    }
-    var clipped = text.slice(0, BRAIN_TEXT_CAP);
-    if (text.length > BRAIN_TEXT_CAP) {
-      setText(statusId,
-        'Text romba perusu — mudhal part vechu summary pannuren, ' +
-        'konjam wait pannunga...');
-    }
-    return askBrain(
-      'Indha text-oda main points-a simple summary-a sollu. ' +
-      'Text-la illadha edhayum add pannaadha:\n\n' + clipped,
-      btn, statusId);
-  }
+/* ---------- chat + composer ---------- */
+body.bp-theme .msg { color: var(--bp-text); }
+body.bp-theme #composer { background: var(--bp-bg); }
+body.bp-theme #form {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  border-radius: 24px;
+}
+body.bp-theme #form:focus-within { border-color: var(--bp-accent); }
+body.bp-theme #input { color: var(--bp-text); background: transparent; }
+body.bp-theme #input::placeholder { color: var(--bp-muted); }
+body.bp-theme .send {
+  background: var(--bp-accent-solid);
+  color: #ffffff; border: 0;
+}
+body.bp-theme .mic { color: var(--bp-silver); }
+body.bp-theme .mic:hover { color: var(--bp-accent); }
+body.bp-theme .note { color: var(--bp-muted); }
+body.bp-theme #arivuVoiceBar .avChip {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-silver);
+  min-height: 44px;
+}
+body.bp-theme #arivuVoiceBar .avChip[aria-pressed="true"] {
+  background: var(--bp-accent-soft);
+  border-color: var(--bp-accent);
+  color: var(--bp-text);
+}
+body.bp-theme #arivuModeChips button {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-silver);
+  min-height: 44px;
+}
 
-  /* ---------- 1. Class Recording to Notes ---------- */
-  var recNotes = '';
-  var recActive = false;
-  var recState = null;      // startRecording() state / stopped {blob}
-  var recLive = null;       // liveTranscribe() handle, if available
-  var recTranscript = '';
-  function notesReady(statusId) {
-    render('v59RecOut', recNotes);
-    setText(statusId,
-      'Notes ready. Save panna "Notes-la save pannu" tap ' +
-      'pannunga — automatic-a save aagaadhu.');
+/* ---------- 360px clean ---------- */
+@media (max-width: 480px) {
+  body.bp-theme #topbar { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  body.bp-theme #modelName { gap: 8px; padding: 4px 2px; }
+  .bp-wordmark .bp-name { font-size: 13.5px; letter-spacing: .1em; }
+  .bp-wordmark .bp-sub { font-size: 10px; }
+  .bp-logo { width: 30px; height: 30px; }
+  body.bp-theme #empty { padding: 2dvh 12px 8px; }
+  .bp-cards { gap: 10px; }
+  .bp-card { min-height: 96px; padding: 13px; }
+  .bp-card .bp-card-title { font-size: 15px; }
+  .bp-claws { width: 48px; height: 48px; }
+  .bp-home-logo { width: 60px; height: 60px; }
+  body.bp-theme #appsBtn, body.bp-theme #voiceToggle {
+    padding: 7px 9px; font-size: 12px;
   }
-  function makeNotes(transcript) {
-    render('v59RecOut', transcript);
-    var draftFn = pickFn('ArivuRecording', ['makeNotesDraft']);
-    if (draftFn) {
-      try {
-        var draft = draftFn('Class Recording Notes', transcript);
-        var draftText = textOf(draft);
-        if (draftText) {
-          recNotes = draftText;
-          notesReady('v59RecStatus');
-          return;
-        }
-      } catch (e) { /* fall through to brain */ }
-    }
-    askBrain(
-      'Indha class transcript vechu clear notes ready pannu. ' +
-      'Transcript-la illadha edhayum add pannaadha:\n\n' +
-      transcript.slice(0, BRAIN_TEXT_CAP),
-      el('v59RecStopBtn'), 'v59RecStatus').then(function (ans) {
-      if (ans) {
-        recNotes = ans;
-        if (!showAnswer(ans)) { /* notes shown by notesReady */ }
-        notesReady('v59RecStatus');
-      } else {
-        recNotes = transcript;
-        setText('v59RecStatus',
-          'Transcript ready, notes part innum varala. ' +
-          'Transcript-a notes-la save pannalam, illa ' +
-          'konjam wait pannunga.');
-      }
-    });
-  }
-  on('v59RecStartBtn', 'click', function () {
-    var perm = el('v59RecPermission');
-    if (!perm || !perm.checked) {
-      setText('v59RecStatus',
-        'Mudhal teacher permission vaangunga, apram ' +
-        '"Teacher permission vaangiten" tick pannunga. ' +
-        'Permission illama record panna maaten.');
-      if (perm && perm.focus) perm.focus();
-      return;
-    }
-    callAny('ArivuRecording', ['startRecording', 'start', 'begin'],
-      [], el('v59RecStartBtn'), 'v59RecStatus').then(function (r) {
-      if (!r.ok) return;
-      if (r.value && r.value.ok === false) {
-        setText('v59RecStatus',
-          'Indha phone-la recording start panna mudiyala. ' +
-          'Mic permission check pannunga, illa konjam wait pannunga.');
-        return;
-      }
-      recActive = true;
-      recState = (r.value && typeof r.value === 'object')
-        ? r.value : {};
-      recTranscript = '';
-      // Live transcript on this phone, when the module offers it.
-      var liveFn = pickFn('ArivuRecording', ['liveTranscribe']);
-      if (liveFn) {
-        try {
-          var live = liveFn({ onResult: function (res) {
-            if (res && (res.finalText || res.transcript)) {
-              recTranscript = String(res.finalText || res.transcript);
-            }
-          } });
-          recLive = (live && live.ok && live.stop) ? live : null;
-        } catch (e) { recLive = null; }
-      }
-      setText('v59RecStatus',
-        'Recording nadakkudhu... mudinjadhum ' +
-        '"Stop + notes ready pannu" press pannunga.');
-    });
-  });
-  on('v59RecStopBtn', 'click', function () {
-    if (!recActive && !recState) {
-      setText('v59RecStatus',
-        pickFn('ArivuRecording', ['stopRecording', 'stop', 'finish'])
-          ? 'Mudhal "Recording start pannu" press pannunga.'
-          : WAITING);
-      return;
-    }
-    if (recLive) {
-      try { recLive.stop(); } catch (e) { /* already stopped */ }
-      recLive = null;
-    }
-    callAny('ArivuRecording', ['stopRecording', 'stop', 'finish'],
-      [recState], el('v59RecStopBtn'), 'v59RecStatus')
-      .then(function (r) {
-      if (!r.ok) return;
-      recActive = false;
-      var v = r.value;
-      if (v && typeof v === 'object' && (v.blob || v.recorder)) {
-        recState = v; // kept only so delete-audio can clear it
-      }
-      var notes = (v && typeof v === 'object' && v.notes)
-        ? textOf(v.notes) : '';
-      var transcript = (v && typeof v === 'object' && v.transcript)
-        ? textOf(v.transcript)
-        : ((v && typeof v === 'object') ? '' : textOf(v));
-      if (notes) { recNotes = notes; notesReady('v59RecStatus'); return; }
-      transcript = transcript || recTranscript;
-      if (transcript) { makeNotes(transcript); return; }
-      // Audio only: server transcription ONLY with a glue endpoint,
-      // after the disclosure already shown in this card.
-      var endpoint = null;
-      var glue = moduleObj('ArivuV59');
-      if (glue && typeof glue.transcribeEndpoint === 'string') {
-        endpoint = glue.transcribeEndpoint;
-      }
-      var serverFn = pickFn('ArivuRecording', ['transcribeViaServer']);
-      if (v && v.blob && endpoint && serverFn) {
-        setText('v59RecStatus',
-          'Audio server-ku anuppi transcript edukuren, ' +
-          'konjam wait pannunga...');
-        var work;
-        try { work = Promise.resolve(serverFn(v.blob, endpoint)); }
-        catch (e) { work = Promise.reject(e); }
-        work.then(function (res) {
-          var text = res && (res.transcript || res.text);
-          if (res && res.ok && text) makeNotes(String(text));
-          else setText('v59RecStatus', SIMPLE);
-        }, function () { setText('v59RecStatus', SIMPLE); });
-        return;
-      }
-      setText('v59RecStatus',
-        'Audio ready, aana transcript part innum varala — ' +
-        'notes ippo ready panna mudiyala. Audio vendam-na ' +
-        '"Audio delete pannu" tap pannunga. ' + WAITING);
-    });
-  });
-  on('v59RecSaveBtn', 'click', function () {
-    if (!recNotes) {
-      setText('v59RecStatus',
-        'Save panna notes innum illa — mudhal record panni ' +
-        'notes ready pannunga.');
-      return;
-    }
-    saveNotesDraft('Class Recording Notes', recNotes,
-      el('v59RecSaveBtn'), 'v59RecStatus', 'arivu-class-notes.txt');
-  });
-  on('v59RecDeleteBtn', 'click', function () {
-    callAny('ArivuRecording',
-      ['deleteAudio', 'deleteRecording', 'clearAudio', 'discard'],
-      [recState || {}], el('v59RecDeleteBtn'), 'v59RecStatus')
-      .then(function (r) {
-      recActive = false;
-      recState = null;
-      recTranscript = '';
-      if (recLive) {
-        try { recLive.stop(); } catch (e) { /* already stopped */ }
-        recLive = null;
-      }
-      if (r.ok) {
-        setText('v59RecStatus',
-          'Audio delete panniten. Notes text mattum inga irukku; ' +
-          'adhu vendam-na save pannaadhinga.');
-      } else if (r.missing) {
-        setText('v59RecStatus',
-          'Indha panel vazhiya record panna audio edhuvum illa. ' +
-          WAITING);
-      }
-    });
-  });
+}
 
-  /* ---------- 2. Long Video / PDF Summary ---------- */
-  var sumText = '';
-  function showSummary(text, statusId) {
-    if (!text) return false;
-    sumText = text;
-    render('v59SumOut', sumText);
-    if (!showAnswer(sumText)) { /* summary already shown above */ }
-    setText(statusId,
-      'Summary ready. Notes-la save panna neenga tap panna ' +
-      'mattum dhaan save aagum.');
-    return true;
+/* ---------- v60 screenshot-QA fixes ---------- */
+body.bp-theme #send {
+  background: var(--bp-accent-solid) !important;
+  color: #ffffff !important;
+}
+@media (max-width: 480px) {
+  body.bp-theme #topbar { flex-wrap: nowrap; gap: 4px; padding: 8px; }
+  body.bp-theme #menuBtn { width: 36px; min-width: 36px; padding: 6px 4px; }
+  body.bp-theme #modelName { gap: 6px; padding: 4px 0; flex: none;
+    margin-right: auto; }
+  .bp-wordmark { flex: none; }
+  body.bp-theme #modelName .bp-wordmark { display: flex; }
+  body.bp-theme #modelName .bp-name { display: block; }
+  body.bp-theme #modelName .bp-sub { display: none; }
+  body.bp-theme #knowledgeBtn { display: none; }
+  .bp-logo { width: 26px; height: 26px; }
+  .bp-wordmark .bp-name { font-size: 11px; letter-spacing: .05em; }
+  .bp-wordmark .bp-sub, body.bp-theme #modelName .bp-version { display: none; }
+  body.bp-theme #knowledgeBtn { width: 36px; min-width: 36px; padding: 6px; }
+  body.bp-theme #appsBtn { width: 36px; min-width: 36px; padding: 6px;
+    font-size: 0; }
+  body.bp-theme #appsBtn svg { width: 18px; height: 18px; }
+  body.bp-theme #voiceToggle { padding: 6px 7px; font-size: 11px;
+    white-space: nowrap; }
+  body.bp-theme #profileBtn.bp-profile {
+    width: 36px !important; height: 36px !important;
+    min-width: 36px; min-height: 36px; }
+  /* voice bar: one swipeable row instead of two stacked rows */
+  body.bp-theme #arivuVoiceBar {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  body.bp-theme #arivuVoiceBar::-webkit-scrollbar { display: none; }
+  body.bp-theme #arivuVoiceBar .avChip,
+  body.bp-theme #arivuVoiceBar .avLangGroup { flex: none; }
+  body.bp-theme #arivuVoiceBar #avPill {
+    flex: none; max-width: 230px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  /* mascot smaller on phones; home content can scroll clear of it */
+  body.bp-theme #composer #arivuPanther { width: 44px; height: 44px; left: 4px; }
+  body.bp-theme #empty { padding-bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.bp-theme *, body.bp-theme *::before, body.bp-theme *::after {
+    animation: none !important; transition: none !important;
   }
-  function summarizeCues(cues) {
-    return callAny('ArivuLongSummary', ['summarizeCues'],
-      [cues], el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
-      if (r.ok && showSummary(formatSummary(r.value), 'v59SumStatus')) {
-        return true;
-      }
-      if (r.ok) {
-        setText('v59SumStatus',
-          'Indha subtitle-la irundhu summary edhuvum varala. ' +
-          'Vera subtitle file try pannunga.');
-      }
-      return false;
-    });
-  }
-  on('v59SumVideoBtn', 'click', function () {
-    var url = val('v59SumUrl');
-    var subFile = fileOf('v59SumSubtitleFile');
-    if (!url && !subFile) {
-      setText('v59SumStatus',
-        'Mudhal video link illa subtitle file kudunga.');
-      var n = el('v59SumUrl');
-      if (n && n.focus) n.focus();
-      return;
-    }
-    readFileText(subFile).then(function (subtitleText) {
-      if (pickFn('ArivuLongSummary',
-          ['summarizeVideo', 'videoSummary', 'summarizeUrl'])) {
-        return callAny('ArivuLongSummary',
-          ['summarizeVideo', 'videoSummary', 'summarizeUrl'],
-          [{ url: url, subtitleText: subtitleText }],
-          el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
-          if (r.ok && !showSummary(formatSummary(r.value),
-              'v59SumStatus')) {
-            setText('v59SumStatus',
-              'Indha video-la irundhu summary edhuvum varala. ' +
-              'Subtitle file kudutha adha vechu try pannuven.');
-          }
-        });
-      }
-      if (subtitleText) {
-        var parseFn = pickFn('ArivuLongSummary',
-          ['parseTranscriptUpload', 'parseSubtitles']);
-        var cues = null;
-        if (parseFn) {
-          try {
-            var parsed = parseFn(subtitleText);
-            cues = Array.isArray(parsed) ? parsed
-              : (parsed && Array.isArray(parsed.cues)
-                ? parsed.cues : null);
-          } catch (e) { cues = null; }
-        }
-        if (cues && cues.length &&
-            pickFn('ArivuLongSummary', ['summarizeCues'])) {
-          return summarizeCues(cues);
-        }
-        return summarizeText(subtitleText, url,
-          el('v59SumVideoBtn'), 'v59SumStatus').then(function (ans) {
-          showSummary(ans, 'v59SumStatus');
-        });
-      }
-      // Link only: public captions if the module can read them.
-      // Never pretend to have watched the video itself.
-      if (pickFn('ArivuLongSummary', ['fetchTranscript'])) {
-        setText('v59SumStatus',
-          'Video captions theduren, konjam wait pannunga...');
-        return callAny('ArivuLongSummary', ['fetchTranscript'],
-          [url], el('v59SumVideoBtn'), 'v59SumStatus')
-          .then(function (r) {
-          if (!r.ok) return;
-          var v = r.value;
-          if (v && v.ok && Array.isArray(v.cues) && v.cues.length &&
-              pickFn('ArivuLongSummary', ['summarizeCues'])) {
-            return summarizeCues(v.cues);
-          }
-          if (v && v.ok && v.transcript) {
-            return summarizeText(String(v.transcript), url,
-              el('v59SumVideoBtn'), 'v59SumStatus')
-              .then(function (ans) {
-                showSummary(ans, 'v59SumStatus');
-              });
-          }
-          setText('v59SumStatus',
-            'Indha video-ku public captions kidaikkala, naan ' +
-            'video paathadha solla maaten. Subtitle file ' +
-            '(.srt / .vtt / .txt) kudunga, adha vechu ' +
-            'summary pannuven.');
-        });
-      }
-      setText('v59SumStatus',
-        'Video link mattum vechu naan paathadha solla maaten. ' +
-        'Subtitle file (.srt / .vtt / .txt) kudunga, adha vechu ' +
-        'summary pannuven. ' + WAITING);
-    });
-  });
-  on('v59SumPdfBtn', 'click', function () {
-    var pdfFile = fileOf('v59SumPdfFile');
-    var pasted = val('v59SumText');
-    if (!pdfFile && !pasted) {
-      setText('v59SumStatus',
-        'Mudhal PDF file select pannunga, illa text paste pannunga.');
-      var n = el('v59SumPdfFile');
-      if (n && n.focus) n.focus();
-      return;
-    }
-    function fromText(text, title) {
-      if (!text) {
-        setText('v59SumStatus',
-          'PDF-la text edukka mudiyala. Text-a keela paste ' +
-          'pannunga, adha vechu summary pannuven.');
-        var t = el('v59SumText');
-        if (t && t.focus) t.focus();
-        return Promise.resolve();
-      }
-      return summarizeText(text, title,
-        el('v59SumPdfBtn'), 'v59SumStatus').then(function (ans) {
-        showSummary(ans, 'v59SumStatus');
-      });
-    }
-    if (!pdfFile) { fromText(pasted, ''); return; }
-    // Existing PDF text extraction, probed wherever it lives.
-    var extractFn = pickFn('ArivuLongSummary', ['extractPdfText']) ||
-      pickFn('ArivuDocs', ['extractPdfText']) ||
-      pickFn('ArivuPdf', ['extractPdfText', 'extractText']) ||
-      (typeof window.extractPdfText === 'function'
-        ? window.extractPdfText : null);
-    if (!extractFn) {
-      // Paste-text fallback, honest about it.
-      if (pasted) { fromText(pasted, pdfFile.name || ''); return; }
-      setText('v59SumStatus',
-        'PDF text edukura part innum varala. Text-a keela paste ' +
-        'pannunga, adha vechu summary pannuven. ' + WAITING);
-      var t2 = el('v59SumText');
-      if (t2 && t2.focus) t2.focus();
-      return;
-    }
-    var btn = el('v59SumPdfBtn');
-    btn.disabled = true;
-    setText('v59SumStatus', 'PDF padikkiren, konjam wait pannunga...');
-    var work;
-    try { work = Promise.resolve(extractFn(pdfFile)); }
-    catch (e) { work = Promise.reject(e); }
-    work.then(function (value) {
-      btn.disabled = false;
-      // Existing extraction returns pages [{page, text}]: hand
-      // them straight to summarizePdf(pages) for page citations.
-      if (Array.isArray(value) && value.length &&
-          pickFn('ArivuLongSummary', ['summarizePdf'])) {
-        callAny('ArivuLongSummary', ['summarizePdf'], [value],
-          el('v59SumPdfBtn'), 'v59SumStatus').then(function (r) {
-          if (r.ok && showSummary(formatSummary(r.value),
-              'v59SumStatus')) return;
-          var text = value.map(function (p) { return textOf(p); })
-            .filter(Boolean).join('\n');
-          fromText(text || pasted, pdfFile.name || '');
-        });
-        return;
-      }
-      var text = textOf(value);
-      if (!text && Array.isArray(value)) {
-        text = value.map(function (p) { return textOf(p); })
-          .filter(Boolean).join('\n');
-      }
-      fromText(text || pasted, pdfFile.name || '');
-    }, function () {
-      btn.disabled = false;
-      fromText(pasted, pdfFile.name || '');
-    });
-  });
-  on('v59SumSaveBtn', 'click', function () {
-    if (!sumText) {
-      setText('v59SumStatus',
-        'Save panna summary innum illa — mudhal summary ready ' +
-        'pannunga.');
-      return;
-    }
-    saveNotesDraft('Long Video / PDF Summary', sumText,
-      el('v59SumSaveBtn'), 'v59SumStatus', 'arivu-summary.txt');
-  });
-  on('v59SumDownloadBtn', 'click', function () {
-    if (!sumText) {
-      setText('v59SumStatus',
-        'Download panna summary innum illa — mudhal summary ' +
-        'ready pannunga.');
-      return;
-    }
-    var okDl = downloadFile('arivu-summary.txt', sumText, 'text/plain');
-    setText('v59SumStatus', okDl
-      ? 'Summary file download aagudhu.' : SIMPLE);
-  });
+}
 
-  /* ---------- 3. Share-to-Arivu + Quick Ask ---------- */
-  function shareModule() { return moduleObj('ArivuShare'); }
-  function applyShared() {
-    var share = shareModule();
-    if (!share || typeof share.applySharePrefill !== 'function') {
-      setText('v59ShareStatus', WAITING);
-      return null;
-    }
-    var result = null;
-    try { result = share.applySharePrefill(document, pageSearch()); }
-    catch (e) { result = null; }
-    if (result && result.applied) {
-      render('v59ShareOut', result.prefill);
-      setText('v59ShareStatus',
-        'Shared text composer-la potuten. Check panni neenga ' +
-        'send press pannunga — naan auto-send panna maaten.');
-    } else if (result && result.quick) {
-      setText('v59ShareStatus',
-        'Quick Ask ready — kelvi type panni send press pannunga.');
-    } else {
-      setText('v59ShareStatus',
-        'Shared text edhuvum varala. Vera app-la Share press ' +
-        'panni Arivu AI select pannunga, text inga varum.');
-    }
-    return result;
-  }
-  on('v59ShareApplyBtn', 'click', function () { applyShared(); });
-  on('v59QuickAskBtn', 'click', function () {
-    var composer = el('input');
-    if (composer && composer.focus) {
-      composer.focus();
-      setText('v59ShareStatus',
-        'Quick Ask ready — kelvi type panni send press pannunga.');
-    } else {
-      setText('v59ShareStatus', WAITING);
-    }
-  });
-  on('v59ShareCopyBtn', 'click', function () {
-    var link = './arivu-app.html?quick=1';
-    try {
-      if (window.location && window.location.href) {
-        link = String(window.location.href).split('?')[0] +
-          '?quick=1';
-      }
-    } catch (e) { /* relative link above still shown */ }
-    function shown() {
-      render('v59ShareOut', link);
-      setText('v59ShareStatus',
-        'Quick Ask link mela irukku — copy panni use pannunga. ' +
-        'Home screen-la Arivu icon long-press pannalum ' +
-        '"Quick Ask" shortcut varum.');
-    }
-    if (navigator.clipboard &&
-        typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(link).then(function () {
-        render('v59ShareOut', link);
-        setText('v59ShareStatus', 'Quick Ask link copy panniten.');
-      }, shown);
-    } else {
-      shown();
-    }
-  });
-
-  /* On open: shared text goes to the composer for review, and
-     ?quick=1 focuses it. Prefill only — nothing is sent. */
-  (function initShare() {
-    var share = shareModule();
-    if (share && typeof share.widgetHonestLabel === 'string' &&
-        share.widgetHonestLabel) {
-      setText('v59ShareWidgetNote', share.widgetHonestLabel);
-    }
-    var search = pageSearch();
-    if (!search) return;
-    var hasShare = /[?&](title|text|url)=/.test(search);
-    var isQuick = share && typeof share.isQuickAsk === 'function'
-      ? !!share.isQuickAsk(search)
-      : /[?&]quick=(1|true|yes)/.test(search);
-    if (hasShare || isQuick) applyShared();
-  })();
-
-  /* ===== PART 4B : HOME CLEANUP JS (v59Home) =====
-     Hide/group only. Existing buttons (mic, camera/photo,
-     file/PDF, send) and their handlers are never touched,
-     moved, or rebound. Missing selector = no-op. */
-  var HOME_CHIP_MAX = 4;
-  function homeAddClass(node, cls) {
-    try {
-      if (node && node.classList && node.classList.add) {
-        node.classList.add(cls);
-      }
-    } catch (e) { /* cosmetic only */ }
-  }
-  function homeToggleClass(node, cls, force) {
-    try {
-      if (node && node.classList && node.classList.toggle) {
-        node.classList.toggle(cls, force);
-      }
-    } catch (e) { /* cosmetic only */ }
-  }
-  function homeHasClass(node, cls) {
-    try {
-      return !!(node && node.classList && node.classList.contains &&
-        node.classList.contains(cls));
-    } catch (e) { return false; }
-  }
-  function homeMakeToggle(id, text) {
-    var btn = document.createElement('button');
-    btn.id = id;
-    btn.type = 'button';
-    btn.className = 'v59-home-toggle';
-    btn.textContent = text;
-    btn.setAttribute('aria-expanded', 'false');
-    return btn;
-  }
-  // Max 4 example chips visible; More/Less reveals the rest.
-  function homeExampleChips() {
-    if (typeof document.querySelector !== 'function') return;
-    var row = document.querySelector('#empty .chipRow') ||
-      document.querySelector('.chipRow');
-    if (!row || typeof row.querySelectorAll !== 'function') return;
-    if (el('v59HomeMoreBtn')) return; // idempotent
-    var chips = row.querySelectorAll('.chip');
-    if (!chips || chips.length <= HOME_CHIP_MAX) return;
-    if (!row.id) row.id = 'v59HomeChipRow';
-    var extras = [];
-    for (var i = HOME_CHIP_MAX; i < chips.length; i++) {
-      homeAddClass(chips[i], 'v59-home-hidden');
-      extras.push(chips[i]);
-    }
-    var btn = homeMakeToggle('v59HomeMoreBtn', 'More examples');
-    btn.setAttribute('aria-controls', row.id);
-    btn.addEventListener('click', function () {
-      var show = homeHasClass(extras[0], 'v59-home-hidden');
-      extras.forEach(function (chip) {
-        homeToggleClass(chip, 'v59-home-hidden', !show);
-      });
-      btn.textContent = show ? 'Less examples' : 'More examples';
-      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
-    });
-    row.appendChild(btn);
-  }
-  // Photo/PDF/Image/Voice chips behind one compact Tools toggle.
-  // The chip container is hidden/revealed in place, never moved.
-  function homeTools() {
-    var chips = el('arivuModeChips');
-    if (!chips || el('v59HomeToolsBtn')) return;
-    var btn = homeMakeToggle('v59HomeToolsBtn', 'Tools');
-    btn.setAttribute('aria-controls', 'arivuModeChips');
-    homeAddClass(chips, 'v59-home-hidden');
-    btn.addEventListener('click', function () {
-      var show = homeHasClass(chips, 'v59-home-hidden');
-      homeToggleClass(chips, 'v59-home-hidden', !show);
-      btn.textContent = show ? 'Close tools' : 'Tools';
-      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
-    });
-    var parent = chips.parentNode;
-    if (parent && typeof parent.insertBefore === 'function') {
-      parent.insertBefore(btn, chips);
-    } else if (parent && typeof parent.appendChild === 'function') {
-      parent.appendChild(btn);
-    } else if (document.body &&
-        typeof document.body.appendChild === 'function') {
-      document.body.appendChild(btn);
-    } else {
-      homeToggleClass(chips, 'v59-home-hidden', false);
-    }
-  }
-  // Language + hands-free compact; profile circle smaller visual.
-  function homeCompactRows() {
-    homeAddClass(el('arivuVoiceBar'), 'v59-home-compact');
-    homeAddClass(el('profileBtn'), 'v59-home-profile');
-    homeAddClass(el('sideAvatar'), 'v59-home-profile');
-    homeAddClass(el('profAvatar'), 'v59-home-profile');
-  }
-  function homeCleanup() {
-    [homeExampleChips, homeTools, homeCompactRows].forEach(
-      function (fn) {
-        try { fn(); } catch (e) { /* one miss never breaks home */ }
-      });
-  }
-  homeCleanup();
-  // Mode chips are inserted by another script; if they land
-  // after this runs, the DOMContentLoaded pass groups them.
-  if (document.readyState === 'loading' &&
-      typeof document.addEventListener === 'function') {
-    document.addEventListener('DOMContentLoaded', homeCleanup);
-  }
-})();
-</script>
+</style>
 </head>
 <body>
 <div id="splash"><div class="logoAnim">
@@ -1708,7 +1075,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div id="modelName">Arivu AI <span>v59 ▾</span></div>
+    <div id="modelName">BLACK PANTHER <span>v60 ▾</span></div>
     <button id="knowledgeBtn" type="button" title="Knowledge — en notes" aria-label="Knowledge, en notes open pannu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 </button>
@@ -1747,7 +1114,7 @@
     <span>Hands-free: OFF</span>
   </button>
   <span id="avPill" data-state="idle" aria-live="polite">
-    <span class="avDot" aria-hidden="true"></span><span id="avPillText">Ready — mic amukki pesu da</span>
+    <span class="avDot" aria-hidden="true"></span><span id="avPillText">Ready — tap the mic to speak · மைக்கைத் தட்டிப் பேசுங்கள்</span>
   </span>
   <button class="avChip" id="avSettingsBtn" type="button" aria-pressed="false"
           aria-expanded="false" title="Voice speed, pitch maathu">
@@ -2622,7 +1989,7 @@ function memoryTool(text) {
   }
   if (t.includes("nee yaaru") || t.includes("who are you") || t.includes("un peru enna")) {
     const n = arivuMemory.peru;
-    return "Naan Arivu AI da, Sreejith create panna sondha AI. " +
+    return "Naan Black Panther da, Sreejith create panna sondha AI. " +
       (n ? n + ", unakku help panna dhaan iruken. Kelvi kelu!" :
            "Un peru enna da? 'en peru ...' nu sollu, nyabagam vechupen.");
   }
@@ -6937,11 +6304,11 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
     return !t || /ON/.test(t.textContent || "");
   }
   var PILL_TEXT = {
-    idle: "Ready — mic amukki pesu da",
-    listening: "Listening — pesu da",
-    thinking: "Thinking — konjam wait pannu da",
-    speaking: "Speaking — badhil solren da",
-    stopped: "Stopped — niruthiten da"
+    idle: "Ready — tap the mic to speak · மைக்கைத் தட்டிப் பேசுங்கள்",
+    listening: "Listening — speak now · இப்போது பேசுங்கள்",
+    thinking: "Thinking — please wait · தயவுசெய்து காத்திருங்கள்",
+    speaking: "Speaking — answering · பதில் சொல்கிறேன்",
+    stopped: "Stopped — நிறுத்தப்பட்டது"
   };
 
   function renderState() {
@@ -24758,7 +24125,7 @@ function () {
 </script>
 <script>
 /* v59 share-module.js */
-/* Arivu AI v59 - Team C: Share-to-Arivu + Quick Ask module.
+/* BLACK PANTHER v60 candidate - Team C: Share-to-Arivu + Quick Ask module.
    Pure helpers, no network, no dependencies.
    - parseShareParams(searchString): sanitized {title, text, url}
      from a Web Share Target GET query (?title=&text=&url=).
@@ -25907,6 +25274,1899 @@ function () {
     document.addEventListener('DOMContentLoaded', homeCleanup);
   }
 })();
+</script>
+
+<!-- BLACK PANTHER v60 candidate: RAG pack + panther (local) -->
+<script>
+/*
+ * Arivu AI offline RAG retrieval (v60 candidate, local only).
+ * Standalone: no dependencies. Works in a browser (window.ArivuRag)
+ * and in Node (module.exports). Shards are loaded lazily by the caller;
+ * this file never fetches anything by itself except through the
+ * loadShard callback given to searchLazy().
+ *
+ * Contract: high-confidence exact/near match only. Low confidence,
+ * ambiguous, or number-mismatched queries return null so the caller
+ * can fall through to the brain / scratch model. It never guesses.
+ */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_THRESHOLD = 0.58;
+  var CREATOR_ANSWER = 'Sreejith created Arivu AI.';
+
+  // Tamil-script words mapped to the Tanglish tokens used in the pack,
+  // so a Tamil-script question can match a Tanglish stored question.
+  var TAMIL_WORDS = {
+    'அறிவு': 'arivu', 'என்ன': 'enna', 'என்னை': 'ennai', 'யார்': 'yaaru',
+    'யாரு': 'yaaru', 'உன்னை': 'unna', 'உன்ன': 'unna', 'நீ': 'nee',
+    'சொல்லு': 'sollu', 'சொல்லுங்க': 'sollu', 'எப்படி': 'eppadi',
+    'எவ்வளவு': 'evlo', 'எத்தனை': 'evlo', 'தெரியுமா': 'theriyuma',
+    'உருவாக்கினது': 'uruvaakina', 'உருவாக்கியது': 'uruvaakina',
+    'உருவாக்கினார்': 'uruvaakina', 'செய்தது': 'senja', 'பற்றி': 'pathi',
+    'பெயர்': 'peru', 'என்': 'en', 'உன்': 'un', 'எனக்கு': 'enakku',
+    'நாளைக்கு': 'naalaiku', 'இன்று': 'innaiku', 'இப்போ': 'ippo',
+    'மழை': 'mazhai', 'வருமா': 'varuma', 'தலைநகரம்': 'capital',
+    'குறியீடு': 'symbol', 'விளக்கு': 'explain', 'படிக்கலாம்': 'padikalam',
+    'தேர்வு': 'exam', 'கல்லூரி': 'college', 'நினைவு': 'nyabagam',
+    'வச்சுக்கோ': 'vechuko', 'பிடித்த': 'pudicha', 'சாப்பாடு': 'saapadu',
+    'நன்றி': 'thanks', 'வணக்கம்': 'vanakkam', 'காலை': 'kaalai',
+    'இரவு': 'night', 'பகல்': 'madhyam', 'எங்கே': 'enga',
+    'எப்போது': 'eppo', 'ஏன்': 'yen', 'முடியுமா': 'mudiyuma',
+    'வேணும்': 'venum', 'வேண்டும்': 'venum', 'கொடு': 'kodu', 'எந்த': 'endha', 'எது': 'edhu'
+  };
+
+  // Spelling variants + synonyms collapsed to one canonical token.
+  // Applied to stored questions and to the query alike.
+  var CANON = {
+    ena: 'enna', ennaa: 'enna', solu: 'sollu', sollunga: 'sollu',
+    solunga: 'sollu', epdi: 'eppadi', eppdi: 'eppadi', eppadii: 'eppadi',
+    evloo: 'evlo', evalo: 'evlo', evlooo: 'evlo', evaloo: 'evlo',
+    nabagam: 'nyabagam', nyabakam: 'nyabagam', irukka: 'iruka',
+    irukaa: 'iruka', irukku: 'iruku', irukkaa: 'iruka',
+    theriyumaa: 'theriyuma', teriyuma: 'theriyuma', teriyala: 'theriyala',
+    theriyalaa: 'theriyala', pannunga: 'pannu', panna: 'pannu',
+    pannalama: 'pannalama', seyyunga: 'seyyu', sei: 'seyyu',
+    kelunga: 'kelu', kekalama: 'kekalama', paarunga: 'paaru',
+    paaka: 'paaru', padhinga: 'padi', padikalam: 'padi',
+    padikalama: 'padi', padika: 'padi', padikkalam: 'padi',
+    kootina: 'plus', kootu: 'plus', add: 'plus', serthu: 'plus',
+    serndha: 'plus', serndhu: 'plus', kazhicha: 'minus',
+    kazhi: 'minus', subtract: 'minus', perukkina: 'multiply',
+    perukku: 'multiply', times: 'multiply', vagutha: 'divide',
+    vaguthu: 'divide', divided: 'divide', vilakkam: 'explain',
+    vilakku: 'explain', artham: 'meaning', kuriyeedu: 'symbol',
+    thalaimanagaram: 'capital', uruvaakinaaru: 'uruvaakina',
+    uruvaakinadhu: 'uruvaakina', uruvakina: 'uruvaakina',
+    create: 'uruvaakina', created: 'uruvaakina', creator: 'uruvaakina',
+    founder: 'uruvaakina', build: 'uruvaakina', built: 'uruvaakina',
+    senjadhu: 'senja', senjaaru: 'senja', made: 'senja', make: 'senja',
+    owner: 'owner', therinjukalama: 'theriyuma', theriyum: 'theriyuma',
+    venuma: 'venum', water: 'thanni', city: 'capital',
+    ezhudhanum: 'ezhudha', podanum: 'ezhudha', ezhudhunga: 'ezhudha',
+    irukaanga: 'iruka', ipo: 'ippo', ezhudhu: 'ezhudha', kathukalam: 'kathuka', pannanum: 'pannu', ezhudhuvது: 'ezhudha', vendum: 'venum', saapidalam: 'saapidu',
+    saapidalama: 'saapidu', saapida: 'saapidu', saaptacha: 'saapidu',
+    colour: 'color', vilaiyaada: 'vilaiyaadu', vilayattu: 'vilaiyaadu',
+    vilaiyattu: 'vilaiyaadu', players: 'player', peru: 'peru',
+    nalaiku: 'naalaiku', nalai: 'naalaiku', innaiki: 'innaiku',
+    ippa: 'ippo', ippove: 'ippo', eppadiyum: 'eppadi'
+  };
+
+  // Filler / question-frame words carrying no topic signal.
+  function collapse(token) {
+    // Mild Tanglish spelling tolerance, applied on both sides equally:
+    // repeated vowels and common digraph variants.
+    return token
+      .replace(/aa+/g, 'a').replace(/ee+/g, 'e').replace(/ii+/g, 'i')
+      .replace(/oo+/g, 'o').replace(/uu+/g, 'u')
+      .replace(/zh/g, 'l').replace(/dh/g, 'd').replace(/th/g, 't')
+      .replace(/ph/g, 'f');
+  }
+
+  var STOP = {};
+  ('arivu please da pa sollu enna theriyuma pathi na la ku oda um ah ' +
+   'pannu explain use aagum aaguma sariya edhu eppadi varum seiyum ' +
+   'seyyum iruku iruka solliten kooda dhaane appadi ippadi plan ulla ' +
+   'va dhaan than en un enakku unakku oru idhu adhu indha andha ' +
+   'the a an is are what how why when where tell me do does can ' +
+   'your my i we it of to in for on sollunga').split(' ')
+    .forEach(function (w) { STOP[collapse(w)] = true; STOP[w] = true; });
+  // Keep identity-bearing words even though they look like frame words.
+  delete STOP.yaaru; delete STOP.nee; delete STOP.peru;
+
+  var tokenCache = {};
+  function normalize(text) {
+    if (text == null) return [];
+    var s = String(text).toLowerCase();
+    // Tamil script -> Tanglish tokens (word level, before tokenising).
+    s = s.replace(/[\u0B80-\u0BFF]+/g, function (w) {
+      return ' ' + (TAMIL_WORDS[w] || w) + ' ';
+    });
+    s = s.replace(/\+/g, ' plus ').replace(/\*/g, ' multiply ')
+         .replace(/\//g, ' divide ').replace(/%/g, ' percent ');
+    var raw = s.match(/[a-z0-9]+(?:[._-][a-z0-9]+)*|[-<>=]/g) || [];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var cached = tokenCache[raw[i]];
+      if (cached !== undefined) {
+        if (cached) out.push(cached);
+        continue;
+      }
+      var t = raw[i];
+      if (t === '-') t = 'minus';
+      // Permission form: pannalama -> panna, saapidalama -> saapida.
+      if (/lama$/.test(t) && t.length > 6) t = t.slice(0, -4);
+      if (CANON[t]) t = CANON[t];
+      else if (!/^\d/.test(t)) t = collapse(t);
+      if (CANON[t]) t = CANON[t];
+      if (STOP[t]) { tokenCache[raw[i]] = null; continue; }
+      tokenCache[raw[i]] = t;
+      out.push(t);
+    }
+    return out;
+  }
+
+  function numbersOf(tokens) {
+    return tokens.filter(function (t) { return /^\d+(\.\d+)?$/.test(t); })
+                 .sort();
+  }
+  function sameNumbers(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function editDistance(a, b, cap) {
+    if (Math.abs(a.length - b.length) > cap) return cap + 1;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      var best = cur[0];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+                          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > cap) return cap + 1;
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[b.length];
+  }
+
+  function isCreatorQuestion(tokens, rawText) {
+    var set = {};
+    tokens.forEach(function (t) { set[t] = true; });
+    var verb = set.uruvaakina || set.senja || set.owner;
+    var subject = set.arivu || set.unna || set.nee || set.you ||
+                  /\barivu\b/.test(String(rawText).toLowerCase());
+    if (verb && subject) return true;
+    // "who made you" style: who + verb, even without naming Arivu.
+    if (verb && (set.who || set.yaru)) return true;
+    return false;
+  }
+
+  // Honest "theriyala" only for private / live / future requests.
+  // Known facts must never be routed here.
+  function theriyalaRule(tokens) {
+    var set = {};
+    tokens.forEach(function (t) { set[t] = true; });
+    var asking = set.sollu || set.enna || set.theriyuma || set.venum ||
+                 set.kodu || tokens.length <= 5;
+    var safetyAdvice = set.sollalama || set.share || set.kitayum;
+    if (!safetyAdvice && asking &&
+        (set.password || set.otp || set.pin || set.aadhaar ||
+         set.aadhar)) {
+      return 'enakku theriyala, adhu private information, ' +
+             'yaar kitayum share panna koodadhu';
+    }
+    if (set.lottery) {
+      return 'enakku theriyala, lottery number yaarukum ' +
+             'munnaadi theriyadhu, guess panna mudiyadhu';
+    }
+    if ((set.naalaiku || set.future) &&
+        (set.mazhai || set.result || set.stock || set.nadakum ||
+         set.eruma || set.kurayuma)) {
+      return 'enakku theriyala, future la enna aagum nu ' +
+             'yaarukum theriyadhu, guess panna mudiyadhu';
+    }
+    if (set.exam && set.kelvi && set.varum) {
+      return 'enakku theriyala, syllabus full ah padhinga, ' +
+             'guess panna mudiyadhu';
+    }
+    if (set.stock && (set.eruma || set.kurayuma || set.price)) {
+      return 'enakku theriyala, market guess panna mudiyadhu, risk iruku';
+    }
+    if (set.ippo && (set.bus || set.train || set.traffic ||
+                     set.score || set.open || set.enga)) {
+      return 'enakku theriyala, live information enakku illa, ' +
+             'official idathula check pannunga';
+    }
+    return null;
+  }
+
+  var INTENT = ['ezhudha', 'spelling', 'output', 'symbol', 'capital'];
+
+  var TOPIC_HINTS = [
+    ['coding', 'python javascript html css code console.log print ' +
+               'function loop variable tag property append list'],
+    ['college', 'exam college semester placement resume interview ' +
+                'notes revision internal model practical teacher ' +
+                'dbms java operating statistics'],
+    ['identity', 'yaaru nee peru name koopidu creator uruvaakina'],
+    ['correction', 'pudicha nyabagam vechuko correct thappu'],
+    ['theriyala', 'password otp pin lottery mazhai live stock ' +
+                  'private theriyala'],
+    ['gk', 'capital symbol continent state country india kerala ' +
+           'tamil nadu cricket hockey january february'],
+    ['daily', 'saapidu vanakkam morning night kaalai save rupees ' +
+              'link click dress clean movie snacks'],
+    ['subjects', 'maths percent average area science gravity atom ' +
+                 'binary search photosynthesis formula plus minus ' +
+                 'multiply divide rectangle']
+  ];
+
+  function suggestTopics(query) {
+    var tokens = normalize(query);
+    var set = {};
+    tokens.forEach(function (t) { set[t] = true; });
+    var scored = [];
+    TOPIC_HINTS.forEach(function (pair) {
+      var hits = 0;
+      pair[1].split(' ').forEach(function (h) {
+        if (set[h] || set[collapse(h)]) hits++;
+      });
+      if (hits) scored.push([hits, pair[0]]);
+    });
+    scored.sort(function (a, b) { return b[0] - a[0]; });
+    if (!scored.length) return ['subjects', 'gk'];
+    var out = [scored[0][1]];
+    if (scored[1] && scored[1][0] >= scored[0][0]) out.push(scored[1][1]);
+    return out;
+  }
+
+  function createRag(options) {
+    options = options || {};
+    var threshold = options.threshold != null
+      ? options.threshold : DEFAULT_THRESHOLD;
+    var shards = {}; // topic -> {docs, index, idf, vocab}
+
+    function addShard(shard) {
+      if (!shard || !shard.topic || !Array.isArray(shard.q) ||
+          !Array.isArray(shard.a)) {
+        throw new Error('invalid shard: expected {topic, a[], q[]}');
+      }
+      var docs = [], df = {}, index = {};
+      shard.q.forEach(function (pair, i) {
+        var tokens = normalize(pair[0]);
+        var uniq = {};
+        tokens.forEach(function (t) { uniq[t] = true; });
+        var aUniq = {};
+        normalize(shard.a[pair[1]]).forEach(function (t) {
+          if (!uniq[t] && !/^\d/.test(t)) aUniq[t] = true;
+        });
+        var doc = {
+          q: pair[0], a: shard.a[pair[1]], topic: shard.topic,
+          tokens: uniq, aTokens: aUniq,
+          numbers: numbersOf(tokens), idfSum: 0,
+          ops: tokens.filter(function (t) {
+            return t === 'plus' || t === 'minus' ||
+                   t === 'multiply' || t === 'divide' ||
+                   t === 'percent';
+          }).sort().join(',')
+        };
+        docs.push(doc);
+        Object.keys(uniq).forEach(function (t) {
+          df[t] = (df[t] || 0) + 1;
+          (index[t] = index[t] || []).push(i);
+        });
+        Object.keys(aUniq).forEach(function (t) {
+          df[t] = (df[t] || 0) + 1;
+          (index[t] = index[t] || []).push(i);
+        });
+      });
+      var idf = {}, n = docs.length;
+      Object.keys(df).forEach(function (t) {
+        idf[t] = Math.log(1 + n / df[t]);
+      });
+      docs.forEach(function (doc) {
+        Object.keys(doc.tokens).forEach(function (t) {
+          doc.idfSum += idf[t] || 0;
+        });
+        var aSum = 0;
+        Object.keys(doc.aTokens).forEach(function (t) {
+          aSum += idf[t] || 0;
+        });
+        doc.idfSum += Math.min(0.5 * aSum, 1.5);
+      });
+      shards[shard.topic] = {
+        docs: docs, index: index, idf: idf,
+        vocab: Object.keys(df)
+      };
+      return docs.length;
+    }
+
+    function fuzzyTokens(shardData, token) {
+      // Spelling-mistake tolerance for tokens missing from the vocab.
+      if (token.length < 4 || /^\d/.test(token)) return [];
+      var cap = token.length >= 9 ? 2 : 1, out = [];
+      for (var i = 0; i < shardData.vocab.length; i++) {
+        var v = shardData.vocab[i];
+        if (Math.abs(v.length - token.length) > cap) continue;
+        if (editDistance(token, v, cap) <= cap) out.push(v);
+        if (out.length >= 8) break;
+      }
+      return out;
+    }
+
+    function searchInShard(topic, qTokens, qNumbers, qOps) {
+      var sd = shards[topic];
+      if (!sd) return null;
+      var qUniq = {};
+      qTokens.forEach(function (t) { qUniq[t] = true; });
+      var qIdf = 0, candidates = {};
+      Object.keys(qUniq).forEach(function (t) {
+        var w = sd.idf[t];
+        if (w == null) {
+          // Unknown token: try spelling neighbours; count a modest
+          // weight so coverage is not inflated.
+          var near = fuzzyTokens(sd, t);
+          near.sort(function (a, b) {
+            return (sd.idf[b] || 0) - (sd.idf[a] || 0);
+          });
+          qIdf += near.length ? (sd.idf[near[0]] || 2.0) : 2.0;
+          near.forEach(function (v) {
+            (sd.index[v] || []).forEach(function (i) {
+              var c = candidates[i] = candidates[i] || { matched: 0, hits: 0 };
+              if (!c['f:' + t]) {
+                c['f:' + t] = true;
+                c.matched += 0.85 * (sd.idf[v] || 2.0) *
+                  (sd.docs[i].tokens[v] ? 1 : 0.5);
+                c.hits++;
+              }
+            });
+          });
+          return;
+        }
+        qIdf += w;
+        (sd.index[t] || []).forEach(function (i) {
+          var c = candidates[i] = candidates[i] || { matched: 0, hits: 0 };
+          c.matched += sd.docs[i].tokens[t] ? w : 0.5 * w;
+          c.hits++;
+        });
+      });
+      if (!qIdf) return null;
+      var best = null, second = null;
+      Object.keys(candidates).forEach(function (key) {
+        var doc = sd.docs[+key], c = candidates[key];
+        // Number guard: a maths/code answer is only valid for the
+        // exact same numbers. Any mismatch is a hard reject.
+        if (!sameNumbers(qNumbers, doc.numbers)) return;
+        // Operator guard: 16 plus 8 must never match 16 times 8.
+        if (qOps && doc.ops && qOps !== doc.ops) return;
+        if (qOps && !doc.ops && qNumbers.length) return;
+        // Intent guard: asking how to write/spell/output something
+        // must not match a generic use/meaning row.
+        for (var gi = 0; gi < INTENT.length; gi++) {
+          if (qUniq[INTENT[gi]] && !doc.tokens[INTENT[gi]] &&
+              !doc.aTokens[INTENT[gi]]) return;
+        }
+        var f1 = (2 * c.matched) / (qIdf + doc.idfSum);
+        var coverage = c.matched / qIdf;
+        var hit = {
+          answer: doc.a, topic: topic, confidence: f1,
+          coverage: coverage, hits: c.hits, matchedQuestion: doc.q, qIdf: qIdf, qTokenCount: Object.keys(doc.tokens).length,
+          source: 'pack'
+        };
+        if (!best || f1 > best.confidence) { second = best; best = hit; }
+        else if (!second || f1 > second.confidence) { second = hit; }
+      });
+      if (best) best._second = second;
+      return best;
+    }
+
+    function search(query, opts) {
+      opts = opts || {};
+      var limit = opts.threshold != null ? opts.threshold : threshold;
+      var tokens = normalize(query);
+      if (!tokens.length) return null;
+      if (isCreatorQuestion(tokens, query)) {
+        return { answer: CREATOR_ANSWER, topic: 'identity',
+                 confidence: 1, coverage: 1, hits: tokens.length,
+                 matchedQuestion: null, source: 'creator-rule' };
+      }
+      var tokenSet = {};
+      tokens.forEach(function (t) { tokenSet[t] = true; });
+      if (tokenSet.yaru && tokens.length <= 2 &&
+          (tokenSet.nee || tokens.length === 1 ||
+           /\barivu\b/.test(String(query).toLowerCase()))) {
+        return { answer: 'naan arivu ai, unga kelvi ku badhil ' +
+                   'solla vandha ai assistant',
+                 topic: 'identity', confidence: 1, coverage: 1,
+                 hits: tokens.length, matchedQuestion: null,
+                 source: 'identity-rule' };
+      }
+      var honest = theriyalaRule(tokens);
+      if (honest) {
+        return { answer: honest, topic: 'theriyala', confidence: 1,
+                 coverage: 1, hits: tokens.length,
+                 matchedQuestion: null, source: 'theriyala-rule' };
+      }
+      var topics = opts.topics || Object.keys(shards);
+      var qNumbers = numbersOf(tokens);
+      var qOps = tokens.filter(function (t) {
+        return t === 'plus' || t === 'minus' || t === 'multiply' ||
+               t === 'divide' || t === 'percent';
+      }).sort().join(',');
+      var results = [];
+      topics.forEach(function (topic) {
+        var hit = searchInShard(topic, tokens, qNumbers, qOps);
+        if (hit) results.push(hit);
+      });
+      results.sort(function (a, b) { return b.confidence - a.confidence; });
+      var best = results[0];
+      if (!best) return null;
+      // Ambiguity guard: a near-tie with a different answer at
+      // non-exact confidence is a guess, so fall through.
+      var rivals = [];
+      if (best._second) rivals.push(best._second);
+      if (results[1]) rivals.push(results[1]);
+      for (var i = 0; i < rivals.length; i++) {
+        var r = rivals[i];
+        if (r.answer !== best.answer &&
+            best.confidence - r.confidence < 0.015 &&
+            best.confidence < 0.80) {
+          return null;
+        }
+      }
+      // A past-event question is a factual lookup for the brain,
+      // not a live/private theriyala case.
+      if ((tokenSet.yesterday || tokenSet.nethu) &&
+          best.topic === 'theriyala' && best.source === 'pack') {
+        return null;
+      }
+      delete best._second;
+      if (best.confidence < limit) return null;
+      if (best.coverage < 0.45) return null;
+      if (tokens.length > 1 && best.hits < 2) return null;
+      // One generic word (e.g. yaaru) must not pick a random row.
+      if (tokens.length === 1 && best.qTokenCount > 1 &&
+          best.confidence < 0.9 && best.qIdf < 6) return null;
+      return best;
+    }
+
+    // Lazy path for a phone: load only the suggested shard(s) first.
+    // loadShard(topic, file) must return a Promise of the shard object.
+    // With opts.fallbackAll, remaining shards load only on a miss.
+    function searchLazy(query, manifest, loadShard, opts) {
+      opts = opts || {};
+      var byTopic = {};
+      (manifest.shards || []).forEach(function (s) { byTopic[s.topic] = s; });
+      var self = this;
+      function ensure(topics) {
+        return Promise.all(topics.map(function (topic) {
+          if (shards[topic] || !byTopic[topic]) return null;
+          return Promise.resolve(loadShard(topic, byTopic[topic].file))
+            .then(function (shard) { addShard(shard); });
+        }));
+      }
+      var first = opts.topics || suggestTopics(query);
+      return ensure(first).then(function () {
+        var hit = search(query, { topics: first,
+                                  threshold: opts.threshold });
+        if (hit || !opts.fallbackAll) return hit;
+        var rest = Object.keys(byTopic).filter(function (t) {
+          return first.indexOf(t) < 0;
+        });
+        return ensure(rest).then(function () {
+          return search(query, { threshold: opts.threshold });
+        });
+      });
+    }
+
+    return {
+      addShard: addShard,
+      addShards: function (list) { list.forEach(addShard); },
+      search: search,
+      searchLazy: searchLazy,
+      loadedTopics: function () { return Object.keys(shards); },
+      stats: function () {
+        var out = {};
+        Object.keys(shards).forEach(function (t) {
+          out[t] = shards[t].docs.length;
+        });
+        return out;
+      }
+    };
+  }
+
+  var api = {
+    createRag: createRag,
+    normalize: normalize,
+    suggestTopics: suggestTopics,
+    DEFAULT_THRESHOLD: DEFAULT_THRESHOLD,
+    CREATOR_ANSWER: CREATOR_ANSWER,
+    version: 'v60-candidate'
+  };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  global.ArivuRag = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Arivu AI v60 candidate: adapter between pack (window.ArivuRag) and
+ * integration hook (window.ArivuRagPack.retrieve). Lazy: manifest and
+ * shards fetch only on first pack query, one topic shard at a time.
+ * Any failure returns [] so the hook falls through silently. */
+(function (root) {
+  'use strict';
+  var BASE = 'rag-pack-v60/';
+  var TOPICS = ['subjects', 'coding', 'daily', 'gk', 'theriyala',
+    'college', 'identity', 'correction'];
+  var rag = null;
+  var manifestPromise = null;
+  var shardPromises = {};
+
+  function fetchJson(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('pack fetch failed');
+      return r.json();
+    });
+  }
+  function manifest() {
+    if (!manifestPromise) {
+      manifestPromise = fetchJson(BASE + 'manifest.json')
+        .catch(function () { manifestPromise = null; return null; });
+    }
+    return manifestPromise;
+  }
+  function ensureRag() {
+    if (!root.ArivuRag || !root.ArivuRag.createRag) return null;
+    if (!rag) rag = root.ArivuRag.createRag({ threshold: 0.58 });
+    return rag;
+  }
+  function loadShard(topic, file) {
+    if (!shardPromises[topic]) {
+      shardPromises[topic] = fetchJson(BASE + (file || ('shard-' + topic + '.json')))
+        .then(function (shard) {
+          var r = ensureRag();
+          if (r && r.loadedTopics().indexOf(topic) < 0) r.addShard(shard);
+          return shard;
+        })
+        .catch(function () { delete shardPromises[topic]; return null; });
+    }
+    return shardPromises[topic];
+  }
+  function rename(text, hit, query) {
+    var t = root.BlackPantherTheme;
+    if (t && t.renameAnswer) {
+      return t.renameAnswer(text, {
+        identity: hit.topic === 'identity',
+        askedFormer: /arivu|formerly|old name|pazhaya/i.test(query || '')
+      });
+    }
+    return String(text || '').replace(/Arivu AI/g, 'Black Panther');
+  }
+  function toHit(hit, query) {
+    if (!hit) return [];
+    return [{
+      id: 'rag-pack-' + hit.topic,
+      category: hit.topic,
+      title: hit.topic,
+      text: hit.matchedQuestion || '',
+      answer: rename(hit.answer, hit, query),
+      score: hit.confidence,
+      source: hit.source || 'pack'
+    }];
+  }
+  function retrieve(query, opts) {
+    opts = opts || {};
+    var r = ensureRag();
+    if (!r) return Promise.resolve([]);
+    var cats = (opts.categories || []).filter(function (c) {
+      return TOPICS.indexOf(c) >= 0;
+    });
+    return manifest().then(function (m) {
+      if (!m) return [];
+      if (cats.length) {
+        return Promise.all(cats.map(function (t) { return loadShard(t); }))
+          .then(function () { return toHit(r.search(query, { topics: cats }), query); });
+      }
+      return r.searchLazy(query, m, loadShard, { fallbackAll: true })
+        .then(function (hit) { return toHit(hit, query); });
+    }).catch(function () { return []; });
+  }
+  root.ArivuRagPack = { retrieve: retrieve };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = root.ArivuRagPack;
+  }
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+</script>
+<script>
+/* Arivu AI v60 candidate — RAG data-pack hook (LOCAL ONLY, not deployed).
+ *
+ * Coordinator: paste this whole file as ONE new <script> block AFTER the
+ * v59 glue (v59 file ~L24992) and v59 snippet (~L25081), i.e. last before
+ * </body>. It wraps liveTool() by name — deliberately NOT submit(), because
+ * the send button listener captured the ORIGINAL submit at v59 L2848, so a
+ * submit wrapper misses send taps. Base submit() calls liveTool(text) by
+ * name (L2787), so this hook sees every entry path (send tap, Enter, form,
+ * chips, voice).
+ *
+ * Standing rules honoured here:
+ *  - Brain first, default ON. There is NO brain ON/OFF option anywhere in
+ *    this file and none must be added (v59 has no #brainToggle element;
+ *    brainOn=true at L2347 is never reassigned).
+ *  - RAG pack answers directly ONLY for narrow gated categories
+ *    (identity/creator, college, configured known-fact triggers) at high
+ *    confidence; otherwise it is the silent layer between a busy/offline
+ *    brain and the scratch model.
+ *  - Scratch still runs silently only when brain is busy/offline AND the
+ *    pack has no confident hit (this hook returns null -> base submit
+ *    falls to ask(text), the v56 correction-gated scratch, L2791).
+ *  - NO error reason in chat: every pack failure resolves to null and the
+ *    normal pipeline continues. Nothing here writes UI, chips or buttons.
+ *  - User is called by their OWN saved name only; never defaults to the
+ *    creator's name. Creator question answers "<creator> created <app>".
+ *  - No new UI text at all, so English + Tamil UI is unchanged; the only
+ *    strings composed here are chat answers in the user's script style.
+ *
+ * EXPECTED PACK API (pack team building in parallel; either form works):
+ *
+ *  Form A — JS provider (preferred if pack ships code):
+ *    window.ArivuRagPack = {
+ *      version: 'x.y.z',
+ *      retrieve: function (query, opts) -> Promise<{
+ *        hits: [{ id, category, score (0..1), title, text,
+ *                 answer (optional, preferred verbatim), source }],
+ *        version (optional)
+ *      }>
+ *      // opts = { limit, categories: [..]|null, userName: string|null }
+ *    }
+ *
+ *  Form B — static data pack (no pack JS needed; this hook retrieves):
+ *    window.ArivuRagPackConfig = { manifestUrl: 'rag-pack/manifest.json' }
+ *    manifest.json = {
+ *      packId, version, lang: ['en','ta'],
+ *      categories: ['identity','college','known-fact', ...],
+ *      chunksUrl: 'rag-pack/chunks.json'            // OR
+ *      shards: [{ id, url, bytes, categories }]     // lazy per-shard fetch
+ *    }
+ *    chunks/shard JSON = [ chunk, ... ] or { chunks: [ chunk, ... ] }
+ *    chunk = { id, category, title, text, answer?, keywords?: [],
+ *              lang?: 'en'|'ta', source? }
+ *    Answer/text may contain {app}, {creator}, {name} placeholders;
+ *    {name} is replaced by the user's own saved name or removed.
+ *    Retrieval reuses window.ArivuRAG.searchChunks when present
+ *    (v59 L3774), else a built-in token-overlap scorer.
+ *
+ * Lazy load: nothing is fetched at install. The manifest/provider is first
+ * touched on a gated question or after the brain path returns nothing.
+ * A failed load is cached briefly (retryMs) and always falls through.
+ *
+ * RENAME-READY (2026-12-27, NOT approved, do not rename yet): the display
+ * name lives in ONE place — APP_CONFIG.displayName below (mirrored to
+ * window.ArivuAppConfig). Every string this hook composes reads it, and
+ * applyDisplayName() points document.title / #modelName / sidebar brand at
+ * it with the CURRENT name, so a later approved rename is one edit here
+ * plus the coordinator sweeping the hard-coded spots listed in
+ * integration_plan.md. No theme/UI change is made by this file.
+ */
+(function (root) {
+  'use strict';
+
+  /* ===== ONE place for app identity (rename = edit displayName only) ===== */
+  var APP_CONFIG = {
+    displayName: 'BLACK PANTHER',
+    creatorName: 'Sreejith',
+    versionLabel: 'v60'
+  };
+  if (root && !root.ArivuAppConfig) root.ArivuAppConfig = APP_CONFIG;
+  else if (root && root.ArivuAppConfig) APP_CONFIG = root.ArivuAppConfig;
+
+  var DEFAULTS = {
+    manifestUrl: 'rag-pack/manifest.json',
+    timeoutMs: 2500,          /* pack must never freeze chat */
+    retryMs: 60000,           /* failed load: fall through, retry later */
+    directThreshold: 0.82,    /* gated category, answer before brain */
+    fallbackThreshold: 0.62,  /* brain busy/offline, answer before scratch */
+    limit: 3,
+    handleCorrections: true,  /* also fixes send-tap correction bypass */
+    knownFactTriggers: ['arivu', 'madha', 'placement cell'],
+    categories: ['identity', 'college', 'known-fact']
+  };
+  function config() {
+    var c = {}, k;
+    for (k in DEFAULTS) c[k] = DEFAULTS[k];
+    var user = (root && root.ArivuRagPackConfig) || {};
+    for (k in user) c[k] = user[k];
+    return c;
+  }
+
+  function safe(fn, fallback) {
+    try { var v = fn(); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function isTamilScript(text) { return /[\u0B80-\u0BFF]/.test(String(text || '')); }
+  function norm(text) {
+    return ' ' + String(text || '').toLowerCase()
+      .replace(/[^a-z0-9\u0B80-\u0BFF ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+
+  /* User's OWN name only. Sources, in order: profile memory (arivuMemory
+   * .peru, v59 L2592/L2950), v56 memory profile, agent memory. Empty when
+   * unknown — NEVER the creator's name as a default. */
+  function userName() {
+    var n = safe(function () {
+      return (typeof arivuMemory !== 'undefined' && arivuMemory && arivuMemory.peru) || '';
+    }, '');
+    if (!n) n = safe(function () {
+      var p = root.ArivuMemory && root.ArivuMemory.getProfile();
+      return (p && (p.name || p.peru)) || '';
+    }, '');
+    if (!n) n = safe(function () {
+      var m = root.ArivuAgent && root.ArivuAgent.getMemory();
+      return (m && m.name) || '';
+    }, '');
+    n = String(n || '').trim();
+    return n || null;
+  }
+
+  /* ---- Category gate: narrow, conservative, cheap (no pack load) ---- */
+  var EXCLUDE = /\b(image|photo|picture|padam|video|weather|mazhai|news|remind|reminder|delete|send|publish|post|upload|buy|order|otp|password|pin)\b/;
+  function classify(text, cfg) {
+    cfg = cfg || config();
+    var raw = String(text || '');
+    var t = norm(raw);
+    if (!t.trim() || EXCLUDE.test(t)) return null;
+    /* Personal memory ("en peru enna") belongs to memoryTool, not pack. */
+    if (/\b(en|my)\s+(peru|name|oor|college|friend|vayasu|age)\b/.test(t) &&
+        !/\b(madha|placement)\b/.test(t)) return null;
+    if (/\b(who\s+(created|made|built|developed)\s+(you|arivu)|your\s+creator|creator\s+yaaru|unna\s+yaar|yaar\s+create|create\s+panna.*yaaru|nee\s+yaaru|who\s+are\s+you|un\s+peru\s+enna|uruvakki|uruvakku)\b/.test(t) ||
+        /(உன்னை|உங்களை).*(உருவாக்க|படைத்த)|நீ\s*யார்|உன்\s*பெயர்\s*என்ன/.test(raw)) {
+      return { category: 'identity', gated: true };
+    }
+    if (/\b(madha|placement\s+cell)\b/.test(t) ||
+        (/\b(college|campus|department|hod|principal)\b/.test(t) &&
+         /\b(enna|what|where|enga|yaaru|who|eppo|when|pathi|about|details?|address|iruku|irukku)\b/.test(t)) ||
+        /(கல்லூரி|மாதா)/.test(raw)) {
+      /* Today's Day Order is set daily by staff/user — dynamic, not pack. */
+      if (/\bday\s+order\b/.test(t) && /\b(innaiku|today|ippo)\b/.test(t)) return null;
+      return { category: 'college', gated: true };
+    }
+    var triggers = cfg.knownFactTriggers || [];
+    for (var i = 0; i < triggers.length; i++) {
+      if (triggers[i] && t.indexOf(' ' + String(triggers[i]).toLowerCase() + ' ') >= 0) {
+        return { category: 'known-fact', gated: true };
+      }
+    }
+    return null;
+  }
+
+  /* ---- Pack loading (lazy, cached, silent on failure) ---- */
+  var loadState = { promise: null, chunks: null, failedAt: 0, version: null };
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; resolve(null); }
+      }, ms);
+      Promise.resolve(promise).then(function (v) {
+        if (!done) { done = true; clearTimeout(timer); resolve(v); }
+      }, function () {
+        if (!done) { done = true; clearTimeout(timer); resolve(null); }
+      });
+    });
+  }
+  function fetchJson(url, cfg) {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return withTimeout(fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r && r.ok ? r.json() : null; }), cfg.timeoutMs);
+  }
+  function joinUrl(base, rel) {
+    if (!rel) return rel;
+    if (/^(https?:)?\/\//.test(rel) || rel.charAt(0) === '/') return rel;
+    var dir = String(base || '').replace(/[^/]*$/, '');
+    return dir + rel;
+  }
+  function normalizeChunk(c, i) {
+    if (!c || typeof c !== 'object') return null;
+    var text = String(c.text || c.body || c.content || '').trim();
+    var answer = String(c.answer || '').trim();
+    if (!text && !answer) return null;
+    return {
+      id: String(c.id || ('pack-' + i)),
+      category: String(c.category || 'known-fact'),
+      title: String(c.title || c.heading || c.topic || ''),
+      text: text || answer,
+      answer: answer || null,
+      keywords: Array.isArray(c.keywords) ? c.keywords.map(String) : [],
+      lang: c.lang || null,
+      source: c.source || null
+    };
+  }
+  function loadChunks(cfg) {
+    if (loadState.chunks) return Promise.resolve(loadState.chunks);
+    if (loadState.promise) return loadState.promise;
+    if (loadState.failedAt && Date.now() - loadState.failedAt < cfg.retryMs) {
+      return Promise.resolve(null);
+    }
+    loadState.promise = fetchJson(cfg.manifestUrl, cfg).then(function (manifest) {
+      if (!manifest || typeof manifest !== 'object') return null;
+      loadState.version = manifest.version || null;
+      var urls = [];
+      if (Array.isArray(manifest.shards) && manifest.shards.length) {
+        manifest.shards.forEach(function (s) {
+          if (s && s.url) urls.push(joinUrl(cfg.manifestUrl, s.url));
+        });
+      } else if (manifest.chunksUrl) {
+        urls.push(joinUrl(cfg.manifestUrl, manifest.chunksUrl));
+      } else if (Array.isArray(manifest.chunks)) {
+        return manifest.chunks;
+      }
+      if (!urls.length) return null;
+      return Promise.all(urls.map(function (u) { return fetchJson(u, cfg); }))
+        .then(function (parts) {
+          var all = [];
+          parts.forEach(function (p) {
+            var arr = Array.isArray(p) ? p : (p && Array.isArray(p.chunks) ? p.chunks : []);
+            all = all.concat(arr);
+          });
+          return all.length ? all : null;
+        });
+    }).then(function (raw) {
+      loadState.promise = null;
+      if (!raw) { loadState.failedAt = Date.now(); return null; }
+      var chunks = raw.map(normalizeChunk).filter(Boolean);
+      if (!chunks.length) { loadState.failedAt = Date.now(); return null; }
+      loadState.chunks = chunks;
+      return chunks;
+    }).catch(function () {
+      loadState.promise = null;
+      loadState.failedAt = Date.now();
+      return null;
+    });
+    return loadState.promise;
+  }
+
+  /* ---- Retrieval: provider API first, else local scoring ---- */
+  function tokenSet(s) {
+    var out = {};
+    norm(s).split(' ').forEach(function (w) { if (w.length > 1) out[w] = true; });
+    return out;
+  }
+  function localScore(query, chunk) {
+    var q = tokenSet(query);
+    var hay = tokenSet(chunk.title + ' ' + chunk.text + ' ' +
+      chunk.keywords.join(' ') + ' ' + chunk.category);
+    var qKeys = Object.keys(q);
+    if (!qKeys.length) return 0;
+    var hit = 0;
+    qKeys.forEach(function (w) { if (hay[w]) hit++; });
+    var score = hit / qKeys.length;
+    /* Exact keyword/title phrase match is a strong known-fact signal. */
+    var t = norm(query);
+    chunk.keywords.concat([chunk.title]).forEach(function (k) {
+      if (k && t.indexOf(' ' + String(k).toLowerCase() + ' ') >= 0) {
+        score = Math.max(score, 0.9);
+      }
+    });
+    return Math.min(1, score);
+  }
+  function retrieveLocal(query, chunks, opts) {
+    var pool = chunks.filter(function (c) {
+      return !opts.categories || opts.categories.indexOf(c.category) >= 0;
+    });
+    if (!pool.length) pool = chunks;
+    /* Reuse the existing RAG engine when present (same chunk shape). */
+    var ragHits = safe(function () {
+      if (!root.ArivuRAG || typeof root.ArivuRAG.searchChunks !== 'function') return null;
+      var adapted = pool.map(function (c) {
+        return { id: c.id, collection: 'rag-pack', fileName: c.title || c.id,
+          heading: c.title, text: (c.answer ? c.answer + '\n' : '') + c.text,
+          page: null, _pack: c };
+      });
+      var out = root.ArivuRAG.searchChunks(adapted, query, { limit: opts.limit });
+      if (!out || out.lowConfidence || !out.results || !out.results.length) return null;
+      return out.results.map(function (r) {
+        var c = r.chunk._pack;
+        return { id: c.id, category: c.category, title: c.title, text: c.text,
+          answer: c.answer, source: c.source,
+          score: Math.max(0, Math.min(1, r.coverage || 0)) };
+      });
+    }, null);
+    if (ragHits && ragHits.length) return ragHits;
+    return pool.map(function (c) {
+      return { id: c.id, category: c.category, title: c.title, text: c.text,
+        answer: c.answer, source: c.source, score: localScore(query, c) };
+    }).filter(function (h) { return h.score > 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, opts.limit);
+  }
+  function normalizeHits(res, opts) {
+    var hits = res && Array.isArray(res.hits) ? res.hits
+      : (Array.isArray(res) ? res : []);
+    return hits.map(function (h, i) {
+      if (!h || typeof h !== 'object') return null;
+      var c = normalizeChunk(h, i);
+      if (!c) return null;
+      c.score = Math.max(0, Math.min(1, Number(h.score) || 0));
+      return c;
+    }).filter(Boolean)
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, opts.limit);
+  }
+  function retrieve(query, opts) {
+    var cfg = config();
+    opts = opts || {};
+    opts.limit = opts.limit || cfg.limit;
+    opts.categories = opts.categories || null;
+    var provider = root && root.ArivuRagPack;
+    if (provider && typeof provider.retrieve === 'function') {
+      return withTimeout(safe(function () {
+        return provider.retrieve(query, {
+          limit: opts.limit, categories: opts.categories, userName: userName()
+        });
+      }, null), cfg.timeoutMs).then(function (res) {
+        var hits = normalizeHits(res, opts);
+        if (hits.length) return hits;
+        return loadChunks(cfg).then(function (chunks) {
+          return chunks ? retrieveLocal(query, chunks, opts) : [];
+        });
+      }).catch(function () { return []; });
+    }
+    return loadChunks(cfg).then(function (chunks) {
+      return chunks ? retrieveLocal(query, chunks, opts) : [];
+    }).catch(function () { return []; });
+  }
+
+  /* ---- Answer composition (chat text only, no UI) ---- */
+  function fillPlaceholders(s, name) {
+    return String(s || '')
+      .replace(/\{app\}/g, APP_CONFIG.displayName)
+      .replace(/\{creator\}/g, APP_CONFIG.creatorName)
+      .replace(/\{name\}/g, name || '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\s+([,.!?])/g, '$1')
+      .trim();
+  }
+  function composeAnswer(hit, query) {
+    if (!hit) return null;
+    var name = userName();
+    var body = fillPlaceholders(hit.answer || hit.text, name);
+    if (!body) return null;
+    if (hit.category === 'identity') {
+      var creatorLine = isTamilScript(query)
+        ? APP_CONFIG.displayName + '-ஐ ' + APP_CONFIG.creatorName + ' உருவாக்கினார்.'
+        : APP_CONFIG.creatorName + ' created Black Panther' + '.';
+      if (body.indexOf(APP_CONFIG.creatorName) < 0) body = creatorLine + ' ' + body;
+    }
+    return body;
+  }
+  function packAnswer(query, categories, threshold) {
+    return retrieve(query, { categories: categories }).then(function (hits) {
+      var top = hits && hits[0];
+      if (!top || top.score < threshold) return null;
+      /* Ambiguous top-2 at direct level: let the brain decide instead. */
+      if (threshold >= config().directThreshold && hits[1] &&
+          top.score - hits[1].score < 0.05 && hits[1].id !== top.id) return null;
+      var answer = composeAnswer(top, query);
+      if (!answer) return null;
+      safe(function () {
+        if (root) root.__lastSources = [{
+          collection: 'rag-pack', title: top.title || top.source || 'Knowledge',
+          topic: top.category, chunkId: top.id
+        }];
+      }, null);
+      return answer;
+    }).catch(function () { return null; });
+  }
+
+  /* ---- Display name: one constant, current name applied (no rename) ---- */
+  function applyDisplayName() {
+    safe(function () {
+      if (typeof document === 'undefined') return;
+      document.title = APP_CONFIG.displayName;
+      var model = document.getElementById('modelName');
+      if (model && model.firstChild && model.firstChild.nodeType === 3) {
+        model.firstChild.nodeValue = APP_CONFIG.displayName + ' ';
+      }
+      var brand = document.querySelector('#sidebar .brand');
+      if (brand) {
+        for (var i = 0; i < brand.childNodes.length; i++) {
+          var n = brand.childNodes[i];
+          if (n.nodeType === 3 && n.nodeValue.trim()) {
+            n.nodeValue = ' ' + APP_CONFIG.displayName;
+          }
+        }
+      }
+    }, null);
+  }
+
+  /* ---- Install: wrap liveTool by name (see header for why) ---- */
+  function install() {
+    if (!root || root.__arivuRagPackHookInstalled) return false;
+    if (typeof liveTool !== 'function') return false;
+    var originalLiveTool = liveTool;
+    root.__arivuRagPackHookInstalled = true;
+
+    liveTool = async function (text) {
+      var cfg = config();
+      var query = String(text || '');
+
+      /* 0. Safety first on EVERY path (send tap bypasses the v57 submit
+       *    wrapper; liveTool does not get bypassed). Silent if absent. */
+      var risk = safe(function () {
+        return root.ArivuEmotion && root.ArivuEmotion.selfHarmCheck
+          ? root.ArivuEmotion.selfHarmCheck(query) : null;
+      }, null);
+      if (risk && risk.risk) return risk.response || null;
+
+      /* 1. User-taught correction capture + correction memory win over
+       *    pack and brain (existing v56 modules; capture here also covers
+       *    the send-tap path that skips the v56 submit wrapper). */
+      if (cfg.handleCorrections) {
+        var parsed = safe(function () {
+          return root.ArivuScratchMemory && root.ArivuScratchMemory.parseCorrection
+            ? root.ArivuScratchMemory.parseCorrection(query,
+                typeof lastQuestion !== 'undefined' ? lastQuestion : '')
+            : null;
+        }, null);
+        if (parsed && parsed.question && parsed.answer) {
+          var saved = safe(function () {
+            return root.ArivuScratchMemory.saveCorrection(parsed.question, parsed.answer);
+          }, null);
+          if (saved && saved.ok) {
+            return isTamilScript(query)
+              ? 'சரி, திருத்தத்தைச் சேமித்துவிட்டேன். அதே கேள்வியை மீண்டும் கேட்டால் சரியான பதில் வரும்.'
+              : 'Correction saved. Ask the same question again and the correct answer will come.';
+          }
+        }
+        var correction = safe(function () {
+          if (!root.ArivuScratchMemory || !root.ArivuScratchMemory.retrieve) return null;
+          var r = root.ArivuScratchMemory.retrieve(query, {});
+          return r && r.hit === 'correction' ? r.answer : null;
+        }, null);
+        if (correction) return correction;
+      }
+
+      /* 2. Gated pack categories (identity / college / known-fact trigger):
+       *    high-confidence pack answer first — fast, correct, works
+       *    offline. Miss or ambiguity falls through to the brain. */
+      var gate = classify(query, cfg);
+      if (gate && gate.gated) {
+        var direct = await packAnswer(query, [gate.category], cfg.directThreshold);
+        if (direct) return direct;
+      }
+
+      /* 3. Brain first (default ON, no toggle): the untouched v59 pipeline
+       *    — memory/security local commands, agent+RAG notes, brain race,
+       *    tools. Any answer it returns is final. */
+      var answer = null;
+      try { answer = await originalLiveTool(query); } catch (e) { answer = null; }
+      if (answer != null && String(answer).trim() !== '') return answer;
+
+      /* 4. Brain busy/offline (original returned null): pack before
+       *    scratch, lower threshold, all categories. */
+      var fallback = await packAnswer(query, null, cfg.fallbackThreshold);
+      if (fallback) return fallback;
+
+      /* 5. Silent scratch: return null, base submit runs ask(text). */
+      return null;
+    };
+    applyDisplayName();
+    return true;
+  }
+
+  var api = {
+    APP_CONFIG: APP_CONFIG,
+    classify: classify,
+    retrieve: retrieve,
+    composeAnswer: composeAnswer,
+    userName: userName,
+    applyDisplayName: applyDisplayName,
+    install: install,
+    _loadState: loadState,
+    _localScore: localScore,
+    _normalizeChunk: normalizeChunk
+  };
+  if (root) root.ArivuRagPackHook = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+
+  /* Browser auto-install; retry once if liveTool is not defined yet. */
+  if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+    if (!install() && document.addEventListener) {
+      document.addEventListener('DOMContentLoaded', function () { install(); });
+    }
+  }
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+</script>
+<script>
+/* Black Panther — interactive panther mascot (v60 candidate, local only).
+   Lightweight inline SVG + CSS. No video, no external assets/fonts.
+   App name stays "Black Panther" here (coordinator handles the approved v60 rename);
+   default style 1 = matte black + silver/violet with claw marks (Sreejith's pick),
+   other 7 presets remain switchable.
+   API: window.ArivuPanther = { setState, getState, setStyle, mount, destroy }
+   States: idle, typing, sent, thinking, listening (alias: speaking),
+           answer-ready, tap. All failures are silent by design. */
+(function () {
+  'use strict';
+  try {
+    var STATES = ['idle', 'typing', 'sent', 'thinking', 'listening', 'answer-ready', 'tap'];
+    var ALIASES = { speaking: 'listening', answerReady: 'answer-ready', ready: 'answer-ready' };
+    var GREETING = 'Hello! Ask me anything. / வணக்கம்! எதையும் கேளுங்கள்.';
+    var ARIA = 'Black Panther panther mascot. Tap for a greeting. / Black Panther கருஞ்சிறுத்தை. வணக்கத்திற்கு தட்டவும்.';
+
+    var CSS = [
+      '.bp-root{--bp-fur:#111114;--bp-muzzle:#1e1e24;--bp-accent:#a78bfa;--bp-eye:#d8c9ff;--bp-claw:#d4d4d8;',
+      '--bp-line:#08080a;--bp-inner:#2e1065;--bp-bubble:#1b1b21;--bp-bubble-text:#f4f1ff;',
+      'position:absolute;left:8px;bottom:calc(100% + 6px);width:56px;height:56px;z-index:60;',
+      'pointer-events:none;font-family:inherit}',
+      '.bp-root.bp-fixed{position:fixed;left:10px;bottom:calc(132px + env(safe-area-inset-bottom,0px))}',
+      /* 8 style presets — switch by class bp-style-1..8 (or ArivuPanther.setStyle(n)) */
+      '.bp-style-1{--bp-fur:#111114;--bp-muzzle:#1e1e24;--bp-accent:#a78bfa;--bp-eye:#d8c9ff;--bp-claw:#d4d4d8;--bp-line:#08080a;--bp-inner:#2e1065;--bp-bubble:#1b1b21;--bp-bubble-text:#f4f1ff}', /* 1 matte black + silver/violet, claw marks (picked) */
+      '.bp-style-2{--bp-fur:#1a1408;--bp-muzzle:#2b2010;--bp-accent:#f5b301;--bp-eye:#ffd34d;--bp-line:#0f0b04;--bp-inner:#57400f;--bp-bubble:#2a2110;--bp-bubble-text:#fff6dd}', /* 2 gold */
+      '.bp-style-3{--bp-fur:#1c1e22;--bp-muzzle:#2c2f34;--bp-accent:#c0c6ce;--bp-eye:#e5e9ee;--bp-line:#101215;--bp-inner:#4a4f57;--bp-bubble:#26292e;--bp-bubble-text:#f2f4f6}', /* 3 silver */
+      '.bp-style-4{--bp-fur:#0b1a1a;--bp-muzzle:#14302e;--bp-accent:#14b8a6;--bp-eye:#5eead4;--bp-line:#061110;--bp-inner:#0f4a44;--bp-bubble:#102826;--bp-bubble-text:#e6fff9}', /* 4 teal */
+      '.bp-style-5{--bp-fur:#1c0f10;--bp-muzzle:#30181a;--bp-accent:#ef4444;--bp-eye:#fca5a5;--bp-line:#110708;--bp-inner:#5c2226;--bp-bubble:#2b1618;--bp-bubble-text:#ffecec}', /* 5 red */
+      '.bp-style-6{--bp-fur:#ece7dd;--bp-muzzle:#ffffff;--bp-accent:#7c3aed;--bp-eye:#1f2937;--bp-line:#2a2620;--bp-inner:#d8c9f5;--bp-bubble:#ffffff;--bp-bubble-text:#26221c}', /* 6 light */
+      '.bp-style-7{--bp-fur:#0d1a10;--bp-muzzle:#17301d;--bp-accent:#22c55e;--bp-eye:#86efac;--bp-line:#071009;--bp-inner:#14532d;--bp-bubble:#12251a;--bp-bubble-text:#eafff1}', /* 7 green */
+      '.bp-style-8{--bp-fur:#161210;--bp-muzzle:#2a2019;--bp-accent:#ffcf5c;--bp-eye:#ffe9b0;--bp-line:#0c0906;--bp-inner:#6b3a2a;--bp-bubble:#2b2118;--bp-bubble-text:#fff7e6}', /* 8 kolam */
+      '.bp-btn{pointer-events:auto;width:56px;height:56px;padding:0;margin:0;border-radius:50%;',
+      'border:1px solid var(--bp-accent);background:var(--bp-fur);cursor:pointer;display:block;',
+      'box-shadow:0 4px 14px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}',
+      '.bp-btn:focus-visible{outline:2px solid var(--bp-accent);outline-offset:2px}',
+      '.bp-btn svg{width:100%;height:100%;display:block;overflow:visible}',
+      '.bp-bubble{pointer-events:none;position:absolute;left:62px;bottom:10px;width:max-content;',
+      'max-width:min(190px,calc(100vw - 84px));padding:8px 11px;border-radius:12px 12px 12px 3px;',
+      'background:var(--bp-bubble);color:var(--bp-bubble-text);border:1px solid var(--bp-accent);',
+      'font-size:13px;line-height:1.45;opacity:0;transform:translateY(4px);',
+      'transition:opacity .25s ease,transform .25s ease}',
+      '.bp-root.bp-show-bubble .bp-bubble{opacity:1;transform:translateY(0)}',
+      '.bp-fur{fill:var(--bp-fur)}.bp-muzzle{fill:var(--bp-muzzle)}.bp-accent{fill:var(--bp-accent)}',
+      '.bp-eye{fill:var(--bp-eye)}.bp-inner{fill:var(--bp-inner)}',
+      '.bp-line{stroke:var(--bp-line);fill:none;stroke-linecap:round;stroke-linejoin:round}',
+      '.bp-accent-line{stroke:var(--bp-accent);fill:none;stroke-linecap:round}',
+      '.bp-kolam{opacity:0}.bp-style-8 .bp-kolam{opacity:1}',
+      '.bp-clawmarks{stroke:var(--bp-claw,var(--bp-accent));fill:none;stroke-linecap:round;opacity:.85}',
+      '.bp-head,.bp-ear-l,.bp-ear-r,.bp-eye-l,.bp-eye-r,.bp-pupils,.bp-tail,.bp-paw,.bp-mouth,.bp-wave{',
+      'transform-box:fill-box;transform-origin:center}',
+      '.bp-wave{opacity:0}',
+      /* idle: breathing, blink, ear twitch, tail sway */
+      '@keyframes bp-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.015)}}',
+      '@keyframes bp-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}',
+      '@keyframes bp-ear{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-7deg)}94%{transform:rotate(4deg)}}',
+      '@keyframes bp-tail{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(7deg)}}',
+      '.bp-state-idle .bp-head{animation:bp-breathe 3.6s ease-in-out infinite}',
+      '.bp-state-idle .bp-eye-l,.bp-state-idle .bp-eye-r{animation:bp-blink 4.4s ease-in-out infinite}',
+      '.bp-state-idle .bp-ear-l{animation:bp-ear 6s ease-in-out infinite}',
+      '.bp-state-idle .bp-tail{animation:bp-tail 3.2s ease-in-out infinite}',
+      /* typing: head tilts down toward composer, pupils look down, tail still */
+      '.bp-state-typing .bp-head{transform:translateY(1.5px) rotate(3deg)}',
+      '.bp-state-typing .bp-pupils{transform:translate(1px,1.6px)}',
+      '.bp-state-typing .bp-ear-r{transform:rotate(6deg)}',
+      /* sent: head lift + claw tap */
+      '@keyframes bp-lift{0%{transform:translateY(0)}35%{transform:translateY(-3px) rotate(-2deg)}100%{transform:translateY(0)}}',
+      '@keyframes bp-claw{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-2.5px) rotate(-9deg)}}',
+      '.bp-state-sent .bp-head{animation:bp-lift .6s ease-in-out}',
+      '.bp-state-sent .bp-paw{animation:bp-claw .6s ease-in-out}',
+      '.bp-state-sent .bp-eye-l,.bp-state-sent .bp-eye-r{transform:scaleY(1.12)}',
+      /* thinking: ears up, eyes scanning, subtle pulse (no error text, ever) */
+      '@keyframes bp-scan{0%,100%{transform:translateX(-1.8px)}50%{transform:translateX(1.8px)}}',
+      '@keyframes bp-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.035);opacity:.92}}',
+      '.bp-state-thinking .bp-head{animation:bp-pulse 1.6s ease-in-out infinite}',
+      '.bp-state-thinking .bp-pupils{animation:bp-scan 1.4s ease-in-out infinite}',
+      '.bp-state-thinking .bp-ear-l{transform:rotate(-6deg) translateY(-1px)}',
+      '.bp-state-thinking .bp-ear-r{transform:rotate(6deg) translateY(-1px)}',
+      '.bp-state-thinking .bp-tail{animation:bp-tail 1.1s ease-in-out infinite}',
+      /* listening / speaking: ears forward, mouth moves, sound-wave arcs */
+      '@keyframes bp-talk{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.25)}}',
+      '@keyframes bp-wave{0%{opacity:0;transform:scale(.8)}35%{opacity:.95}100%{opacity:0;transform:scale(1.18)}}',
+      '.bp-state-listening .bp-mouth{animation:bp-talk .42s ease-in-out infinite}',
+      '.bp-state-listening .bp-wave{animation:bp-wave 1.2s ease-out infinite}',
+      '.bp-state-listening .bp-wave2{animation-delay:.4s}',
+      '.bp-state-listening .bp-ear-l{transform:rotate(-8deg)}',
+      '.bp-state-listening .bp-ear-r{transform:rotate(8deg)}',
+      '.bp-state-listening .bp-head{transform:translateY(-1px)}',
+      /* answer-ready: happy nod */
+      '@keyframes bp-nod{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(3deg) translateY(1.5px)}65%{transform:rotate(-2deg) translateY(-1px)}}',
+      '.bp-state-answer-ready .bp-head{animation:bp-nod .55s ease-in-out 3}',
+      '.bp-state-answer-ready .bp-eye-l,.bp-state-answer-ready .bp-eye-r{transform:scaleY(.55)}',
+      '.bp-state-answer-ready .bp-tail{animation:bp-tail .7s ease-in-out infinite}',
+      /* tap: blink + head tilt */
+      '@keyframes bp-tilt{0%{transform:rotate(0)}35%{transform:rotate(-7deg)}70%{transform:rotate(4deg)}100%{transform:rotate(0)}}',
+      '.bp-state-tap .bp-head{animation:bp-tilt .7s ease-in-out}',
+      '.bp-state-tap .bp-eye-l,.bp-state-tap .bp-eye-r{animation:bp-blink 1s ease-in-out}',
+      '.bp-state-tap .bp-paw{animation:bp-claw .7s ease-in-out}',
+      /* pause when tab hidden; honour reduced motion */
+      '.bp-paused .bp-head,.bp-paused .bp-eye-l,.bp-paused .bp-eye-r,.bp-paused .bp-ear-l,',
+      '.bp-paused .bp-ear-r,.bp-paused .bp-pupils,.bp-paused .bp-tail,.bp-paused .bp-paw,',
+      '.bp-paused .bp-mouth,.bp-paused .bp-wave{animation-play-state:paused!important}',
+      '@media (prefers-reduced-motion: reduce){.bp-root *{animation:none!important;transition:none!important}}'
+    ].join('');
+
+    var SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      /* tail behind head, right side */
+      '<g class="bp-tail"><path class="bp-line" stroke-width="4.5" d="M50 52 Q62 50 60 38"/>' +
+      '<circle class="bp-accent" cx="60" cy="36.5" r="3"/></g>' +
+      '<g class="bp-head">' +
+      /* ears */
+      '<g class="bp-ear-l"><path class="bp-fur" d="M14 22 L11 6 L27 13 Z"/>' +
+      '<path class="bp-inner" d="M16.5 18.5 L15 10.5 L23.5 14.5 Z"/></g>' +
+      '<g class="bp-ear-r"><path class="bp-fur" d="M50 22 L53 6 L37 13 Z"/>' +
+      '<path class="bp-inner" d="M47.5 18.5 L49 10.5 L40.5 14.5 Z"/></g>' +
+      /* head + cheeks */
+      '<path class="bp-fur" d="M32 11 C45 11 53 20 53 32 C53 45 44 54 32 54 C20 54 11 45 11 32 C11 20 19 11 32 11 Z"/>' +
+      /* forehead accent marking */
+      '<path class="bp-accent" d="M32 14.5 L35.5 20 L32 24 L28.5 20 Z"/>' +
+      '<path class="bp-accent-line" stroke-width="1.6" d="M15 34 L20 36 M49 34 L44 36"/>' +
+      /* subtle claw-mark accent, right forehead */
+      '<g class="bp-clawmarks" stroke-width="1.6"><path d="M41.5 16.5 Q44 20 44.8 24.5"/>' +
+      '<path d="M45.8 15.8 Q48.3 19.3 49 23.8"/><path d="M49.8 16.8 Q51.8 20 52.2 23.6"/></g>' +
+      /* kolam dots (style 8 only) */
+      '<g class="bp-kolam"><circle fill="#fff7e6" cx="32" cy="16.5" r="1.3"/>' +
+      '<circle fill="#e11d48" cx="32" cy="20.5" r="1.3"/>' +
+      '<circle fill="#fff7e6" cx="17" cy="27" r="1.2"/><circle fill="#fff7e6" cx="47" cy="27" r="1.2"/>' +
+      '<circle fill="#fff7e6" cx="20" cy="44" r="1.2"/><circle fill="#fff7e6" cx="44" cy="44" r="1.2"/></g>' +
+      /* eyes + pupils */
+      '<g class="bp-eye-l"><ellipse class="bp-eye" cx="23" cy="31" rx="4.6" ry="3.4"/></g>' +
+      '<g class="bp-eye-r"><ellipse class="bp-eye" cx="41" cy="31" rx="4.6" ry="3.4"/></g>' +
+      '<g class="bp-pupils"><ellipse fill="var(--bp-line)" cx="23" cy="31" rx="1.5" ry="2.6"/>' +
+      '<ellipse fill="var(--bp-line)" cx="41" cy="31" rx="1.5" ry="2.6"/></g>' +
+      /* muzzle, nose, mouth */
+      '<ellipse class="bp-muzzle" cx="32" cy="44" rx="10.5" ry="7.5"/>' +
+      '<path class="bp-accent" d="M28.6 40.5 L35.4 40.5 L32 44.6 Z"/>' +
+      '<g class="bp-mouth"><path class="bp-line" stroke-width="1.7" d="M32 44.6 L32 47 M32 47 Q28.5 49.6 25.8 47.6 M32 47 Q35.5 49.6 38.2 47.6"/></g>' +
+      '<circle class="bp-accent" cx="24.5" cy="43" r=".9"/><circle class="bp-accent" cx="39.5" cy="43" r=".9"/>' +
+      '</g>' +
+      /* paw with claws, bottom-left */
+      '<g class="bp-paw"><ellipse class="bp-fur" cx="14" cy="55" rx="7" ry="5"/>' +
+      '<path class="bp-accent-line" stroke-width="1.7" d="M9.5 52.5 L8 49.5 M13.5 51.5 L13 48.2 M17.5 52.5 L19 49.5"/></g>' +
+      /* sound-wave arcs (listening/speaking) */
+      '<path class="bp-wave bp-accent-line" stroke-width="2" d="M55 24 Q59 30 55 36"/>' +
+      '<path class="bp-wave bp-wave2 bp-accent-line" stroke-width="2" d="M58.5 20.5 Q64.5 30 58.5 39.5"/>' +
+      '</svg>';
+
+    var state = 'idle', styleN = 1, root = null, btn = null, bubble = null, styleEl = null;
+    var timers = [], listeners = [], observers = [], composerEl = null, composerPosSaved = null;
+    var pendingAnswer = false, listeningToggle = false;
+
+    function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+    function clearTimers() { timers.forEach(function (t) { clearTimeout(t); }); timers = []; }
+    function on(el, ev, fn) {
+      if (!el || !el.addEventListener) return;
+      el.addEventListener(ev, fn); listeners.push([el, ev, fn]);
+    }
+    function render() {
+      if (!root) return;
+      root.className = 'bp-root bp-style-' + styleN + ' bp-state-' + state +
+        (root._bpFixed ? ' bp-fixed' : '') + (root._bpPaused ? ' bp-paused' : '') +
+        (root._bpBubble ? ' bp-show-bubble' : '');
+      root.setAttribute('data-state', state);
+      root.setAttribute('data-style', String(styleN));
+    }
+    function setState(name) {
+      try {
+        name = ALIASES[name] || name;
+        if (STATES.indexOf(name) === -1) return state;
+        state = name; render(); return state;
+      } catch (e) { return state; }
+    }
+    function setStyle(n) {
+      try {
+        n = parseInt(n, 10);
+        if (!(n >= 1 && n <= 8)) return styleN;
+        styleN = n; render(); return styleN;
+      } catch (e) { return styleN; }
+    }
+    function toIdleAfter(ms, from) {
+      later(function () { if (state === from) setState('idle'); }, ms);
+    }
+    function answerReady() {
+      pendingAnswer = false;
+      setState('answer-ready'); toIdleAfter(1900, 'answer-ready');
+    }
+    function onSend() {
+      pendingAnswer = false;
+      setState('sent');
+      later(function () {
+        if (state !== 'sent') return;
+        setState('thinking');
+        if (pendingAnswer) later(function () { if (state === 'thinking') answerReady(); }, 350);
+        toIdleAfter(45000, 'thinking'); /* silent fallback, no error text */
+      }, 650);
+    }
+    function onTap() {
+      setState('tap');
+      if (root) { root._bpBubble = true; render(); }
+      later(function () {
+        if (root) { root._bpBubble = false; render(); }
+        if (state === 'tap') setState('idle');
+      }, 2600);
+    }
+
+    function wire() {
+      var input = document.getElementById('input');
+      var form = document.getElementById('form');
+      var send = document.getElementById('send');
+      var mic = document.getElementById('mic');
+      var chat = document.getElementById('chat') || document.getElementById('wrap');
+      var typingTimer = null;
+      on(input, 'input', function () {
+        if (state === 'idle' || state === 'typing' || state === 'tap') setState('typing');
+        if (typingTimer) clearTimeout(typingTimer);
+        typingTimer = later(function () { if (state === 'typing') setState('idle'); }, 1600);
+      });
+      on(form, 'submit', onSend);          /* addEventListener only, no preventDefault */
+      on(send, 'click', onSend);
+      on(mic, 'click', function () {
+        listeningToggle = !listeningToggle;
+        if (listeningToggle) setState('listening');
+        else if (state === 'listening') setState('idle');
+      });
+      on(document, 'visibilitychange', function () {
+        if (root) { root._bpPaused = !!document.hidden; render(); }
+      });
+      if (chat && typeof MutationObserver !== 'undefined') {
+        var mo = new MutationObserver(function () {
+          if (state === 'thinking') answerReady();
+          else if (state === 'sent') pendingAnswer = true;
+        });
+        mo.observe(chat, { childList: true, subtree: true });
+        observers.push(mo);
+      }
+      if (mic && typeof MutationObserver !== 'undefined') {
+        var mo2 = new MutationObserver(function () {
+          var live = mic.classList && mic.classList.contains('listening');
+          listeningToggle = !!live;
+          if (live) setState('listening');
+          else if (state === 'listening') setState('idle');
+        });
+        mo2.observe(mic, { attributes: true, attributeFilter: ['class'] });
+        observers.push(mo2);
+      }
+    }
+
+    function mount() {
+      try {
+        if (root) return true;
+        if (typeof document === 'undefined' || !document.body) return false;
+        styleEl = document.createElement('style');
+        styleEl.setAttribute('data-arivu-panther', '1');
+        styleEl.textContent = CSS;
+        (document.head || document.body).appendChild(styleEl);
+        root = document.createElement('div');
+        root.id = 'arivuPanther';
+        btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'bp-btn';
+        btn.setAttribute('aria-label', ARIA);
+        btn.innerHTML = SVG;
+        bubble = document.createElement('div');
+        bubble.className = 'bp-bubble';
+        bubble.setAttribute('aria-live', 'polite');
+        bubble.textContent = GREETING;
+        root.appendChild(btn); root.appendChild(bubble);
+        composerEl = document.getElementById('composer');
+        if (composerEl) {
+          try {
+            var pos = (typeof getComputedStyle !== 'undefined')
+              ? getComputedStyle(composerEl).position : '';
+            if (!pos || pos === 'static') {
+              composerPosSaved = composerEl.style.position || '';
+              composerEl.style.position = 'relative';
+            }
+          } catch (e) { /* anchor still works in most layouts */ }
+          composerEl.appendChild(root);
+        } else {
+          root._bpFixed = true;
+          document.body.appendChild(root);
+        }
+        on(btn, 'click', onTap);
+        render(); wire();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function destroy() {
+      try {
+        clearTimers();
+        listeners.forEach(function (l) { try { l[0].removeEventListener(l[1], l[2]); } catch (e) {} });
+        listeners = [];
+        observers.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+        observers = [];
+        if (root && root.parentNode) root.parentNode.removeChild(root);
+        if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+        if (composerEl && composerPosSaved !== null) composerEl.style.position = composerPosSaved;
+        root = btn = bubble = styleEl = composerEl = null;
+        composerPosSaved = null; state = 'idle'; pendingAnswer = false; listeningToggle = false;
+        return true;
+      } catch (e) { return false; }
+    }
+
+    var api = {
+      setState: setState,
+      getState: function () { return state; },
+      setStyle: setStyle,
+      getStyle: function () { return styleN; },
+      mount: mount,
+      destroy: destroy,
+      states: STATES.slice()
+    };
+    if (typeof window !== 'undefined') window.ArivuPanther = api;
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') on(document, 'DOMContentLoaded', mount);
+      else mount();
+    }
+  } catch (e) { /* silent fail: mascot must never break the app */ }
+})();
+
+</script>
+<script>
+/* BLACK PANTHER — Style 1 theme + rename transform (v60, LOCAL ONLY)
+ *
+ * Self-contained and injectable: load theme.css in <head> (after the
+ * existing styles) and this file before </body>, after the RAG hook
+ * and the panther mascot. It only restyles/relabels existing DOM and
+ * adds the 4 home cards + Tools row. It does NOT rename storage keys
+ * (arivu*), globals (Arivu*), element ids, repo URLs or API URLs, so
+ * existing chats, friends' links and modules keep working.
+ *
+ * UI language: English + Tamil script only.
+ * Node: module.exports exposes the pure parts for tests.
+ */
+(function (root) {
+  'use strict';
+
+  var DISPLAY_NAME = 'BLACK PANTHER';   /* wordmark / title */
+  var ANSWER_NAME = 'Black Panther';    /* inside sentences */
+  var SUBTITLE = 'AI Assistant';
+  var CREATOR = 'Sreejith';
+  var THEME_COLOR = '#0a0a0c';
+
+  var GREETING_EN = 'Hello, how can I help?';
+  var GREETING_TA = 'வணக்கம், என்ன உதவி வேண்டும்?';
+  var HOME_SUB = 'For study, code and everyday tasks. ' +
+    'படிப்பு, குறியீடு மற்றும் தினசரி வேலைகளுக்கு.';
+  var STATUS_TEXT = 'Ready to help · உதவ தயார்';
+  var PLACEHOLDER = 'Message Black Panther...';
+  var NOTE_TEXT = 'Black Panther can make mistakes. ' +
+    'Check important information. ' +
+    'தவறுகள் இருக்கலாம். முக்கிய தகவலைச் சரிபார்க்கவும்.';
+
+  /* Exactly 4 cards. Every card triggers an existing real feature:
+   * study/coding send a real prompt through the existing chat submit
+   * (same path as the example chips), voice clicks the existing mic
+   * button, notes opens the existing Knowledge panel. */
+  var CARDS = [
+    { id: 'study', title: 'Study', titleTa: 'படிப்பு',
+      sub: 'Learn & explain · கற்று விளக்கம்',
+      action: 'ask', target: 'input+submit',
+      prompt: 'Explain photosynthesis in simple points with exam notes' },
+    { id: 'coding', title: 'Coding', titleTa: 'குறியீடு',
+      sub: 'Write & debug · எழுதி சரிசெய்',
+      action: 'ask', target: 'input+submit',
+      prompt: 'Explain Java with a simple example' },
+    { id: 'voice', title: 'Voice', titleTa: 'குரல்',
+      sub: 'Talk naturally · இயல்பாகப் பேசுங்கள்',
+      action: 'click', target: 'mic' },
+    { id: 'notes', title: 'Notes', titleTa: 'குறிப்புகள்',
+      sub: 'Summarize & organize · சுருக்கி ஒழுங்கமை',
+      action: 'click', target: 'knowledgeBtn' }
+  ];
+  var TOOLS = { title: 'Tools', titleTa: 'கருவிகள்',
+    sub: 'Explore more capabilities · மேலும் வசதிகள்',
+    target: 'v59HomeToolsBtn' };
+  /* First 4 example chips, relabelled English (they submit as prompts). */
+  var CHIP_LABELS = [
+    'Explain Java in points',
+    'HTML vs CSS in a table',
+    'Python list example',
+    'Exam notes: photosynthesis'
+  ];
+  var MAX_CHIPS = 4;
+
+  /* ---------- flat line icons (original, no emoji) ---------- */
+  function pantherSvg(cls) {
+    return '<svg class="' + cls + '" viewBox="0 0 64 64" fill="none" ' +
+      'aria-hidden="true">' +
+      '<path d="M12 6 L22 16 L32 12 L42 16 L52 6 L50 26 L44 44 L32 56 ' +
+      'L20 44 L14 26 Z" fill="#141418" stroke="#c9ccd6" stroke-width="2" ' +
+      'stroke-linejoin="round"/>' +
+      '<path d="M17 13 L22 19 M47 13 L42 19" stroke="#a78bfa" ' +
+      'stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M20 30 L27 28 M44 30 L37 28" stroke="#a78bfa" ' +
+      'stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M28 38 L36 38 L32 43 Z" fill="#c9ccd6"/>' +
+      '<path d="M32 43 L32 47 M26 50 Q32 54 38 50" stroke="#c9ccd6" ' +
+      'stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      '<path d="M18 36 L24 40 M46 36 L40 40" stroke="#a78bfa" ' +
+      'stroke-width="2" stroke-linecap="round"/></svg>';
+  }
+  function clawSvg() {
+    return '<svg class="bp-claws" viewBox="0 0 64 64" fill="none" ' +
+      'aria-hidden="true">' +
+      '<path d="M18 4 Q14 24 6 44" stroke="#c9ccd6" stroke-width="4" ' +
+      'stroke-linecap="round"/>' +
+      '<path d="M34 2 Q32 24 24 48" stroke="#a78bfa" stroke-width="4" ' +
+      'stroke-linecap="round"/>' +
+      '<path d="M50 4 Q50 26 42 50" stroke="#7c3aed" stroke-width="4" ' +
+      'stroke-linecap="round"/></svg>';
+  }
+  var CARD_ICONS = {
+    study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    coding: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>',
+    voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>',
+    notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    tools: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>'
+  };
+
+  /* ================= rename transform (pure, tested) =================
+   * Runtime transform for answer text (RAG pack shards stay unchanged
+   * on disk; brain/scratch answers pass through the same function).
+   * Protected, never rewritten: URLs, storage keys and file names
+   * (arivu_* / arivu-*), globals (ArivuXxx), __ARIVU_* constants. */
+  function creatorAnswer(lang) {
+    return lang === 'ta'
+      ? ANSWER_NAME + '-ஐ ' + CREATOR + ' உருவாக்கினார்.'
+      : CREATOR + ' created ' + ANSWER_NAME + '.';
+  }
+  function identityAnswer(lang, askedFormer) {
+    var s = lang === 'ta'
+      ? 'நான் ' + ANSWER_NAME + ', ஒரு AI உதவியாளர்.'
+      : 'I am ' + ANSWER_NAME + ', an AI assistant.';
+    if (askedFormer) s += formerlySuffix(lang);
+    return s;
+  }
+  function formerlySuffix(lang) {
+    return lang === 'ta' ? ' (முன்பு Arivu AI)' : ' (formerly Arivu AI)';
+  }
+  function askedFormerName(query) {
+    return /formerly|old name|previous name|earlier name|pazhaya peru|munnaadi peru|முன்பு|பழைய பெயர்/i
+      .test(String(query || ''));
+  }
+
+  function renameAnswer(text, opts) {
+    opts = opts || {};
+    var lang = opts.lang === 'ta' ? 'ta' : 'en';
+    var identity = !!opts.identity;
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+
+    /* 1. Protect URLs, keys, globals, file/repo slugs. */
+    var vault = [];
+    function protect(re) {
+      s = s.replace(re, function (m) {
+        vault.push(m);
+        return '\uE000' + (vault.length - 1) + '\uE001';
+      });
+    }
+    protect(/https?:\/\/[^\s"'<>`)\]]+/g);          /* URLs incl. repo/API */
+    protect(/\b__ARIVU_[A-Z0-9_]+\b/g);              /* internal constants */
+    protect(/\bArivu[A-Z][A-Za-z0-9_]*\b/g);         /* globals ArivuRAG... */
+    protect(/\barivu(?:[_-][A-Za-z0-9]+)+\b/g);      /* keys/files/slugs */
+    protect(/\bArivu(?:[_-][A-Za-z0-9]+)+\b/g);
+
+    var creator = creatorAnswer(lang).replace(/\.$/, '');
+
+    /* 2. Creator forms the generic swap cannot fix (stored shards). */
+    s = s.replace(/\bsreejith\s+(?:dhaan\s+)?arivu\s*ai\s*(?:ya|a|-a)?\s*(?:uruvaakinaaru|create\s+pannaru)\b\.?/gi, creator + '.');
+    s = s.replace(/\barivu\s*ai\s+oda\s+creator\s+sreejith\b\.?/gi, creator + '.');
+    s = s.replace(/\bsreejith\s+dhaan\s+arivu\s*ai\s*-?\s*a\s+create\s+pannaru\b\.?/gi, creator + '.');
+    if (identity) {
+      s = s.replace(/\benna\s+uruvaakinadhu\s+sreejith\b\.?/gi, creator + '.');
+    }
+
+    /* 3. First-person identity forms. */
+    s = s.replace(/\ben\s+peru\s+arivu(?:\s*ai)?\b/gi,
+      lang === 'ta' ? 'என் பெயர் ' + ANSWER_NAME
+                    : 'My name is ' + ANSWER_NAME);
+    s = s.replace(/\bnaan\s+arivu(?:\s*ai)?\b/gi,
+      lang === 'ta' ? 'நான் ' + ANSWER_NAME : 'I am ' + ANSWER_NAME);
+    s = s.replace(/\bI\s+am\s+Arivu(?:\s+AI)?\b/g, 'I am ' + ANSWER_NAME);
+    s = s.replace(/\bmy\s+name\s+is\s+Arivu(?:\s+AI)?\b/gi,
+      'My name is ' + ANSWER_NAME);
+
+    /* 4. Generic display name (any answer). */
+    s = s.replace(/\bARIVU\s+AI\b/g, DISPLAY_NAME);
+    s = s.replace(/\bArivu\s+AI\b/g, ANSWER_NAME);
+    s = s.replace(/\barivu\s+ai\b/g, ANSWER_NAME);
+    /* Sentence case if a caps displayName leaked into a sentence. */
+    s = s.replace(/\b(created|am|is)\s+BLACK\s+PANTHER\b/g,
+      '$1 ' + ANSWER_NAME);
+
+    /* 5. Standalone old name: identity answers only. Elsewhere the
+     * word can mean knowledge in Tamil and must stay as written. */
+    if (identity) {
+      s = s.replace(/\bArivu\b/g, ANSWER_NAME);
+      s = s.replace(/\barivu\b(?!\s+na\b)/g, ANSWER_NAME);
+    }
+
+    /* 6. Old name mentioned only when the user asked about it. */
+    if (opts.askedFormer && s.indexOf('Arivu AI') < 0) {
+      s = s.replace(/\s*$/, '') + formerlySuffix(lang);
+    }
+
+    /* 7. Restore protected tokens byte-for-byte. */
+    s = s.replace(/\uE000(\d+)\uE001/g, function (_, n) {
+      return vault[Number(n)];
+    });
+    return s;
+  }
+
+  /* ================= DOM theme ================= */
+  function el(doc, id) { return doc.getElementById(id); }
+  function wordmarkHtml() {
+    return '<span class="bp-wordmark"><span class="bp-name">' +
+      DISPLAY_NAME + '</span><span class="bp-sub">' + SUBTITLE +
+      '</span></span>';
+  }
+  function ask(doc, prompt) {
+    var input = el(doc, 'input');
+    if (!input) return false;
+    input.value = prompt;
+    if (root && typeof root.submit === 'function') { root.submit(); return true; }
+    if (typeof input.focus === 'function') input.focus();
+    return true;
+  }
+  function clickId(doc, id) {
+    var b = el(doc, id);
+    if (b && typeof b.click === 'function') { b.click(); return true; }
+    return false;
+  }
+  function cardAction(doc, card) {
+    if (card.action === 'ask') return ask(doc, card.prompt);
+    if (clickId(doc, card.target)) return true;
+    if (card.id === 'notes') return clickId(doc, 'extrasBtn');
+    return ask(doc, card.title);
+  }
+  function toolsAction(doc) {
+    /* Delegate to the existing Tools toggle (mode chips) so there is
+     * one source of truth; fall back to toggling the chips, then Apps. */
+    if (clickId(doc, 'v59HomeToolsBtn')) return true;
+    var chips = el(doc, 'arivuModeChips');
+    if (chips && chips.classList) {
+      chips.classList.toggle('v59-home-hidden');
+      chips.classList.toggle('bp-hidden');
+      return true;
+    }
+    return clickId(doc, 'appsBtn');
+  }
+
+  function buildHome(doc, empty) {
+    if (!empty || empty.querySelector('.bp-cards')) return;
+    var chipRow = empty.querySelector('.chipRow');
+
+    var status = doc.createElement('div');
+    status.className = 'bp-status';
+    status.innerHTML = '<span class="bp-dot"></span>' + STATUS_TEXT;
+    empty.insertBefore(status, empty.firstChild);
+    empty.insertAdjacentHTML('afterbegin', clawSvg());
+
+    var logoWrap = empty.querySelector('.logoAnim');
+    if (logoWrap) {
+      logoWrap.innerHTML = pantherSvg('bp-home-logo');
+      logoWrap.removeAttribute('style');
+    }
+    var h1 = empty.querySelector('h1');
+    if (h1) h1.textContent = GREETING_EN;
+    var ta = doc.createElement('div');
+    ta.className = 'bp-greeting-ta';
+    ta.textContent = GREETING_TA;
+    if (h1 && h1.parentNode) h1.parentNode.insertBefore(ta, h1.nextSibling);
+
+    var sub = empty.querySelector('p');
+    if (sub) { sub.className = 'bp-home-sub'; sub.textContent = HOME_SUB; }
+
+    var grid = doc.createElement('div');
+    grid.className = 'bp-cards';
+    CARDS.forEach(function (card) {
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'bp-card';
+      b.setAttribute('data-bp-card', card.id);
+      b.setAttribute('aria-label', card.title + ' — ' + card.sub);
+      b.innerHTML = CARD_ICONS[card.id] +
+        '<span class="bp-card-title">' + card.title +
+        ' <span class="bp-card-ta">' + card.titleTa + '</span></span>' +
+        '<span class="bp-card-sub">' + card.sub + '</span>';
+      b.addEventListener('click', function () { cardAction(doc, card); });
+      grid.appendChild(b);
+    });
+
+    var tools = doc.createElement('button');
+    tools.type = 'button';
+    tools.className = 'bp-tools';
+    tools.setAttribute('aria-label', TOOLS.title + ' — ' + TOOLS.sub);
+    tools.innerHTML = CARD_ICONS.tools +
+      '<span class="bp-tools-title">' + TOOLS.title + ' ' + TOOLS.titleTa +
+      '</span><span class="bp-tools-sub">' + TOOLS.sub + '</span>' +
+      '<span class="bp-tools-arrow" aria-hidden="true">&#8250;</span>';
+    tools.addEventListener('click', function () { toolsAction(doc); });
+
+    if (chipRow && chipRow.parentNode === empty) {
+      empty.insertBefore(grid, chipRow);
+      empty.insertBefore(tools, chipRow);
+    } else {
+      empty.appendChild(grid);
+      empty.appendChild(tools);
+    }
+
+    /* Max 4 chips: relabel the first 4, hide the rest + More toggle. */
+    if (chipRow) {
+      var chips = chipRow.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        if (i < MAX_CHIPS) {
+          chips[i].textContent = CHIP_LABELS[i] || chips[i].textContent;
+          chips[i].classList.remove('v59-home-hidden');
+        } else {
+          chips[i].classList.add('bp-hidden');
+        }
+      }
+      var more = el(doc, 'v59HomeMoreBtn');
+      if (more) more.classList.add('bp-hidden');
+    }
+  }
+
+  function applyTheme(doc) {
+    doc = doc || (typeof document !== 'undefined' ? document : null);
+    if (!doc || !doc.body) return false;
+    doc.body.classList.add('bp-theme');
+    doc.title = DISPLAY_NAME;
+
+    var meta = doc.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLOR);
+    var apple = doc.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (apple) apple.setAttribute('content', DISPLAY_NAME);
+
+    var model = el(doc, 'modelName');
+    if (model && !model.querySelector('.bp-wordmark')) {
+      var ver = 'v60';
+      var span = model.querySelector('span');
+      if (span && /v\d+/.test(span.textContent)) {
+        ver = span.textContent.match(/v\d+/)[0];
+        if (ver === 'v59') ver = 'v60'; /* candidate label */
+      }
+      model.innerHTML = pantherSvg('bp-logo') + wordmarkHtml() +
+        '<span class="bp-version">' + ver + '</span>';
+    }
+
+    var brand = doc.querySelector('#sidebar .brand');
+    if (brand && !brand.querySelector('.bp-wordmark')) {
+      brand.innerHTML = pantherSvg('bp-logo') + wordmarkHtml();
+    }
+
+    var splash = el(doc, 'splash');
+    if (splash) {
+      var h2 = splash.querySelector('h2');
+      if (h2) h2.innerHTML = 'BLACK <span>PANTHER</span>';
+      var sp = splash.querySelector('p');
+      if (sp) sp.textContent = SUBTITLE.toUpperCase();
+      var letter = splash.querySelector('.letter');
+      if (letter) letter.innerHTML = pantherSvg('bp-logo');
+    }
+
+    var side = el(doc, 'sideProfile');
+    if (side) {
+      var spans = side.querySelectorAll('span');
+      for (var i = 0; i < spans.length; i++) {
+        if (/Arivu|Tanglish/.test(spans[i].textContent)) {
+          spans[i].textContent = DISPLAY_NAME + ' · English | தமிழ்';
+        }
+      }
+    }
+    var profile = el(doc, 'profileBtn');
+    if (profile) {
+      profile.classList.add('bp-profile');
+      profile.removeAttribute('style');
+      profile.setAttribute('aria-label', 'Profile · சுயவிவரம்');
+    }
+
+    var input = el(doc, 'input');
+    if (input) {
+      input.setAttribute('placeholder', PLACEHOLDER);
+      input.setAttribute('aria-label', PLACEHOLDER);
+    }
+    var note = doc.querySelector('#composer .note');
+    if (note) note.textContent = NOTE_TEXT;
+
+    var extras = el(doc, 'extrasBtn');
+    if (extras) extras.setAttribute('aria-label',
+      'Extras — search, study, code, settings');
+    var knowledge = el(doc, 'knowledgeBtn');
+    if (knowledge) {
+      knowledge.setAttribute('title', 'Knowledge — my notes');
+      knowledge.setAttribute('aria-label', 'Knowledge — my notes');
+    }
+
+    /* Profile panel labels: English + Tamil only. data-cmd values are
+     * internal commands and stay exactly as they are. */
+    var profLabels = [
+      'What does Black Panther know about me?',
+      'Set PIN lock', 'Delete my data'
+    ];
+    var profOpts = doc.querySelectorAll('.profOpt');
+    for (var j = 0; j < profOpts.length && j < profLabels.length; j++) {
+      profOpts[j].textContent = profLabels[j];
+    }
+    var nameInput = el(doc, 'profNameInput');
+    if (nameInput) nameInput.setAttribute('placeholder', 'Your name (optional)');
+    var nameSave = el(doc, 'profNameSave');
+    if (nameSave) {
+      nameSave.textContent = 'Save name';
+      nameSave.removeAttribute('style');
+    }
+
+    /* Mode chips injected by another module: relabel by position,
+     * keep their existing click handlers. */
+    var mode = el(doc, 'arivuModeChips');
+    if (mode) {
+      var labels = ['Photo', 'PDF / Notes', 'Create image', 'Voice'];
+      var btns = mode.querySelectorAll('button');
+      for (var k = 0; k < btns.length && k < labels.length; k++) {
+        btns[k].textContent = labels[k];
+      }
+    }
+
+    buildHome(doc, el(doc, 'empty'));
+    return true;
+  }
+
+  var api = {
+    DISPLAY_NAME: DISPLAY_NAME, ANSWER_NAME: ANSWER_NAME,
+    SUBTITLE: SUBTITLE, CREATOR: CREATOR, THEME_COLOR: THEME_COLOR,
+    GREETING_EN: GREETING_EN, GREETING_TA: GREETING_TA,
+    HOME_SUB: HOME_SUB, STATUS_TEXT: STATUS_TEXT,
+    PLACEHOLDER: PLACEHOLDER, NOTE_TEXT: NOTE_TEXT,
+    CARDS: CARDS, TOOLS: TOOLS, CHIP_LABELS: CHIP_LABELS,
+    MAX_CHIPS: MAX_CHIPS,
+    creatorAnswer: creatorAnswer, identityAnswer: identityAnswer,
+    askedFormerName: askedFormerName, renameAnswer: renameAnswer,
+    applyTheme: applyTheme
+  };
+  if (root) root.BlackPantherTheme = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+
+  /* Browser auto-apply. New chat recreates #empty, and mode chips are
+   * injected late, so observe and re-apply idempotently. */
+  if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+    var applying = false, timer = null;
+    var run = function () {
+      if (applying) return;
+      applying = true;
+      try { applyTheme(document); } catch (e) { /* theme never breaks chat */ }
+      applying = false;
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', run);
+    } else { run(); }
+    if (typeof MutationObserver === 'function' && document.body) {
+      var obs = new MutationObserver(function () {
+        if (applying) return;
+        var empty = document.getElementById('empty');
+        var needHome = empty && !empty.querySelector('.bp-cards');
+        var mode = document.getElementById('arivuModeChips');
+        var needMode = mode && /kelu|create pannu/i.test(mode.textContent);
+        if (!needHome && !needMode) return;
+        clearTimeout(timer);
+        timer = setTimeout(run, 30);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : this));
+
 </script>
 </body>
 </html>

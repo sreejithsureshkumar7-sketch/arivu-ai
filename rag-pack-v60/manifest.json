@@ -1,0 +1,77 @@
+{
+ "name": "arivu-rag-pack",
+ "version": "v60-candidate",
+ "formatVersion": 1,
+ "sourceRows": 35500,
+ "keptRows": 35500,
+ "droppedRows": 0,
+ "confidenceThreshold": 0.58,
+ "shards": [
+  {
+   "topic": "subjects",
+   "file": "shard-subjects.json",
+   "questions": 14000,
+   "uniqueAnswers": 8933,
+   "bytes": 700901,
+   "gzipBytes": 135582
+  },
+  {
+   "topic": "coding",
+   "file": "shard-coding.json",
+   "questions": 8500,
+   "uniqueAnswers": 1343,
+   "bytes": 402486,
+   "gzipBytes": 51352
+  },
+  {
+   "topic": "daily",
+   "file": "shard-daily.json",
+   "questions": 3000,
+   "uniqueAnswers": 1319,
+   "bytes": 184067,
+   "gzipBytes": 21898
+  },
+  {
+   "topic": "gk",
+   "file": "shard-gk.json",
+   "questions": 3000,
+   "uniqueAnswers": 1865,
+   "bytes": 176238,
+   "gzipBytes": 28932
+  },
+  {
+   "topic": "theriyala",
+   "file": "shard-theriyala.json",
+   "questions": 3000,
+   "uniqueAnswers": 22,
+   "bytes": 138517,
+   "gzipBytes": 12953
+  },
+  {
+   "topic": "college",
+   "file": "shard-college.json",
+   "questions": 2500,
+   "uniqueAnswers": 1264,
+   "bytes": 239570,
+   "gzipBytes": 21413
+  },
+  {
+   "topic": "identity",
+   "file": "shard-identity.json",
+   "questions": 1000,
+   "uniqueAnswers": 538,
+   "bytes": 61938,
+   "gzipBytes": 8444
+  },
+  {
+   "topic": "correction",
+   "file": "shard-correction.json",
+   "questions": 500,
+   "uniqueAnswers": 378,
+   "bytes": 53211,
+   "gzipBytes": 5061
+  }
+ ],
+ "totalShardBytes": 1956928,
+ "totalShardGzipBytes": 285635
+}

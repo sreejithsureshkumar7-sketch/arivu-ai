@@ -1,4 +1,4 @@
-/* Arivu AI v59 service worker — light app shell only.
+/* Black Panther v60 service worker — light app shell only.
  *
  * Cache rules (stale-cache bug must not return):
  * - ONLY the shell is cached: arivu-app.html, manifest, icon-192.
@@ -7,7 +7,7 @@
  * - arivu-app.html is NETWORK-FIRST: online always gets the newest
  *   build and refreshes the cached copy; the cache is only an
  *   offline fallback that opens straight into chat (no login).
- * - Cache name is versioned (arivu-v59). On activate every other
+ * - Cache name is versioned (arivu-v60). On activate every other
  *   cache is deleted, so an old shell can never linger.
  * - Bump CACHE on every release that changes the shell files.
  * Scope: this file must sit next to arivu-app.html; its scope is
@@ -16,9 +16,9 @@
  */
 "use strict";
 
-var CACHE = "arivu-v59";
-var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg"];
-var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg"];
+var CACHE = "arivu-v60";
+var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg", "./rag-pack-v60/manifest.json"];
+var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg", "rag-pack-v60/manifest.json"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -98,6 +98,20 @@ self.addEventListener("fetch", function (event) {
         });
       })
     );
+  }
+  if (url.pathname.indexOf("/rag-pack-v60/") !== -1 && url.pathname.slice(-5) === ".json") {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        return hit || fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        });
+      })
+    );
+    return;
   }
   // Everything else same-origin: default network handling, never cached.
 });
