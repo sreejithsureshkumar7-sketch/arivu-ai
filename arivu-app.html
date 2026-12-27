@@ -2194,13 +2194,6 @@ function submit() {
         if (window.__lastSources && window.__lastSources.length && window.ArivuUI) {
           ArivuUI.renderSources(wait, window.__lastSources,
             { question: text, answer: answer });
-          if (window.__lastGrounding && window.__lastGrounding.level) {
-            const g = document.createElement("div");
-            g.style.cssText = "font-size:12px;opacity:.75;margin-top:6px";
-            g.textContent = "Grounding: " + window.__lastGrounding.level +
-              " (" + window.__lastGrounding.score + ")";
-            wait.appendChild(g);
-          }
           window.__lastSources = [];
         }
       }
@@ -5749,7 +5742,7 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
     if (old) old.parentNode.removeChild(old);
     var row = document.createElement("div"); row.className = "arivu-feedback";
     var label = document.createElement("span"); label.className = "afLabel";
-    label.textContent = "Indha badhil sariya?";
+    label.textContent = "Was this helpful? \u00b7 \u0b87\u0ba4\u0bc1 \u0b89\u0ba4\u0bb5\u0bbf\u0baf\u0bbe\u0b95 \u0b87\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0ba4\u0bbe?";
     var thanks = document.createElement("span"); thanks.className = "afThanks";
     thanks.setAttribute("aria-live", "polite");
     var current = null;
@@ -5764,7 +5757,7 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
           b.setAttribute("aria-pressed", "false");
         });
         if (current) btn.setAttribute("aria-pressed", "true");
-        thanks.textContent = current ? "Thanks da." : "";
+        thanks.textContent = current ? "Thank you." : "";
         var record = pick(rag(), ["recordFeedback"]);
         if (record) {
           try {
@@ -5783,8 +5776,8 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
       return btn;
     }
     row.appendChild(label);
-    row.appendChild(makeBtn("up", ICON_THUMB_UP, "Badhil sari"));
-    row.appendChild(makeBtn("down", ICON_THUMB_DOWN, "Badhil sari illa"));
+    row.appendChild(makeBtn("up", ICON_THUMB_UP, "Helpful"));
+    row.appendChild(makeBtn("down", ICON_THUMB_DOWN, "Not helpful"));
     row.appendChild(thanks);
     target.appendChild(row);
     return row;
@@ -5798,8 +5791,22 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
      Never invents a source: empty list renders nothing (and no feedback). */
   function renderSources(target, sources, context) {
     if (!target || !Array.isArray(sources) || !sources.length) return null;
+    /* v60.1 (Sreejith): no SOURCE footer / correction prompt under
+       rag-pack answers. Internal grounding data stays in
+       window.__lastSources; only the user's own document citations
+       (notes/PDF file + page) are shown, as a useful reference. */
+    sources = sources.filter(function (src) {
+      if (!src) return false;
+      var coll = String(src.collection || "");
+      if (coll === "rag-pack" || coll === "pack") return false;
+      if (/rag-pack/.test(String(src.id || src.chunkId || ""))) return false;
+      return !!(src.page || src.fileName || src.file);
+    });
     var old = target.querySelector(".arivu-sources");
     if (old) old.parentNode.removeChild(old);
+    var oldFb = target.querySelector(".arivu-feedback");
+    if (oldFb) oldFb.parentNode.removeChild(oldFb);
+    if (!sources.length) return null;
     var box = document.createElement("div"); box.className = "arivu-sources";
     var head = document.createElement("div"); head.className = "asTitle";
     head.textContent = "Source"; box.appendChild(head);
@@ -5824,7 +5831,7 @@ appsPanel.onclick = e => { if (e.target === appsPanel) appsPanel.classList.remov
     target.appendChild(box);
     context = context || {};
     if (!context.sources) context.sources = sources;
-    renderFeedback(target, context);
+    /* No feedback/correction footer under answers (v60.1). */
     var chat = $("chat"); if (chat) chat.scrollTop = chat.scrollHeight;
     return box;
   }
@@ -17165,6 +17172,8 @@ function () {
     var origRenderSources57 = window.ArivuUI.renderSources;
     window.ArivuUI.renderSources = function (target, sources, context) {
       var r = origRenderSources57.apply(this, arguments);
+      if (!target || !target.querySelector ||
+          !target.querySelector(".arivu-sources")) return r;
       safe(function () {
         var topic = context && context.question ? context.question : "";
         var found = window.ArivuGraph.search(topic);
