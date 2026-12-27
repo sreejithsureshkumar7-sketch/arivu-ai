@@ -1,4 +1,4 @@
-/* Arivu AI v58 service worker — light app shell only.
+/* Arivu AI v59 service worker — light app shell only.
  *
  * Cache rules (stale-cache bug must not return):
  * - ONLY the shell is cached: arivu-app.html, manifest, icon-192.
@@ -7,7 +7,7 @@
  * - arivu-app.html is NETWORK-FIRST: online always gets the newest
  *   build and refreshes the cached copy; the cache is only an
  *   offline fallback that opens straight into chat (no login).
- * - Cache name is versioned (arivu-v58). On activate every other
+ * - Cache name is versioned (arivu-v59). On activate every other
  *   cache is deleted, so an old shell can never linger.
  * - Bump CACHE on every release that changes the shell files.
  * Scope: this file must sit next to arivu-app.html; its scope is
@@ -16,7 +16,7 @@
  */
 "use strict";
 
-var CACHE = "arivu-v58";
+var CACHE = "arivu-v59";
 var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg"];
 var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg"];
 

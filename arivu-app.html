@@ -650,6 +650,1036 @@
   .v58-intro { color: #bdbdbd; font-size: 13px; line-height: 1.6;
     margin: 2px 2px 10px; }
 </style>
+<style>
+  /* v59 additions only; layout/cards/buttons reuse v56 classes */
+  .v59-file { width: 100%; box-sizing: border-box;
+    min-height: 44px; background: #171717; color: #ececec;
+    border: 1px solid #424242; border-radius: 12px;
+    padding: 10px 12px; font-size: 14px; margin-top: 6px; }
+  .v59-file:focus { border-color: #f5b301; outline: none; }
+  .v59-check { display: flex; align-items: center; gap: 10px;
+    min-height: 44px; margin-top: 8px; font-size: 13.5px;
+    line-height: 1.5; color: #ececec; cursor: pointer;
+    box-sizing: border-box; }
+  .v59-check input { width: 22px; height: 22px; flex: none;
+    accent-color: #f5b301; margin: 0; }
+  .v59-step { background: #171717; border: 1px solid #3a3a3a;
+    border-radius: 12px; padding: 11px 12px; margin-top: 8px;
+    font-size: 14px; line-height: 1.55; word-break: break-word;
+    box-sizing: border-box; white-space: pre-wrap; }
+  .v59-intro { color: #bdbdbd; font-size: 13px; line-height: 1.6;
+    margin: 2px 2px 10px; }
+
+  /* ===== PART 1B : HOME CLEANUP CSS (v59Home) ===== */
+  .v59-home-hidden { display: none !important; }
+  .v59-home-toggle { min-height: 44px; padding: 9px 15px;
+    border-radius: 999px; background: #171717; color: #ffd54d;
+    border: 1px solid #5a4a00; font-size: 13.5px; cursor: pointer;
+    font-family: inherit; box-sizing: border-box; }
+  .v59-home-toggle:active { transform: scale(.97); }
+  /* example chips: never overflow a 360px home */
+  #empty .chipRow, .chipRow { max-width: 100%;
+    box-sizing: border-box; }
+  #empty .chip, .chipRow .chip { max-width: 100%;
+    box-sizing: border-box; white-space: normal;
+    overflow-wrap: break-word; }
+  /* Photo/PDF/Image/Voice chips: one compact Tools row */
+  #arivuModeChips { max-width: 100%; box-sizing: border-box; }
+  #v59HomeToolsBtn { margin: 8px 0 0; }
+  /* language + hands-free row: compact, still 44px targets */
+  #arivuVoiceBar.v59-home-compact { gap: 6px; max-width: 100%;
+    box-sizing: border-box; }
+  #arivuVoiceBar.v59-home-compact .avChip { padding: 7px 10px;
+    font-size: 12.5px; min-height: 44px; }
+  #arivuVoiceBar.v59-home-compact #avPill { flex: 1 1 110px;
+    min-width: 0; padding: 7px 10px; font-size: 12.5px;
+    min-height: 44px; }
+  /* profile ? circle: smaller visual, 44px touch target kept */
+  #profileBtn.v59-home-profile { width: 44px !important;
+    height: 44px !important; min-width: 44px; min-height: 44px;
+    font-size: 14px !important; font-weight: 700 !important;
+    background: radial-gradient(circle at center,
+      #3b1d6e 0, #f5b301 19px, transparent 20px) !important; }
+  #sideAvatar.v59-home-profile { width: 28px; height: 28px;
+    font-size: 13px; flex: none; }
+  #profAvatar.v59-home-profile { width: 56px !important;
+    height: 56px !important; font-size: 24px !important; }
+  /* 360px: nothing on home pushes sideways */
+  #topbar, #composer, #form { max-width: 100%;
+    box-sizing: border-box; }
+  #topbar { flex-wrap: wrap; overflow-x: hidden; }
+  #form { min-width: 0; }
+  #input { min-width: 0; }
+</style>
+
+<!-- ================= PART 3 : PANEL =================
+     COORDINATOR: inject these 3 cards INTO the existing
+     #v56Body, right before its closing tag.
+     Do NOT wrap them in a new panel/drawer. No PART 2:
+     no new sidebar button in v59. -->
+
+      <p class="v59-intro" id="v59Intro">v59 pudhu features —
+        class recording notes, long video / PDF summary,
+        share-to-Arivu + Quick Ask. Login illa.</p>
+
+      <!-- 1. Class Recording to Notes -->
+      <section class="v56-card" id="v59RecCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          Class Recording — Notes ready pannu
+        </h3>
+        <p class="v56-hint">Class record pannunga, mudinjadhum
+          notes ready panni tharuven. Notes save panna neenga
+          "Notes-la save pannu" tap panna mattum dhaan save
+          aagum — automatic-a save aagaadhu.</p>
+        <p class="v56-note" id="v59RecNote">Teacher permission
+          vaangitu dhaan record pannunga — permission illama
+          record pannaadhinga. Notes ready panna audio illa
+          transcript server-ku pogalam; adhu munnaadiye inga
+          solliten. Audio vendam-na "Audio delete pannu" tap
+          pannunga, audio delete aagidum.</p>
+        <label class="v59-check" id="v59RecPermissionLabel"
+               for="v59RecPermission">
+          <input id="v59RecPermission" type="checkbox">
+          <span>Teacher permission vaangiten</span>
+        </label>
+        <div class="v56-row">
+          <button id="v59RecStartBtn" class="v56-btn v56-primary"
+                  type="button">Recording start pannu</button>
+          <button id="v59RecStopBtn" class="v56-btn"
+                  type="button">Stop + notes ready pannu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59RecSaveBtn" class="v56-btn"
+                  type="button">Notes-la save pannu</button>
+          <button id="v59RecDeleteBtn" class="v56-btn v56-danger"
+                  type="button">Audio delete pannu</button>
+        </div>
+        <div class="v56-out" id="v59RecOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59RecStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- 2. Long Video / PDF Summary -->
+      <section class="v56-card" id="v59SumCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+          Long Video / PDF — Summary sollu
+        </h3>
+        <p class="v56-hint">Long video link illa PDF kudunga,
+          main points summary-a solluven. Summary notes-la save
+          panna neenga tap panna mattum dhaan save aagum.</p>
+        <p class="v56-note" id="v59SumNote">Video link kudutha,
+          public captions irundha adha vechu summary pannuven —
+          naan video paathadha solla maaten. Captions illana
+          subtitle file kudunga. PDF text
+          edukka mudiyala-na, text-a keela paste pannunga,
+          adha vechu summary pannuven.</p>
+        <label class="v56-label" id="v59SumUrlLabel" for="v59SumUrl">
+          Video link</label>
+        <input class="v56-input" id="v59SumUrl" type="url"
+               inputmode="url" placeholder="Example: https://youtube.com/watch?v=...">
+        <label class="v56-label" id="v59SumSubtitleLabel"
+               for="v59SumSubtitleFile">Subtitle file (.srt / .vtt / .txt)</label>
+        <input class="v59-file" id="v59SumSubtitleFile" type="file"
+               accept=".srt,.vtt,.txt,text/plain">
+        <div class="v56-row">
+          <button id="v59SumVideoBtn" class="v56-btn v56-primary"
+                  type="button">Video summary sollu</button>
+        </div>
+        <label class="v56-label" id="v59SumPdfLabel" for="v59SumPdfFile">
+          PDF file</label>
+        <input class="v59-file" id="v59SumPdfFile" type="file"
+               accept="application/pdf,.pdf">
+        <label class="v56-label" id="v59SumTextLabel" for="v59SumText">
+          Illa text paste pannunga (PDF text varala-na)</label>
+        <textarea class="v56-area" id="v59SumText" rows="4"
+                  placeholder="Summary vendiya text-a inga paste pannunga"></textarea>
+        <div class="v56-row">
+          <button id="v59SumPdfBtn" class="v56-btn v56-primary"
+                  type="button">PDF / text summary sollu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59SumSaveBtn" class="v56-btn"
+                  type="button">Summary notes-la save pannu</button>
+          <button id="v59SumDownloadBtn" class="v56-btn"
+                  type="button">Summary download pannu</button>
+        </div>
+        <div class="v56-out" id="v59SumOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59SumStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- 3. Share-to-Arivu + Quick Ask -->
+      <section class="v56-card" id="v59ShareCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg>
+          Share-to-Arivu + Quick Ask
+        </h3>
+        <p class="v56-hint">Vera app-la irundhu Share press panni
+          Arivu AI select pannunga — andha text / link inga
+          composer-la varum. Neenga check panni send press
+          panna dhaan pogum; naan auto-send illa auto-post
+          panna maaten.</p>
+        <p class="v56-hint" id="v59ShareQuickNote">Quick Ask:
+          home screen-la Arivu icon-a long-press panna
+          "Quick Ask" shortcut varum — tap panna straight-a
+          kelvi type pannalam.</p>
+        <p class="v56-note" id="v59ShareWidgetNote">True Android
+          home-screen widget-ku APK venum — adhu ippo deferred.
+          Ippo Quick Ask shortcut mattum dhaan.</p>
+        <div class="v56-row">
+          <button id="v59ShareApplyBtn" class="v56-btn v56-primary"
+                  type="button">Shared text composer-la podu</button>
+          <button id="v59QuickAskBtn" class="v56-btn"
+                  type="button">Quick Ask — kelvi kelu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59ShareCopyBtn" class="v56-btn"
+                  type="button">Quick Ask link copy pannu</button>
+        </div>
+        <div class="v56-out" id="v59ShareOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59ShareStatus" aria-live="polite"></div>
+      </section>
+
+<!-- END PART 3 : inject above 3 cards into #v56Body before its closing tag -->
+
+<!-- ================= PART 4 : JS =================
+     Right before the closing body tag, after v59 modules. -->
+<script>
+(function () {
+  'use strict';
+
+  var WAITING = 'Indha part innum varala, konjam wait pannunga. ' +
+    'Chat normal-a work aagum.';
+  var SIMPLE = 'Ippo mudiyala, konjam wait panni marubadiyum try pannunga.';
+  var TIMEOUT_MS = 60000;
+  var BRAIN_TEXT_CAP = 12000;
+
+  function el(id) { return document.getElementById(id); }
+  function on(id, event, fn) {
+    var n = el(id);
+    if (n && n.addEventListener) {
+      n.addEventListener(event, function (e) {
+        try { fn(e); } catch (err) { /* never throw to the page */ }
+      });
+    }
+    return n;
+  }
+  function setText(id, text) {
+    var n = el(id);
+    if (n) n.textContent = text == null ? '' : String(text);
+  }
+  function val(id) {
+    var n = el(id);
+    return n && n.value != null ? String(n.value).trim() : '';
+  }
+  function fileOf(id) {
+    var n = el(id);
+    return (n && n.files && n.files[0]) ? n.files[0] : null;
+  }
+  function moduleObj(name) {
+    var m = window[name];
+    return (m && typeof m === 'object') ? m : null;
+  }
+  function pickFn(name, methods) {
+    var m = moduleObj(name);
+    if (!m) return null;
+    for (var i = 0; i < methods.length; i++) {
+      if (typeof m[methods[i]] === 'function') {
+        return m[methods[i]].bind(m);
+      }
+    }
+    return null;
+  }
+  function glueFn(method) {
+    var g = moduleObj('ArivuV59');
+    return (g && typeof g[method] === 'function')
+      ? g[method].bind(g) : null;
+  }
+  function pageSearch() {
+    try {
+      return (window.location && window.location.search) || '';
+    } catch (e) { return ''; }
+  }
+
+  // Call a department module safely. Resolves {ok:true,value} or
+  // {ok:false,missing:true|false}; never rejects, button always
+  // comes back, status line always says something friendly.
+  function callAny(name, methods, args, btn, statusId) {
+    var fn = pickFn(name, methods);
+    if (!fn) {
+      setText(statusId, WAITING);
+      return Promise.resolve({ ok: false, missing: true });
+    }
+    if (btn) btn.disabled = true;
+    setText(statusId, 'Konjam wait pannunga...');
+    var timer = null;
+    var slow = new Promise(function (resolve) {
+      timer = setTimeout(function () { resolve({ v59Slow: true }); },
+        TIMEOUT_MS);
+    });
+    var work;
+    try { work = Promise.resolve(fn.apply(null, args || [])); }
+    catch (e) { work = Promise.reject(e); }
+    return Promise.race([work, slow]).then(function (value) {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      if (value && value.v59Slow) {
+        setText(statusId, SIMPLE);
+        return { ok: false, missing: false };
+      }
+      setText(statusId, '');
+      return { ok: true, value: value === undefined ? true : value };
+    }, function () {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return { ok: false, missing: false };
+    });
+  }
+
+  /* ---------- generic, safe rendering (textContent only) ---------- */
+  function textOf(value, depth) {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    depth = depth || 0;
+    if (depth > 3) return '';
+    if (Array.isArray(value)) {
+      return value.map(function (v) { return textOf(v, depth + 1); })
+        .filter(Boolean).join('\n');
+    }
+    if (typeof value === 'object') {
+      var keys = ['notes', 'summary', 'text', 'transcript', 'answer',
+        'message', 'result', 'title', 'label', 'detail'];
+      for (var i = 0; i < keys.length; i++) {
+        if (value[keys[i]] != null && value[keys[i]] !== '') {
+          return textOf(value[keys[i]], depth + 1);
+        }
+      }
+      if (Array.isArray(value.pages)) {
+        return value.pages.map(function (p) {
+          return textOf(p, depth + 1);
+        }).filter(Boolean).join('\n');
+      }
+      return '';
+    }
+    return '';
+  }
+  function render(outId, text) {
+    var out = el(outId);
+    if (!out) return '';
+    out.textContent = '';
+    var d = document.createElement('div');
+    d.className = 'v59-step';
+    d.textContent = text || 'Mudinjidhu.';
+    out.appendChild(d);
+    return text || '';
+  }
+
+  /* ---------- glue hooks with real local fallbacks ---------- */
+  function downloadFile(name, content, type) {
+    var fn = glueFn('downloadFile');
+    if (fn) {
+      try { fn(name, content, type); return true; }
+      catch (e) { /* fall through to Blob */ }
+    }
+    try {
+      var blob = (content instanceof Blob) ? content
+        : new Blob([content], { type: type || 'text/plain' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name || 'arivu-file.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function showAnswer(text) {
+    var fn = glueFn('showAnswer');
+    if (!fn) return false;
+    try { fn(text); return true; } catch (e) { return false; }
+  }
+  // askBrain(text): resolves answer text or null (honest waiting).
+  function askBrain(text, btn, statusId) {
+    var fn = glueFn('askBrain');
+    if (!fn) {
+      setText(statusId, WAITING);
+      return Promise.resolve(null);
+    }
+    if (btn) btn.disabled = true;
+    setText(statusId, 'Arivu yosikkiren, konjam wait pannunga...');
+    var work;
+    try { work = Promise.resolve(fn(text)); }
+    catch (e) { work = Promise.reject(e); }
+    return work.then(function (value) {
+      if (btn) btn.disabled = false;
+      setText(statusId, '');
+      return textOf(value) || null;
+    }, function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return null;
+    });
+  }
+  // Save-to-notes: ONLY called from a save-button tap handler.
+  // Glue first; honest fallback is a notes file download.
+  function saveNotesDraft(title, text, btn, statusId, fileName) {
+    var fn = glueFn('saveNotesDraft');
+    if (!fn) {
+      var okDl = downloadFile(fileName, text, 'text/plain');
+      setText(statusId, okDl
+        ? 'Notes save part innum varala, adhanaala notes file ' +
+          'download panniten. ' + WAITING
+        : WAITING);
+      return Promise.resolve(false);
+    }
+    if (btn) btn.disabled = true;
+    var work;
+    try { work = Promise.resolve(fn(title, text)); }
+    catch (e) { work = Promise.reject(e); }
+    return work.then(function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, 'Notes-la save panniten.');
+      return true;
+    }, function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return false;
+    });
+  }
+  function readFileText(file) {
+    if (!file) return Promise.resolve('');
+    if (typeof file.text === 'function') {
+      return file.text().then(function (t) {
+        return String(t || '');
+      }, function () { return ''; });
+    }
+    return Promise.resolve('');
+  }
+  // Render a module summary with its chapter/section ranges.
+  function formatSummary(value) {
+    if (value && typeof value === 'object') {
+      var parts = Array.isArray(value.chapters) ? value.chapters
+        : (Array.isArray(value.sections) ? value.sections : null);
+      if (parts && parts.length) {
+        var lines = parts.map(function (part) {
+          var head = [part.title, part.pageRange ||
+            part.timestampRange].filter(Boolean).join(' ');
+          return (head ? head + '\n' : '') + (part.summary || '');
+        }).filter(function (l) { return l.trim(); });
+        if (lines.length) return lines.join('\n\n');
+      }
+    }
+    return textOf(value);
+  }
+  // Summarize plain text: department module first, else brain.
+  function summarizeText(text, title, btn, statusId) {
+    if (pickFn('ArivuLongSummary',
+        ['summarizeText', 'summarize', 'summary'])) {
+      return callAny('ArivuLongSummary',
+        ['summarizeText', 'summarize', 'summary'],
+        [{ text: text, title: title || '' }], btn, statusId)
+        .then(function (r) {
+          return r.ok ? (formatSummary(r.value) || null) : null;
+        });
+    }
+    if (pickFn('ArivuLongSummary', ['summarizePdf'])) {
+      return callAny('ArivuLongSummary', ['summarizePdf'],
+        [[{ page: 1, text: text }]], btn, statusId)
+        .then(function (r) {
+          var out = r.ok ? formatSummary(r.value) : '';
+          return out || null;
+        });
+    }
+    var clipped = text.slice(0, BRAIN_TEXT_CAP);
+    if (text.length > BRAIN_TEXT_CAP) {
+      setText(statusId,
+        'Text romba perusu — mudhal part vechu summary pannuren, ' +
+        'konjam wait pannunga...');
+    }
+    return askBrain(
+      'Indha text-oda main points-a simple summary-a sollu. ' +
+      'Text-la illadha edhayum add pannaadha:\n\n' + clipped,
+      btn, statusId);
+  }
+
+  /* ---------- 1. Class Recording to Notes ---------- */
+  var recNotes = '';
+  var recActive = false;
+  var recState = null;      // startRecording() state / stopped {blob}
+  var recLive = null;       // liveTranscribe() handle, if available
+  var recTranscript = '';
+  function notesReady(statusId) {
+    render('v59RecOut', recNotes);
+    setText(statusId,
+      'Notes ready. Save panna "Notes-la save pannu" tap ' +
+      'pannunga — automatic-a save aagaadhu.');
+  }
+  function makeNotes(transcript) {
+    render('v59RecOut', transcript);
+    var draftFn = pickFn('ArivuRecording', ['makeNotesDraft']);
+    if (draftFn) {
+      try {
+        var draft = draftFn('Class Recording Notes', transcript);
+        var draftText = textOf(draft);
+        if (draftText) {
+          recNotes = draftText;
+          notesReady('v59RecStatus');
+          return;
+        }
+      } catch (e) { /* fall through to brain */ }
+    }
+    askBrain(
+      'Indha class transcript vechu clear notes ready pannu. ' +
+      'Transcript-la illadha edhayum add pannaadha:\n\n' +
+      transcript.slice(0, BRAIN_TEXT_CAP),
+      el('v59RecStopBtn'), 'v59RecStatus').then(function (ans) {
+      if (ans) {
+        recNotes = ans;
+        if (!showAnswer(ans)) { /* notes shown by notesReady */ }
+        notesReady('v59RecStatus');
+      } else {
+        recNotes = transcript;
+        setText('v59RecStatus',
+          'Transcript ready, notes part innum varala. ' +
+          'Transcript-a notes-la save pannalam, illa ' +
+          'konjam wait pannunga.');
+      }
+    });
+  }
+  on('v59RecStartBtn', 'click', function () {
+    var perm = el('v59RecPermission');
+    if (!perm || !perm.checked) {
+      setText('v59RecStatus',
+        'Mudhal teacher permission vaangunga, apram ' +
+        '"Teacher permission vaangiten" tick pannunga. ' +
+        'Permission illama record panna maaten.');
+      if (perm && perm.focus) perm.focus();
+      return;
+    }
+    callAny('ArivuRecording', ['startRecording', 'start', 'begin'],
+      [], el('v59RecStartBtn'), 'v59RecStatus').then(function (r) {
+      if (!r.ok) return;
+      if (r.value && r.value.ok === false) {
+        setText('v59RecStatus',
+          'Indha phone-la recording start panna mudiyala. ' +
+          'Mic permission check pannunga, illa konjam wait pannunga.');
+        return;
+      }
+      recActive = true;
+      recState = (r.value && typeof r.value === 'object')
+        ? r.value : {};
+      recTranscript = '';
+      // Live transcript on this phone, when the module offers it.
+      var liveFn = pickFn('ArivuRecording', ['liveTranscribe']);
+      if (liveFn) {
+        try {
+          var live = liveFn({ onResult: function (res) {
+            if (res && (res.finalText || res.transcript)) {
+              recTranscript = String(res.finalText || res.transcript);
+            }
+          } });
+          recLive = (live && live.ok && live.stop) ? live : null;
+        } catch (e) { recLive = null; }
+      }
+      setText('v59RecStatus',
+        'Recording nadakkudhu... mudinjadhum ' +
+        '"Stop + notes ready pannu" press pannunga.');
+    });
+  });
+  on('v59RecStopBtn', 'click', function () {
+    if (!recActive && !recState) {
+      setText('v59RecStatus',
+        pickFn('ArivuRecording', ['stopRecording', 'stop', 'finish'])
+          ? 'Mudhal "Recording start pannu" press pannunga.'
+          : WAITING);
+      return;
+    }
+    if (recLive) {
+      try { recLive.stop(); } catch (e) { /* already stopped */ }
+      recLive = null;
+    }
+    callAny('ArivuRecording', ['stopRecording', 'stop', 'finish'],
+      [recState], el('v59RecStopBtn'), 'v59RecStatus')
+      .then(function (r) {
+      if (!r.ok) return;
+      recActive = false;
+      var v = r.value;
+      if (v && typeof v === 'object' && (v.blob || v.recorder)) {
+        recState = v; // kept only so delete-audio can clear it
+      }
+      var notes = (v && typeof v === 'object' && v.notes)
+        ? textOf(v.notes) : '';
+      var transcript = (v && typeof v === 'object' && v.transcript)
+        ? textOf(v.transcript)
+        : ((v && typeof v === 'object') ? '' : textOf(v));
+      if (notes) { recNotes = notes; notesReady('v59RecStatus'); return; }
+      transcript = transcript || recTranscript;
+      if (transcript) { makeNotes(transcript); return; }
+      // Audio only: server transcription ONLY with a glue endpoint,
+      // after the disclosure already shown in this card.
+      var endpoint = null;
+      var glue = moduleObj('ArivuV59');
+      if (glue && typeof glue.transcribeEndpoint === 'string') {
+        endpoint = glue.transcribeEndpoint;
+      }
+      var serverFn = pickFn('ArivuRecording', ['transcribeViaServer']);
+      if (v && v.blob && endpoint && serverFn) {
+        setText('v59RecStatus',
+          'Audio server-ku anuppi transcript edukuren, ' +
+          'konjam wait pannunga...');
+        var work;
+        try { work = Promise.resolve(serverFn(v.blob, endpoint)); }
+        catch (e) { work = Promise.reject(e); }
+        work.then(function (res) {
+          var text = res && (res.transcript || res.text);
+          if (res && res.ok && text) makeNotes(String(text));
+          else setText('v59RecStatus', SIMPLE);
+        }, function () { setText('v59RecStatus', SIMPLE); });
+        return;
+      }
+      setText('v59RecStatus',
+        'Audio ready, aana transcript part innum varala — ' +
+        'notes ippo ready panna mudiyala. Audio vendam-na ' +
+        '"Audio delete pannu" tap pannunga. ' + WAITING);
+    });
+  });
+  on('v59RecSaveBtn', 'click', function () {
+    if (!recNotes) {
+      setText('v59RecStatus',
+        'Save panna notes innum illa — mudhal record panni ' +
+        'notes ready pannunga.');
+      return;
+    }
+    saveNotesDraft('Class Recording Notes', recNotes,
+      el('v59RecSaveBtn'), 'v59RecStatus', 'arivu-class-notes.txt');
+  });
+  on('v59RecDeleteBtn', 'click', function () {
+    callAny('ArivuRecording',
+      ['deleteAudio', 'deleteRecording', 'clearAudio', 'discard'],
+      [recState || {}], el('v59RecDeleteBtn'), 'v59RecStatus')
+      .then(function (r) {
+      recActive = false;
+      recState = null;
+      recTranscript = '';
+      if (recLive) {
+        try { recLive.stop(); } catch (e) { /* already stopped */ }
+        recLive = null;
+      }
+      if (r.ok) {
+        setText('v59RecStatus',
+          'Audio delete panniten. Notes text mattum inga irukku; ' +
+          'adhu vendam-na save pannaadhinga.');
+      } else if (r.missing) {
+        setText('v59RecStatus',
+          'Indha panel vazhiya record panna audio edhuvum illa. ' +
+          WAITING);
+      }
+    });
+  });
+
+  /* ---------- 2. Long Video / PDF Summary ---------- */
+  var sumText = '';
+  function showSummary(text, statusId) {
+    if (!text) return false;
+    sumText = text;
+    render('v59SumOut', sumText);
+    if (!showAnswer(sumText)) { /* summary already shown above */ }
+    setText(statusId,
+      'Summary ready. Notes-la save panna neenga tap panna ' +
+      'mattum dhaan save aagum.');
+    return true;
+  }
+  function summarizeCues(cues) {
+    return callAny('ArivuLongSummary', ['summarizeCues'],
+      [cues], el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
+      if (r.ok && showSummary(formatSummary(r.value), 'v59SumStatus')) {
+        return true;
+      }
+      if (r.ok) {
+        setText('v59SumStatus',
+          'Indha subtitle-la irundhu summary edhuvum varala. ' +
+          'Vera subtitle file try pannunga.');
+      }
+      return false;
+    });
+  }
+  on('v59SumVideoBtn', 'click', function () {
+    var url = val('v59SumUrl');
+    var subFile = fileOf('v59SumSubtitleFile');
+    if (!url && !subFile) {
+      setText('v59SumStatus',
+        'Mudhal video link illa subtitle file kudunga.');
+      var n = el('v59SumUrl');
+      if (n && n.focus) n.focus();
+      return;
+    }
+    readFileText(subFile).then(function (subtitleText) {
+      if (pickFn('ArivuLongSummary',
+          ['summarizeVideo', 'videoSummary', 'summarizeUrl'])) {
+        return callAny('ArivuLongSummary',
+          ['summarizeVideo', 'videoSummary', 'summarizeUrl'],
+          [{ url: url, subtitleText: subtitleText }],
+          el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
+          if (r.ok && !showSummary(formatSummary(r.value),
+              'v59SumStatus')) {
+            setText('v59SumStatus',
+              'Indha video-la irundhu summary edhuvum varala. ' +
+              'Subtitle file kudutha adha vechu try pannuven.');
+          }
+        });
+      }
+      if (subtitleText) {
+        var parseFn = pickFn('ArivuLongSummary',
+          ['parseTranscriptUpload', 'parseSubtitles']);
+        var cues = null;
+        if (parseFn) {
+          try {
+            var parsed = parseFn(subtitleText);
+            cues = Array.isArray(parsed) ? parsed
+              : (parsed && Array.isArray(parsed.cues)
+                ? parsed.cues : null);
+          } catch (e) { cues = null; }
+        }
+        if (cues && cues.length &&
+            pickFn('ArivuLongSummary', ['summarizeCues'])) {
+          return summarizeCues(cues);
+        }
+        return summarizeText(subtitleText, url,
+          el('v59SumVideoBtn'), 'v59SumStatus').then(function (ans) {
+          showSummary(ans, 'v59SumStatus');
+        });
+      }
+      // Link only: public captions if the module can read them.
+      // Never pretend to have watched the video itself.
+      if (pickFn('ArivuLongSummary', ['fetchTranscript'])) {
+        setText('v59SumStatus',
+          'Video captions theduren, konjam wait pannunga...');
+        return callAny('ArivuLongSummary', ['fetchTranscript'],
+          [url], el('v59SumVideoBtn'), 'v59SumStatus')
+          .then(function (r) {
+          if (!r.ok) return;
+          var v = r.value;
+          if (v && v.ok && Array.isArray(v.cues) && v.cues.length &&
+              pickFn('ArivuLongSummary', ['summarizeCues'])) {
+            return summarizeCues(v.cues);
+          }
+          if (v && v.ok && v.transcript) {
+            return summarizeText(String(v.transcript), url,
+              el('v59SumVideoBtn'), 'v59SumStatus')
+              .then(function (ans) {
+                showSummary(ans, 'v59SumStatus');
+              });
+          }
+          setText('v59SumStatus',
+            'Indha video-ku public captions kidaikkala, naan ' +
+            'video paathadha solla maaten. Subtitle file ' +
+            '(.srt / .vtt / .txt) kudunga, adha vechu ' +
+            'summary pannuven.');
+        });
+      }
+      setText('v59SumStatus',
+        'Video link mattum vechu naan paathadha solla maaten. ' +
+        'Subtitle file (.srt / .vtt / .txt) kudunga, adha vechu ' +
+        'summary pannuven. ' + WAITING);
+    });
+  });
+  on('v59SumPdfBtn', 'click', function () {
+    var pdfFile = fileOf('v59SumPdfFile');
+    var pasted = val('v59SumText');
+    if (!pdfFile && !pasted) {
+      setText('v59SumStatus',
+        'Mudhal PDF file select pannunga, illa text paste pannunga.');
+      var n = el('v59SumPdfFile');
+      if (n && n.focus) n.focus();
+      return;
+    }
+    function fromText(text, title) {
+      if (!text) {
+        setText('v59SumStatus',
+          'PDF-la text edukka mudiyala. Text-a keela paste ' +
+          'pannunga, adha vechu summary pannuven.');
+        var t = el('v59SumText');
+        if (t && t.focus) t.focus();
+        return Promise.resolve();
+      }
+      return summarizeText(text, title,
+        el('v59SumPdfBtn'), 'v59SumStatus').then(function (ans) {
+        showSummary(ans, 'v59SumStatus');
+      });
+    }
+    if (!pdfFile) { fromText(pasted, ''); return; }
+    // Existing PDF text extraction, probed wherever it lives.
+    var extractFn = pickFn('ArivuLongSummary', ['extractPdfText']) ||
+      pickFn('ArivuDocs', ['extractPdfText']) ||
+      pickFn('ArivuPdf', ['extractPdfText', 'extractText']) ||
+      (typeof window.extractPdfText === 'function'
+        ? window.extractPdfText : null);
+    if (!extractFn) {
+      // Paste-text fallback, honest about it.
+      if (pasted) { fromText(pasted, pdfFile.name || ''); return; }
+      setText('v59SumStatus',
+        'PDF text edukura part innum varala. Text-a keela paste ' +
+        'pannunga, adha vechu summary pannuven. ' + WAITING);
+      var t2 = el('v59SumText');
+      if (t2 && t2.focus) t2.focus();
+      return;
+    }
+    var btn = el('v59SumPdfBtn');
+    btn.disabled = true;
+    setText('v59SumStatus', 'PDF padikkiren, konjam wait pannunga...');
+    var work;
+    try { work = Promise.resolve(extractFn(pdfFile)); }
+    catch (e) { work = Promise.reject(e); }
+    work.then(function (value) {
+      btn.disabled = false;
+      // Existing extraction returns pages [{page, text}]: hand
+      // them straight to summarizePdf(pages) for page citations.
+      if (Array.isArray(value) && value.length &&
+          pickFn('ArivuLongSummary', ['summarizePdf'])) {
+        callAny('ArivuLongSummary', ['summarizePdf'], [value],
+          el('v59SumPdfBtn'), 'v59SumStatus').then(function (r) {
+          if (r.ok && showSummary(formatSummary(r.value),
+              'v59SumStatus')) return;
+          var text = value.map(function (p) { return textOf(p); })
+            .filter(Boolean).join('\n');
+          fromText(text || pasted, pdfFile.name || '');
+        });
+        return;
+      }
+      var text = textOf(value);
+      if (!text && Array.isArray(value)) {
+        text = value.map(function (p) { return textOf(p); })
+          .filter(Boolean).join('\n');
+      }
+      fromText(text || pasted, pdfFile.name || '');
+    }, function () {
+      btn.disabled = false;
+      fromText(pasted, pdfFile.name || '');
+    });
+  });
+  on('v59SumSaveBtn', 'click', function () {
+    if (!sumText) {
+      setText('v59SumStatus',
+        'Save panna summary innum illa — mudhal summary ready ' +
+        'pannunga.');
+      return;
+    }
+    saveNotesDraft('Long Video / PDF Summary', sumText,
+      el('v59SumSaveBtn'), 'v59SumStatus', 'arivu-summary.txt');
+  });
+  on('v59SumDownloadBtn', 'click', function () {
+    if (!sumText) {
+      setText('v59SumStatus',
+        'Download panna summary innum illa — mudhal summary ' +
+        'ready pannunga.');
+      return;
+    }
+    var okDl = downloadFile('arivu-summary.txt', sumText, 'text/plain');
+    setText('v59SumStatus', okDl
+      ? 'Summary file download aagudhu.' : SIMPLE);
+  });
+
+  /* ---------- 3. Share-to-Arivu + Quick Ask ---------- */
+  function shareModule() { return moduleObj('ArivuShare'); }
+  function applyShared() {
+    var share = shareModule();
+    if (!share || typeof share.applySharePrefill !== 'function') {
+      setText('v59ShareStatus', WAITING);
+      return null;
+    }
+    var result = null;
+    try { result = share.applySharePrefill(document, pageSearch()); }
+    catch (e) { result = null; }
+    if (result && result.applied) {
+      render('v59ShareOut', result.prefill);
+      setText('v59ShareStatus',
+        'Shared text composer-la potuten. Check panni neenga ' +
+        'send press pannunga — naan auto-send panna maaten.');
+    } else if (result && result.quick) {
+      setText('v59ShareStatus',
+        'Quick Ask ready — kelvi type panni send press pannunga.');
+    } else {
+      setText('v59ShareStatus',
+        'Shared text edhuvum varala. Vera app-la Share press ' +
+        'panni Arivu AI select pannunga, text inga varum.');
+    }
+    return result;
+  }
+  on('v59ShareApplyBtn', 'click', function () { applyShared(); });
+  on('v59QuickAskBtn', 'click', function () {
+    var composer = el('input');
+    if (composer && composer.focus) {
+      composer.focus();
+      setText('v59ShareStatus',
+        'Quick Ask ready — kelvi type panni send press pannunga.');
+    } else {
+      setText('v59ShareStatus', WAITING);
+    }
+  });
+  on('v59ShareCopyBtn', 'click', function () {
+    var link = './arivu-app.html?quick=1';
+    try {
+      if (window.location && window.location.href) {
+        link = String(window.location.href).split('?')[0] +
+          '?quick=1';
+      }
+    } catch (e) { /* relative link above still shown */ }
+    function shown() {
+      render('v59ShareOut', link);
+      setText('v59ShareStatus',
+        'Quick Ask link mela irukku — copy panni use pannunga. ' +
+        'Home screen-la Arivu icon long-press pannalum ' +
+        '"Quick Ask" shortcut varum.');
+    }
+    if (navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(link).then(function () {
+        render('v59ShareOut', link);
+        setText('v59ShareStatus', 'Quick Ask link copy panniten.');
+      }, shown);
+    } else {
+      shown();
+    }
+  });
+
+  /* On open: shared text goes to the composer for review, and
+     ?quick=1 focuses it. Prefill only — nothing is sent. */
+  (function initShare() {
+    var share = shareModule();
+    if (share && typeof share.widgetHonestLabel === 'string' &&
+        share.widgetHonestLabel) {
+      setText('v59ShareWidgetNote', share.widgetHonestLabel);
+    }
+    var search = pageSearch();
+    if (!search) return;
+    var hasShare = /[?&](title|text|url)=/.test(search);
+    var isQuick = share && typeof share.isQuickAsk === 'function'
+      ? !!share.isQuickAsk(search)
+      : /[?&]quick=(1|true|yes)/.test(search);
+    if (hasShare || isQuick) applyShared();
+  })();
+
+  /* ===== PART 4B : HOME CLEANUP JS (v59Home) =====
+     Hide/group only. Existing buttons (mic, camera/photo,
+     file/PDF, send) and their handlers are never touched,
+     moved, or rebound. Missing selector = no-op. */
+  var HOME_CHIP_MAX = 4;
+  function homeAddClass(node, cls) {
+    try {
+      if (node && node.classList && node.classList.add) {
+        node.classList.add(cls);
+      }
+    } catch (e) { /* cosmetic only */ }
+  }
+  function homeToggleClass(node, cls, force) {
+    try {
+      if (node && node.classList && node.classList.toggle) {
+        node.classList.toggle(cls, force);
+      }
+    } catch (e) { /* cosmetic only */ }
+  }
+  function homeHasClass(node, cls) {
+    try {
+      return !!(node && node.classList && node.classList.contains &&
+        node.classList.contains(cls));
+    } catch (e) { return false; }
+  }
+  function homeMakeToggle(id, text) {
+    var btn = document.createElement('button');
+    btn.id = id;
+    btn.type = 'button';
+    btn.className = 'v59-home-toggle';
+    btn.textContent = text;
+    btn.setAttribute('aria-expanded', 'false');
+    return btn;
+  }
+  // Max 4 example chips visible; More/Less reveals the rest.
+  function homeExampleChips() {
+    if (typeof document.querySelector !== 'function') return;
+    var row = document.querySelector('#empty .chipRow') ||
+      document.querySelector('.chipRow');
+    if (!row || typeof row.querySelectorAll !== 'function') return;
+    if (el('v59HomeMoreBtn')) return; // idempotent
+    var chips = row.querySelectorAll('.chip');
+    if (!chips || chips.length <= HOME_CHIP_MAX) return;
+    if (!row.id) row.id = 'v59HomeChipRow';
+    var extras = [];
+    for (var i = HOME_CHIP_MAX; i < chips.length; i++) {
+      homeAddClass(chips[i], 'v59-home-hidden');
+      extras.push(chips[i]);
+    }
+    var btn = homeMakeToggle('v59HomeMoreBtn', 'More examples');
+    btn.setAttribute('aria-controls', row.id);
+    btn.addEventListener('click', function () {
+      var show = homeHasClass(extras[0], 'v59-home-hidden');
+      extras.forEach(function (chip) {
+        homeToggleClass(chip, 'v59-home-hidden', !show);
+      });
+      btn.textContent = show ? 'Less examples' : 'More examples';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    row.appendChild(btn);
+  }
+  // Photo/PDF/Image/Voice chips behind one compact Tools toggle.
+  // The chip container is hidden/revealed in place, never moved.
+  function homeTools() {
+    var chips = el('arivuModeChips');
+    if (!chips || el('v59HomeToolsBtn')) return;
+    var btn = homeMakeToggle('v59HomeToolsBtn', 'Tools');
+    btn.setAttribute('aria-controls', 'arivuModeChips');
+    homeAddClass(chips, 'v59-home-hidden');
+    btn.addEventListener('click', function () {
+      var show = homeHasClass(chips, 'v59-home-hidden');
+      homeToggleClass(chips, 'v59-home-hidden', !show);
+      btn.textContent = show ? 'Close tools' : 'Tools';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    var parent = chips.parentNode;
+    if (parent && typeof parent.insertBefore === 'function') {
+      parent.insertBefore(btn, chips);
+    } else if (parent && typeof parent.appendChild === 'function') {
+      parent.appendChild(btn);
+    } else if (document.body &&
+        typeof document.body.appendChild === 'function') {
+      document.body.appendChild(btn);
+    } else {
+      homeToggleClass(chips, 'v59-home-hidden', false);
+    }
+  }
+  // Language + hands-free compact; profile circle smaller visual.
+  function homeCompactRows() {
+    homeAddClass(el('arivuVoiceBar'), 'v59-home-compact');
+    homeAddClass(el('profileBtn'), 'v59-home-profile');
+    homeAddClass(el('sideAvatar'), 'v59-home-profile');
+    homeAddClass(el('profAvatar'), 'v59-home-profile');
+  }
+  function homeCleanup() {
+    [homeExampleChips, homeTools, homeCompactRows].forEach(
+      function (fn) {
+        try { fn(); } catch (e) { /* one miss never breaks home */ }
+      });
+  }
+  homeCleanup();
+  // Mode chips are inserted by another script; if they land
+  // after this runs, the DOMContentLoaded pass groups them.
+  if (document.readyState === 'loading' &&
+      typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', homeCleanup);
+  }
+})();
+</script>
 </head>
 <body>
 <div id="splash"><div class="logoAnim">
@@ -678,7 +1708,7 @@
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div id="modelName">Arivu AI <span>v58 ▾</span></div>
+    <div id="modelName">Arivu AI <span>v59 ▾</span></div>
     <button id="knowledgeBtn" type="button" title="Knowledge — en notes" aria-label="Knowledge, en notes open pannu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 </button>
@@ -11659,6 +12689,136 @@ function () {
     </div>
 
     <div class="v56-body" id="v56Body">
+<p class="v59-intro" id="v59Intro">v59 pudhu features —
+        class recording notes, long video / PDF summary,
+        share-to-Arivu + Quick Ask. Login illa.</p>
+
+      <!-- 1. Class Recording to Notes -->
+      <section class="v56-card" id="v59RecCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          Class Recording — Notes ready pannu
+        </h3>
+        <p class="v56-hint">Class record pannunga, mudinjadhum
+          notes ready panni tharuven. Notes save panna neenga
+          "Notes-la save pannu" tap panna mattum dhaan save
+          aagum — automatic-a save aagaadhu.</p>
+        <p class="v56-note" id="v59RecNote">Teacher permission
+          vaangitu dhaan record pannunga — permission illama
+          record pannaadhinga. Notes ready panna audio illa
+          transcript server-ku pogalam; adhu munnaadiye inga
+          solliten. Audio vendam-na "Audio delete pannu" tap
+          pannunga, audio delete aagidum.</p>
+        <label class="v59-check" id="v59RecPermissionLabel"
+               for="v59RecPermission">
+          <input id="v59RecPermission" type="checkbox">
+          <span>Teacher permission vaangiten</span>
+        </label>
+        <div class="v56-row">
+          <button id="v59RecStartBtn" class="v56-btn v56-primary"
+                  type="button">Recording start pannu</button>
+          <button id="v59RecStopBtn" class="v56-btn"
+                  type="button">Stop + notes ready pannu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59RecSaveBtn" class="v56-btn"
+                  type="button">Notes-la save pannu</button>
+          <button id="v59RecDeleteBtn" class="v56-btn v56-danger"
+                  type="button">Audio delete pannu</button>
+        </div>
+        <div class="v56-out" id="v59RecOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59RecStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- 2. Long Video / PDF Summary -->
+      <section class="v56-card" id="v59SumCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+          Long Video / PDF — Summary sollu
+        </h3>
+        <p class="v56-hint">Long video link illa PDF kudunga,
+          main points summary-a solluven. Summary notes-la save
+          panna neenga tap panna mattum dhaan save aagum.</p>
+        <p class="v56-note" id="v59SumNote">Video link kudutha,
+          public captions irundha adha vechu summary pannuven —
+          naan video paathadha solla maaten. Captions illana
+          subtitle file kudunga. PDF text
+          edukka mudiyala-na, text-a keela paste pannunga,
+          adha vechu summary pannuven.</p>
+        <label class="v56-label" id="v59SumUrlLabel" for="v59SumUrl">
+          Video link</label>
+        <input class="v56-input" id="v59SumUrl" type="url"
+               inputmode="url" placeholder="Example: https://youtube.com/watch?v=...">
+        <label class="v56-label" id="v59SumSubtitleLabel"
+               for="v59SumSubtitleFile">Subtitle file (.srt / .vtt / .txt)</label>
+        <input class="v59-file" id="v59SumSubtitleFile" type="file"
+               accept=".srt,.vtt,.txt,text/plain">
+        <div class="v56-row">
+          <button id="v59SumVideoBtn" class="v56-btn v56-primary"
+                  type="button">Video summary sollu</button>
+        </div>
+        <label class="v56-label" id="v59SumPdfLabel" for="v59SumPdfFile">
+          PDF file</label>
+        <input class="v59-file" id="v59SumPdfFile" type="file"
+               accept="application/pdf,.pdf">
+        <label class="v56-label" id="v59SumTextLabel" for="v59SumText">
+          Illa text paste pannunga (PDF text varala-na)</label>
+        <textarea class="v56-area" id="v59SumText" rows="4"
+                  placeholder="Summary vendiya text-a inga paste pannunga"></textarea>
+        <div class="v56-row">
+          <button id="v59SumPdfBtn" class="v56-btn v56-primary"
+                  type="button">PDF / text summary sollu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59SumSaveBtn" class="v56-btn"
+                  type="button">Summary notes-la save pannu</button>
+          <button id="v59SumDownloadBtn" class="v56-btn"
+                  type="button">Summary download pannu</button>
+        </div>
+        <div class="v56-out" id="v59SumOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59SumStatus" aria-live="polite"></div>
+      </section>
+
+      <!-- 3. Share-to-Arivu + Quick Ask -->
+      <section class="v56-card" id="v59ShareCard">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg>
+          Share-to-Arivu + Quick Ask
+        </h3>
+        <p class="v56-hint">Vera app-la irundhu Share press panni
+          Arivu AI select pannunga — andha text / link inga
+          composer-la varum. Neenga check panni send press
+          panna dhaan pogum; naan auto-send illa auto-post
+          panna maaten.</p>
+        <p class="v56-hint" id="v59ShareQuickNote">Quick Ask:
+          home screen-la Arivu icon-a long-press panna
+          "Quick Ask" shortcut varum — tap panna straight-a
+          kelvi type pannalam.</p>
+        <p class="v56-note" id="v59ShareWidgetNote">True Android
+          home-screen widget-ku APK venum — adhu ippo deferred.
+          Ippo Quick Ask shortcut mattum dhaan.</p>
+        <div class="v56-row">
+          <button id="v59ShareApplyBtn" class="v56-btn v56-primary"
+                  type="button">Shared text composer-la podu</button>
+          <button id="v59QuickAskBtn" class="v56-btn"
+                  type="button">Quick Ask — kelvi kelu</button>
+        </div>
+        <div class="v56-row">
+          <button id="v59ShareCopyBtn" class="v56-btn"
+                  type="button">Quick Ask link copy pannu</button>
+        </div>
+        <div class="v56-out" id="v59ShareOut" aria-live="polite"></div>
+        <div class="v56-status" id="v59ShareStatus" aria-live="polite"></div>
+      </section>
+
+<!-- END PART 3 : inject above 3 cards into #v56Body before its closing tag -->
+
 <p class="v58-intro" id="v58Intro">v58 pudhu features — ellame
         indha phone-laye, login illa. Research types Arivu-la illa;
         v58-la pudhu research type edhuvum add pannala.</p>
@@ -22199,6 +23359,2553 @@ function () {
         });
       });
   });
+})();
+</script>
+<script>
+/* v59 recording-module.js */
+/*
+ * Arivu v59 — Team A: Class Recording -> Notes
+ *
+ * Pure/local logic + guarded browser helpers. No keys in this file.
+ * Nothing is uploaded or saved automatically:
+ *  - transcribeViaServer() runs only when the caller explicitly calls it
+ *    (after showing SERVER_ROUTE_DISCLOSURE).
+ *  - makeNotesDraft() only returns a draft; saveToRag() is the explicit
+ *    user-action save.
+ * Failure results carry a fallback code only — never an error-reason
+ * string meant for chat (Arivu standing rule).
+ *
+ * UMD-ish: window.ArivuRecording in browser, module.exports in Node.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.ArivuRecording = api;
+  }
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null), function () {
+  'use strict';
+
+  /* ---------------- Disclosure / permission texts ---------------- */
+
+  var TEACHER_PERMISSION_NOTE =
+    'Before recording: please ask your teacher for permission first. ' +
+    'Record only for your own personal study notes. Do not share or ' +
+    'publish the recording without your teacher\u2019s permission. ' +
+    'You can delete the audio at any time.';
+
+  // Must be shown BEFORE any audio is sent to a server route.
+  var SERVER_ROUTE_DISCLOSURE =
+    'Before sending: your audio will be sent to the server only for ' +
+    'transcription, and only when you tap the send/transcribe button. ' +
+    'Nothing is uploaded automatically. If you do not want to send ' +
+    'audio, use live transcription on this device (if available) or ' +
+    'paste/upload text instead. Notes are saved on this device only ' +
+    'when you choose to save them.';
+
+  /* ---------------- Upload accept info ---------------- */
+
+  var UPLOAD_AUDIO_ACCEPT = 'audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac,.flac';
+
+  var UPLOAD_AUDIO_INFO = {
+    accept: UPLOAD_AUDIO_ACCEPT,
+    extensions: ['.mp3', '.m4a', '.wav', '.ogg', '.webm', '.aac', '.flac'],
+    mimePrefix: 'audio/',
+    note: 'Choose an audio file from your device. It is not uploaded until you explicitly choose server transcription.'
+  };
+
+  function isSupportedAudioFile(file) {
+    if (!file) return false;
+    var type = String(file.type || '').toLowerCase();
+    if (type.indexOf('audio/') === 0) return true;
+    var name = String(file.name || '').toLowerCase();
+    return UPLOAD_AUDIO_INFO.extensions.some(function (ext) {
+      return name.length > ext.length && name.slice(-ext.length) === ext;
+    });
+  }
+
+  /* ---------------- Chunk plan ---------------- */
+
+  function chunkAudioPlan(durationSec, chunkSec) {
+    var chunk = (typeof chunkSec === 'number' && isFinite(chunkSec) && chunkSec > 0)
+      ? chunkSec : 240;
+    if (typeof durationSec !== 'number' || !isFinite(durationSec) || durationSec <= 0) {
+      return [];
+    }
+    var plan = [];
+    var start = 0;
+    var index = 0;
+    while (start < durationSec) {
+      var end = Math.min(start + chunk, durationSec);
+      plan.push({
+        index: index,
+        startSec: start,
+        endSec: end,
+        durationSec: end - start
+      });
+      start = end;
+      index += 1;
+    }
+    return plan;
+  }
+
+  /* ---------------- Sequential chunk transcription ---------------- */
+  /*
+   * transcribeFn(chunk, index) -> string | {text|transcript} (sync or async).
+   * Runs strictly one chunk at a time (free-quota friendly).
+   * Partial failure is honest: finished chunks are kept, failed chunk
+   * indexes are listed, and result.retry() re-runs ONLY the failed ones.
+   * No error-reason strings are returned.
+   */
+  function extractText(out) {
+    if (typeof out === 'string') return out;
+    if (out && typeof out.text === 'string') return out.text;
+    if (out && typeof out.transcript === 'string') return out.transcript;
+    return null;
+  }
+
+  function buildTranscribeResult(chunks, results, transcribeFn, onProgress) {
+    var failed = [];
+    var parts = [];
+    results.forEach(function (r) {
+      if (r.ok) {
+        if (r.text) parts.push(r.text);
+      } else {
+        failed.push({ index: r.index, chunk: chunks[r.index] });
+      }
+    });
+    var result = {
+      ok: failed.length === 0,
+      partial: failed.length > 0 && parts.length > 0,
+      transcript: parts.join('\n'),
+      results: results.slice(),
+      failed: failed,
+      missingIndexes: failed.map(function (f) { return f.index; }),
+      total: chunks.length,
+      doneCount: results.filter(function (r) { return r.ok; }).length
+    };
+    if (failed.length > 0) result.fallback = 'retry-failed-chunks';
+    result.retry = function () {
+      if (failed.length === 0) return Promise.resolve(result);
+      var next = results.slice();
+      var queue = failed.slice();
+      var chain = Promise.resolve();
+      queue.forEach(function (f) {
+        chain = chain.then(function () {
+          return runOneChunk(chunks, f.index, transcribeFn, onProgress)
+            .then(function (r) { next[f.index] = r; });
+        });
+      });
+      return chain.then(function () {
+        return buildTranscribeResult(chunks, next, transcribeFn, onProgress);
+      });
+    };
+    return result;
+  }
+
+  function runOneChunk(chunks, index, transcribeFn, onProgress) {
+    return Promise.resolve()
+      .then(function () { return transcribeFn(chunks[index], index); })
+      .then(function (out) {
+        var text = extractText(out);
+        if (text === null) throw new Error('no-text');
+        return { index: index, ok: true, text: text.trim() };
+      })
+      .catch(function () {
+        return { index: index, ok: false, text: '' };
+      })
+      .then(function (r) {
+        if (typeof onProgress === 'function') {
+          try {
+            onProgress({
+              index: index,
+              total: chunks.length,
+              status: r.ok ? 'done' : 'failed'
+            });
+          } catch (e) { /* progress listener must not break transcription */ }
+        }
+        return r;
+      });
+  }
+
+  function transcribeChunks(chunks, transcribeFn, onProgress) {
+    var list = Array.isArray(chunks) ? chunks : [];
+    if (typeof transcribeFn !== 'function') {
+      var empty = list.map(function (_, i) { return { index: i, ok: false, text: '' }; });
+      return Promise.resolve(buildTranscribeResult(list, empty, function () {
+        return Promise.reject(new Error('unavailable'));
+      }, onProgress));
+    }
+    var results = new Array(list.length);
+    var chain = Promise.resolve();
+    list.forEach(function (_, index) {
+      chain = chain.then(function () {
+        return runOneChunk(list, index, transcribeFn, onProgress)
+          .then(function (r) { results[index] = r; });
+      });
+    });
+    return chain.then(function () {
+      return buildTranscribeResult(list, results, transcribeFn, onProgress);
+    });
+  }
+
+  /* ---------------- Local extractive summary / quiz / flashcards ---------------- */
+
+  var STOPWORDS = {};
+  ('the a an and or of to in is are was were be been being for on with as at by from ' +
+   'this that these those it its we you they he she i our your their will would can could ' +
+   'should may might must shall do does did done have has had not no yes if then than so ' +
+   'such into about over under between through during before after above below up down out ' +
+   'off again further once here there when where why how all any both each few more most ' +
+   'other some only own same too very just also because but nor per via etc ' +
+   // Tanglish function words
+   'la dhaan thaan appo ippo inga anga enna eppadi epdi yen yaar avanga ivanga naama ' +
+   'neenga naan nee avan aval adhu idhu oru rendu moonu romba konjam apram appuram ' +
+   'aana aanaal illana illai illa iruku irukku irundha vandha pona seidha panna pannu ' +
+   'sollu sonna kekka paakka theriyum mudiyum venum vendam ok seri sari ' +
+   // Common Tamil function words (transliterated forms seen in notes + script forms)
+   'மற்றும் ஒரு இந்த அந்த இது அது என்று என்பது ஆகும் உள்ளது இல்லை மேலும் ஆனால் ' +
+   'எனவே போது பிறகு முன்பு நாம் நீங்கள் அவர்கள் இவர்கள் அவன் அவள்')
+    .split(/\s+/)
+    .forEach(function (w) { if (w) STOPWORDS[w.toLowerCase()] = true; });
+
+  var TANGLISH_MARKERS = {};
+  ('dhaan thaan appo ippo inga anga enna eppadi epdi apram appuram irukku iruku ' +
+   'pannu sollu sonna romba konjam venum vendam seri sari paakka kekka theriyum mudiyum')
+    .split(/\s+/)
+    .forEach(function (w) { TANGLISH_MARKERS[w] = true; });
+
+  function detectLanguage(text) {
+    var s = String(text || '');
+    var tamilChars = (s.match(/[\u0B80-\u0BFF]/g) || []).length;
+    var latinChars = (s.match(/[A-Za-z]/g) || []).length;
+    if (tamilChars > 0 && latinChars > 0) return 'ta-en-mixed';
+    if (tamilChars > 0) return 'ta';
+    var words = s.toLowerCase().match(/[a-z']+/g) || [];
+    var markers = words.filter(function (w) { return TANGLISH_MARKERS[w]; }).length;
+    if (markers >= 2) return 'tanglish';
+    return 'en';
+  }
+
+  function splitSentences(text) {
+    var s = String(text || '').replace(/\r\n?/g, '\n');
+    var raw = s.split(/(?<=[.!?।])\s+|\n+/);
+    return raw
+      .map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 0; })
+      .filter(function (x) { return tokenize(x).length >= 3; });
+  }
+
+  function tokenize(text) {
+    // Latin words, numbers, and Tamil-script words.
+    return String(text || '').toLowerCase()
+      .match(/[a-z0-9']+|[\u0B80-\u0BFF]+/g) || [];
+  }
+
+  function contentWords(text) {
+    return tokenize(text).filter(function (w) {
+      return w.length > 2 && !STOPWORDS[w] && !/^\d+$/.test(w);
+    });
+  }
+
+  function topKeywords(sentences, limit) {
+    var freq = {};
+    var order = [];
+    sentences.forEach(function (s) {
+      contentWords(s).forEach(function (w) {
+        if (!(w in freq)) { freq[w] = 0; order.push(w); }
+        freq[w] += 1;
+      });
+    });
+    return order
+      .slice()
+      .sort(function (a, b) {
+        if (freq[b] !== freq[a]) return freq[b] - freq[a];
+        return order.indexOf(a) - order.indexOf(b);
+      })
+      .slice(0, limit)
+      .map(function (w) { return { word: w, count: freq[w] }; });
+  }
+
+  function scoreSentences(sentences, keywordFreq) {
+    return sentences.map(function (s, i) {
+      var words = contentWords(s);
+      var score = 0;
+      var seen = {};
+      words.forEach(function (w) {
+        if (!seen[w]) { score += (keywordFreq[w] || 0); seen[w] = true; }
+      });
+      // Mild preference for earlier sentences (topic intro) and
+      // against very long sentences.
+      score = score / Math.max(1, Math.sqrt(words.length || 1));
+      if (i === 0) score *= 1.15;
+      return { sentence: s, index: i, score: score };
+    });
+  }
+
+  function blankOut(sentence, word) {
+    // Case-insensitive whole-word blank for Latin; plain replace for Tamil.
+    var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('\\b' + escaped + '\\b', 'i');
+    if (re.test(sentence)) return sentence.replace(re, '_____');
+    var idx = sentence.toLowerCase().indexOf(word.toLowerCase());
+    if (idx >= 0) {
+      return sentence.slice(0, idx) + '_____' + sentence.slice(idx + word.length);
+    }
+    return null;
+  }
+
+  function summarizeTranscript(text) {
+    var sentences = splitSentences(text);
+    var language = detectLanguage(text);
+    if (sentences.length === 0) {
+      return {
+        language: language,
+        sentenceCount: 0,
+        summary: '',
+        importantPoints: [],
+        keywords: [],
+        quiz: [],
+        flashcards: []
+      };
+    }
+
+    var keywords = topKeywords(sentences, 12);
+    var freq = {};
+    keywords.forEach(function (k) { freq[k.word] = k.count; });
+    // Full frequency map for scoring (keywords above are only top-12).
+    sentences.forEach(function (s) {
+      contentWords(s).forEach(function (w) {
+        if (!(w in freq)) freq[w] = 0;
+      });
+    });
+    var fullFreq = {};
+    sentences.forEach(function (s) {
+      contentWords(s).forEach(function (w) {
+        fullFreq[w] = (fullFreq[w] || 0) + 1;
+      });
+    });
+
+    var scored = scoreSentences(sentences, fullFreq);
+    var ranked = scored.slice().sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.index - b.index;
+    });
+
+    var summaryCount = Math.min(3, Math.max(1, Math.ceil(sentences.length / 4)));
+    var summarySentences = ranked.slice(0, summaryCount)
+      .slice()
+      .sort(function (a, b) { return a.index - b.index; })
+      .map(function (x) { return x.sentence; });
+
+    var importantPoints = ranked.slice(0, Math.min(5, ranked.length))
+      .map(function (x) { return x.sentence; });
+
+    var keywordWords = keywords.map(function (k) { return k.word; });
+
+    // Quiz: cloze + MCQ built from top sentences and their keywords.
+    var quiz = [];
+    var usedSentences = {};
+    for (var qi = 0; qi < ranked.length && quiz.length < 5; qi += 1) {
+      var sentence = ranked[qi].sentence;
+      if (usedSentences[sentence]) continue;
+      var wordsHere = contentWords(sentence);
+      var answer = null;
+      for (var wi = 0; wi < keywordWords.length; wi += 1) {
+        if (wordsHere.indexOf(keywordWords[wi]) !== -1) { answer = keywordWords[wi]; break; }
+      }
+      if (!answer) continue;
+      var cloze = blankOut(sentence, answer);
+      if (!cloze) continue;
+      usedSentences[sentence] = true;
+
+      var distractors = keywordWords.filter(function (w) { return w !== answer; }).slice(0, 3);
+      var options = null;
+      var correctIndex = null;
+      if (distractors.length === 3) {
+        // Deterministic placement (no Math.random) so tests/UI are stable.
+        correctIndex = quiz.length % 4;
+        options = distractors.slice();
+        options.splice(correctIndex, 0, answer);
+      }
+      quiz.push({
+        type: options ? 'mcq' : 'cloze',
+        question: cloze,
+        answer: answer,
+        options: options,
+        correctIndex: correctIndex
+      });
+    }
+
+    // Flashcards: keyword -> sentence that explains it.
+    var flashcards = [];
+    keywordWords.slice(0, 8).forEach(function (word) {
+      var host = null;
+      for (var si = 0; si < ranked.length; si += 1) {
+        if (contentWords(ranked[si].sentence).indexOf(word) !== -1) {
+          host = ranked[si].sentence;
+          break;
+        }
+      }
+      if (host) {
+        flashcards.push({
+          front: 'Explain: ' + word,
+          back: host,
+          keyword: word
+        });
+      }
+    });
+
+    return {
+      language: language,
+      sentenceCount: sentences.length,
+      summary: summarySentences.join(' '),
+      importantPoints: importantPoints,
+      keywords: keywordWords,
+      quiz: quiz,
+      flashcards: flashcards
+    };
+  }
+
+  /* ---------------- Notes draft + explicit RAG save ---------------- */
+
+  function makeNotesDraft(title, transcript, summaryObj) {
+    var cleanTitle = String(title || '').trim() || 'Class Notes';
+    var body = String(transcript || '').trim();
+    var summary = summaryObj || summarizeTranscript(body);
+
+    var lines = [];
+    lines.push(cleanTitle);
+    lines.push('');
+    lines.push('Summary');
+    lines.push(summary.summary || body);
+    lines.push('');
+    lines.push('Important Points');
+    (summary.importantPoints || []).forEach(function (p) { lines.push('- ' + p); });
+    if (summary.keywords && summary.keywords.length) {
+      lines.push('');
+      lines.push('Keywords: ' + summary.keywords.join(', '));
+    }
+    if (summary.quiz && summary.quiz.length) {
+      lines.push('');
+      lines.push('Quiz');
+      summary.quiz.forEach(function (q, i) {
+        lines.push((i + 1) + '. ' + q.question);
+        if (q.options) {
+          q.options.forEach(function (opt, oi) {
+            lines.push('   ' + String.fromCharCode(65 + oi) + ') ' + opt);
+          });
+        }
+        lines.push('   Answer: ' + q.answer);
+      });
+    }
+    if (summary.flashcards && summary.flashcards.length) {
+      lines.push('');
+      lines.push('Flashcards');
+      summary.flashcards.forEach(function (f) {
+        lines.push('- ' + f.front + ' -> ' + f.back);
+      });
+    }
+    lines.push('');
+    lines.push('Transcript');
+    lines.push(body);
+
+    // Draft only. Nothing is saved here — saveToRag() is the user action.
+    return {
+      title: cleanTitle,
+      text: lines.join('\n'),
+      transcript: body,
+      summary: summary,
+      source: 'class-recording',
+      saved: false,
+      requiresUserAction: true
+    };
+  }
+
+  function saveToRag(draft, ragAddFn) {
+    if (!draft || typeof draft.text !== 'string' || !draft.text.trim() ||
+        typeof ragAddFn !== 'function') {
+      return Promise.resolve({ ok: false, saved: false, fallback: 'check-draft' });
+    }
+    return Promise.resolve()
+      .then(function () {
+        return ragAddFn({
+          title: draft.title || 'Class Notes',
+          text: draft.text,
+          source: draft.source || 'class-recording'
+        });
+      })
+      .then(function (result) {
+        return { ok: true, saved: true, result: result };
+      })
+      .catch(function () {
+        return { ok: false, saved: false, fallback: 'retry-save' };
+      });
+  }
+
+  /* ---------------- Delete audio ---------------- */
+
+  function deleteAudio(state) {
+    var s = (state && typeof state === 'object') ? state : {};
+    if (s.objectUrl && typeof URL !== 'undefined' &&
+        typeof URL.revokeObjectURL === 'function') {
+      try { URL.revokeObjectURL(s.objectUrl); } catch (e) { /* already gone */ }
+    }
+    s.blob = null;
+    s.audioBlob = null;
+    s.file = null;
+    s.chunks = [];
+    s.recording = null;
+    s.recorder = null;
+    s.objectUrl = null;
+    s.audioUrl = null;
+    return s;
+  }
+
+  /* ---------------- Guarded browser helpers ---------------- */
+  // options.env lets tests inject mocks; browsers use real globals.
+
+  function pickEnv(options) {
+    if (options && options.env) return options.env;
+    return (typeof window !== 'undefined') ? window
+      : (typeof globalThis !== 'undefined' ? globalThis : {});
+  }
+
+  function startRecording(options) {
+    var opts = options || {};
+    var env = pickEnv(opts);
+    var nav = opts.navigator || env.navigator ||
+      (typeof navigator !== 'undefined' ? navigator : null);
+    var Recorder = opts.MediaRecorder || env.MediaRecorder ||
+      (typeof MediaRecorder !== 'undefined' ? MediaRecorder : null);
+
+    if (!nav || !nav.mediaDevices ||
+        typeof nav.mediaDevices.getUserMedia !== 'function' || !Recorder) {
+      return Promise.resolve({
+        ok: false, unsupported: true, fallback: 'upload-audio-or-text'
+      });
+    }
+
+    return nav.mediaDevices.getUserMedia({ audio: true })
+      .then(function (stream) {
+        var recorder;
+        try {
+          recorder = new Recorder(stream);
+        } catch (e) {
+          stopTracks(stream);
+          return { ok: false, unsupported: true, fallback: 'upload-audio-or-text' };
+        }
+        var chunks = [];
+        recorder.ondataavailable = function (event) {
+          if (event && event.data && event.data.size !== 0) chunks.push(event.data);
+        };
+        recorder.start();
+        return {
+          ok: true,
+          recorder: recorder,
+          stream: stream,
+          chunks: chunks,
+          mimeType: recorder.mimeType || 'audio/webm'
+        };
+      })
+      .catch(function () {
+        return { ok: false, unsupported: false, fallback: 'upload-audio-or-text' };
+      });
+  }
+
+  function stopTracks(stream) {
+    if (stream && typeof stream.getTracks === 'function') {
+      stream.getTracks().forEach(function (t) {
+        if (t && typeof t.stop === 'function') t.stop();
+      });
+    }
+  }
+
+  function stopRecording(recording, options) {
+    var opts = options || {};
+    var env = pickEnv(opts);
+    var BlobCtor = opts.Blob || env.Blob ||
+      (typeof Blob !== 'undefined' ? Blob : null);
+
+    if (!recording || !recording.recorder ||
+        typeof recording.recorder.stop !== 'function') {
+      return Promise.resolve({
+        ok: false, unsupported: true, fallback: 'upload-audio-or-text'
+      });
+    }
+    var recorder = recording.recorder;
+    var chunks = recording.chunks || [];
+    var mimeType = recording.mimeType || recorder.mimeType || 'audio/webm';
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish() {
+        if (settled) return;
+        settled = true;
+        stopTracks(recording.stream);
+        var blob = null;
+        if (BlobCtor) {
+          try { blob = new BlobCtor(chunks, { type: mimeType }); } catch (e) { blob = null; }
+        }
+        resolve({ ok: !!blob, blob: blob, mimeType: mimeType, chunks: chunks,
+          fallback: blob ? undefined : 'upload-audio-or-text' });
+      }
+      recorder.onstop = finish;
+      try {
+        recorder.stop();
+        // Mocks / already-inactive recorders may never fire onstop.
+        if (recorder.state === 'inactive') finish();
+      } catch (e) {
+        finish();
+      }
+    });
+  }
+
+  function liveTranscribe(options) {
+    var opts = options || {};
+    var env = pickEnv(opts);
+    var Recognition = opts.SpeechRecognition || env.SpeechRecognition ||
+      env.webkitSpeechRecognition ||
+      (typeof SpeechRecognition !== 'undefined' ? SpeechRecognition : null) ||
+      (typeof webkitSpeechRecognition !== 'undefined' ? webkitSpeechRecognition : null);
+
+    if (!Recognition) {
+      return { ok: false, unsupported: true, fallback: 'record-or-upload' };
+    }
+    var lang = (opts.lang === 'en-IN' || opts.lang === 'ta-IN') ? opts.lang : 'ta-IN';
+    var recognition;
+    try {
+      recognition = new Recognition();
+    } catch (e) {
+      return { ok: false, unsupported: true, fallback: 'record-or-upload' };
+    }
+    recognition.lang = lang;
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.onresult = function (event) {
+      if (typeof opts.onResult !== 'function' || !event || !event.results) return;
+      var finalText = '';
+      var interimText = '';
+      for (var i = event.resultIndex || 0; i < event.results.length; i += 1) {
+        var r = event.results[i];
+        var transcript = (r && r[0] && r[0].transcript) || '';
+        if (r && r.isFinal) finalText += transcript;
+        else interimText += transcript;
+      }
+      try {
+        opts.onResult({
+          transcript: (finalText || interimText).trim(),
+          finalText: finalText.trim(),
+          interimText: interimText.trim(),
+          isFinal: !!finalText,
+          lang: lang
+        });
+      } catch (e) { /* listener must not break recognition */ }
+    };
+    recognition.onerror = function () {
+      if (typeof opts.onError === 'function') {
+        try { opts.onError({ fallback: 'record-or-upload' }); } catch (e) { /* ignore */ }
+      }
+    };
+    try {
+      recognition.start();
+    } catch (e) {
+      return { ok: false, unsupported: false, fallback: 'record-or-upload' };
+    }
+    return {
+      ok: true,
+      recognition: recognition,
+      lang: lang,
+      stop: function () {
+        try { recognition.stop(); } catch (e) { /* already stopped */ }
+      }
+    };
+  }
+
+  /* ---------------- Explicit server transcription ---------------- */
+  /*
+   * Call ONLY from an explicit user action, after showing
+   * SERVER_ROUTE_DISCLOSURE. Sends base64 JSON; no keys here (the server
+   * route holds any keys). Never throws and never returns an
+   * error-reason string: busy/failure -> honest fallback result.
+   */
+  function blobToBase64(blob) {
+    if (blob && typeof blob.base64 === 'string') return Promise.resolve(blob.base64);
+    var toBuffer = function (arrayBuffer) {
+      var bytes = new Uint8Array(arrayBuffer);
+      if (typeof Buffer !== 'undefined') {
+        return Buffer.from(bytes).toString('base64');
+      }
+      var binary = '';
+      var step = 0x8000;
+      for (var i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(binary);
+    };
+    if (blob && typeof blob.arrayBuffer === 'function') {
+      return blob.arrayBuffer().then(toBuffer);
+    }
+    if (blob instanceof ArrayBuffer) return Promise.resolve(toBuffer(blob));
+    if (typeof Uint8Array !== 'undefined' && blob instanceof Uint8Array) {
+      return Promise.resolve(toBuffer(blob.buffer.slice(
+        blob.byteOffset, blob.byteOffset + blob.byteLength)));
+    }
+    return Promise.reject(new Error('no-audio'));
+  }
+
+  function transcribeViaServer(blob, endpoint, fetchFn) {
+    var busy = { ok: false, fallback: 'upload-text-or-retry' };
+    var doFetch = (typeof fetchFn === 'function') ? fetchFn
+      : (typeof fetch !== 'undefined' ? fetch : null);
+    if (!blob || !endpoint || typeof endpoint !== 'string' || !doFetch) {
+      return Promise.resolve(busy);
+    }
+    return blobToBase64(blob)
+      .then(function (audioBase64) {
+        return doFetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            audioBase64: audioBase64,
+            mimeType: blob.type || blob.mimeType || 'audio/webm'
+          })
+        });
+      })
+      .then(function (res) {
+        if (!res || !res.ok) return busy;
+        return Promise.resolve()
+          .then(function () { return res.json(); })
+          .then(function (data) {
+            var text = extractText(data);
+            if (!text || !text.trim()) return busy;
+            return { ok: true, transcript: text.trim(), text: text.trim() };
+          })
+          .catch(function () { return busy; });
+      })
+      .catch(function () { return busy; });
+  }
+
+  return {
+    TEACHER_PERMISSION_NOTE: TEACHER_PERMISSION_NOTE,
+    SERVER_ROUTE_DISCLOSURE: SERVER_ROUTE_DISCLOSURE,
+    UPLOAD_AUDIO_ACCEPT: UPLOAD_AUDIO_ACCEPT,
+    UPLOAD_AUDIO_INFO: UPLOAD_AUDIO_INFO,
+    isSupportedAudioFile: isSupportedAudioFile,
+    chunkAudioPlan: chunkAudioPlan,
+    transcribeChunks: transcribeChunks,
+    summarizeTranscript: summarizeTranscript,
+    detectLanguage: detectLanguage,
+    makeNotesDraft: makeNotesDraft,
+    saveToRag: saveToRag,
+    deleteAudio: deleteAudio,
+    startRecording: startRecording,
+    stopRecording: stopRecording,
+    liveTranscribe: liveTranscribe,
+    transcribeViaServer: transcribeViaServer
+  };
+});
+</script>
+<script>
+/* v59 summary-module.js */
+'use strict';
+/*
+ * Arivu v59 — Long Video / PDF Summary
+ * Pure logic, no dependencies. Browser: window.ArivuLongSummary
+ * Node: module.exports
+ *
+ * Honesty rules built in:
+ *  - Summaries/answers are extractive (sentences taken from the source),
+ *    always with page or timestamp citations.
+ *  - If the source does not contain an answer, say so — never invent.
+ *  - fetchTranscript only reads legitimately available YouTube captions
+ *    via the public timedtext endpoint. It never downloads video and
+ *    never bypasses a paywall / DRM / login. No captions -> offer upload.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.ArivuLongSummary = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null), function () {
+
+  /* ---------------- text helpers ---------------- */
+
+  var STOP = {};
+  ('the a an and or but if then else of at by for with about into through after over between out against during without before under around among ' +
+   'is are was were be been being am do does did have has had having will would shall should can could may might must ' +
+   'i you he she it we they me him her us them my your his its our their mine yours this that these those there here ' +
+   'what which who whom whose when where why how all any both each few more most other some such no nor not only own same so than too very ' +
+   'in on to from as up down off again further once also just ' +
+   // Tanglish function / question words
+   'enna eppadi epdi eppo eppodhu enga engu yaar yaaru yen edhu edhuku sollu sollunga paaru paarunga theriyuma puriyuma ' +
+   'naan nee neenga avan aval avanga avargal idhu adhu indha andha oru rendu moonu ' +
+   'irukku iruku illa illai aagum agum pannu panna seyyu seyya varum pogum kooda mattum dhaan thaan um ' +
+   'ku la le irundhu varaikkum patri pathi kurithu enru endru aaga aga ' +
+   // Tamil function / question words
+   'என்ன எப்படி எப்போது எங்கே யார் ஏன் எது எதற்கு சொல்லு மற்றும் ஒரு இந்த அந்த இது அது ' +
+   'நான் நீ நீங்கள் அவன் அவள் அவர்கள் இருக்கு இல்லை என்று ஆக பற்றி குறித்து மட்டும் தான் கூட'
+  ).split(/\s+/).forEach(function (w) { if (w) STOP[w] = true; });
+
+  function decodeEntities(s) {
+    return String(s == null ? '' : s)
+      .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) { return String.fromCodePoint(parseInt(h, 16)); })
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCodePoint(parseInt(d, 10)); })
+      .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&');
+  }
+
+  function cleanText(s) {
+    return decodeEntities(s).replace(/\s+/g, ' ').trim();
+  }
+
+  // English / Tanglish / Tamil sentence splitting.
+  // Handles abbreviations (Dr., Mr., e.g.), decimals, line breaks
+  // (Tanglish notes often have one sentence per line, no full stop).
+  var ABBREV = { dr: 1, mr: 1, mrs: 1, ms: 1, prof: 1, sr: 1, jr: 1, st: 1, vs: 1, etc: 1, fig: 1, no: 1, vol: 1, pp: 1, approx: 1, dept: 1, govt: 1 };
+  function splitSentences(text) {
+    if (!text) return [];
+    var raw = String(text).replace(/\r\n?/g, '\n');
+    var out = [];
+    raw.split('\n').forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      // protect decimals and abbreviations
+      var protectedLine = line
+        .replace(/(\d)\.(\d)/g, '$1$2')
+        .replace(/\b([A-Za-z]+)\./g, function (m, w) {
+          return ABBREV[w.toLowerCase()] || w.length === 1 ? w + '' : m;
+        })
+        .replace(/\b(e\.g|i\.e)\./gi, function (m) { return m.replace(/\./g, ''); });
+      var parts = protectedLine.match(/[^.!?।…]+[.!?।…]+["'”’)]*|[^.!?।…]+$/g) || [];
+      parts.forEach(function (p) {
+        var s = cleanText(p.replace(//g, '.'));
+        if (s) out.push(s);
+      });
+    });
+    return out;
+  }
+
+  function tokenize(text) {
+    var m = String(text || '').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu);
+    return m || [];
+  }
+  function contentTokens(text) {
+    return tokenize(text).filter(function (t) { return t.length > 1 && !STOP[t]; });
+  }
+  // Light matching: exact, English suffix-stripped, or shared prefix
+  // (helps Tanglish/Tamil word variants, e.g. padippu / padikkalam).
+  function stem(t) {
+    return t.replace(/(ing|edly|ed|es|s)$/, '');
+  }
+  function tokenMatch(a, b) {
+    if (a === b) return true;
+    if (stem(a) === stem(b) && stem(a).length >= 3) return true;
+    var n = Math.min(a.length, b.length);
+    return n >= 5 && a.slice(0, n - 1) === b.slice(0, n - 1);
+  }
+
+  /* ---------------- extractive scoring ---------------- */
+
+  // units: [{text, page?|start?, end?, order}]
+  function scoreUnits(units) {
+    var freq = {};
+    var unitTokens = units.map(function (u) {
+      var toks = contentTokens(u.text);
+      var seen = {};
+      toks.forEach(function (t) { if (!seen[t]) { seen[t] = 1; freq[t] = (freq[t] || 0) + 1; } });
+      return toks;
+    });
+    var maxFreq = 1;
+    Object.keys(freq).forEach(function (k) { if (freq[k] > maxFreq) maxFreq = freq[k]; });
+    return units.map(function (u, i) {
+      var toks = unitTokens[i];
+      if (!toks.length) return 0;
+      var seen = {}, sum = 0, uniq = 0;
+      toks.forEach(function (t) {
+        if (!seen[t]) { seen[t] = 1; uniq++; sum += freq[t] / maxFreq; }
+      });
+      var score = sum / Math.sqrt(uniq);                    // topical density
+      score *= 1 + 0.25 / (1 + i / 5);                     // early sentences matter
+      var words = u.text.split(/\s+/).length;
+      if (words < 4) score *= 0.4;                          // fragments
+      if (words > 60) score *= 0.7;                         // walls of text
+      if (/\d/.test(u.text)) score *= 1.1;                  // facts/figures
+      return score;
+    });
+  }
+
+  function pickTop(units, k) {
+    if (!units.length || k <= 0) return [];
+    var scores = scoreUnits(units);
+    var seen = {};
+    var ranked = units.map(function (u, i) { return { u: u, i: i, s: scores[i] }; })
+      .sort(function (a, b) { return b.s - a.s; });
+    var picked = [];
+    for (var j = 0; j < ranked.length && picked.length < k; j++) {
+      var key = ranked[j].u.text.toLowerCase().replace(/\s+/g, ' ');
+      if (seen[key]) continue;
+      seen[key] = 1;
+      picked.push(ranked[j]);
+    }
+    return picked.sort(function (a, b) { return a.i - b.i; }).map(function (r) { return r.u; });
+  }
+
+  function answerFromUnits(question, units, cite) {
+    var qToks = [];
+    contentTokens(question).forEach(function (t) { if (qToks.indexOf(t) < 0) qToks.push(t); });
+    if (!qToks.length || !units.length) return null;
+    var scored = units.map(function (u, i) {
+      var toks = contentTokens(u.text);
+      var matched = qToks.filter(function (q) {
+        return toks.some(function (t) { return tokenMatch(q, t); });
+      });
+      return { u: u, i: i, matched: matched.length, coverage: matched.length / qToks.length };
+    }).filter(function (r) { return r.matched > 0; })
+      .sort(function (a, b) { return (b.coverage - a.coverage) || (b.matched - a.matched) || (a.i - b.i); });
+    if (!scored.length) return null;
+    var best = scored[0];
+    // Honest threshold: one stray common word is not an answer.
+    if (best.coverage < 0.34 && best.matched < 2) return null;
+    var chosen = scored.filter(function (r) {
+      return r.coverage >= Math.max(0.34, best.coverage * 0.6);
+    }).slice(0, 3).sort(function (a, b) { return a.i - b.i; });
+    return {
+      answer: chosen.map(function (r) { return r.u.text; }).join(' '),
+      citations: chosen.map(function (r) { return cite(r.u); }),
+      confidence: Math.round(best.coverage * 100) / 100
+    };
+  }
+
+  /* ---------------- PDF pages / chapters ---------------- */
+
+  function normalizePages(pages) {
+    if (!Array.isArray(pages)) return [];
+    return pages.map(function (p, i) {
+      if (typeof p === 'string') return { page: i + 1, text: p };
+      return {
+        page: (p && typeof p.page === 'number') ? p.page : i + 1,
+        text: (p && p.text) ? String(p.text) : ''
+      };
+    }).sort(function (a, b) { return a.page - b.page; });
+  }
+
+  function headingTitle(line) {
+    var s = line.trim().replace(/^#{1,6}\s+/, '');
+    if (!s || s.length > 110) return null;
+    var m;
+    if ((m = s.match(/^(chapter|unit|module|lesson|part|section)\s+(\d+|[ivxlc]+)\b\s*[:.\-–—]?\s*(.*)$/i))) {
+      return cleanText(s);
+    }
+    if ((m = s.match(/^(அத்தியாயம்|பாடம்|பகுதி|அலகு)\s*(\d+)?\s*[:.\-–—]?\s*(.*)$/))) {
+      return cleanText(s);
+    }
+    // Numbered heading: "3. Photosynthesis" / "3.2 Light Reaction"
+    if ((m = s.match(/^(\d+(?:\.\d+)?)[.)]?\s+([A-Z\u0B80-\u0BFF][^.!?]{2,80})$/)) &&
+        s.split(/\s+/).length <= 10 && !/[.!?]$/.test(s)) {
+      return cleanText(s);
+    }
+    // ALL-CAPS heading line, at least two words
+    var letters = s.replace(/[^A-Za-z]/g, '');
+    if (letters.length >= 6 && s.split(/\s+/).length >= 2 &&
+        letters === letters.toUpperCase() && !/[.!?]$/.test(s)) {
+      return cleanText(s);
+    }
+    return null;
+  }
+
+  function splitChapters(pages) {
+    var norm = normalizePages(pages);
+    if (!norm.length) return [];
+
+    // Split each page into segments at heading lines.
+    var segments = []; // {title|null, page, text}
+    var foundHeading = false;
+    norm.forEach(function (p) {
+      var lines = String(p.text || '').split(/\r?\n/);
+      var buf = [];
+      var flush = function () {
+        var t = buf.join('\n').trim();
+        if (t) segments.push({ title: null, page: p.page, text: t });
+        buf = [];
+      };
+      lines.forEach(function (line) {
+        var title = headingTitle(line);
+        if (title) {
+          flush();
+          foundHeading = true;
+          segments.push({ title: title, page: p.page, text: '' });
+        } else {
+          buf.push(line);
+        }
+      });
+      flush();
+    });
+
+    if (!foundHeading) {
+      // Fallback: page groups of 5.
+      var groups = [];
+      for (var i = 0; i < norm.length; i += 5) {
+        var slice = norm.slice(i, i + 5);
+        groups.push(makeChapter(
+          slice.length === 1 ? 'Page ' + slice[0].page
+                             : 'Pages ' + slice[0].page + '–' + slice[slice.length - 1].page,
+          slice.map(function (p) { return { page: p.page, text: p.text }; })
+        ));
+      }
+      return groups;
+    }
+
+    var chapters = [];
+    var current = null;
+    segments.forEach(function (seg) {
+      if (seg.title) {
+        current = { title: seg.title, segments: [{ page: seg.page, text: '' }] };
+        chapters.push(current);
+      } else {
+        if (!current) {
+          current = { title: 'Opening section', segments: [] };
+          chapters.push(current);
+        }
+        current.segments.push({ page: seg.page, text: seg.text });
+      }
+    });
+    return chapters.map(function (c) { return makeChapter(c.title, c.segments); });
+  }
+
+  function makeChapter(title, segments) {
+    var pageNums = [];
+    segments.forEach(function (s) { if (pageNums.indexOf(s.page) < 0) pageNums.push(s.page); });
+    pageNums.sort(function (a, b) { return a - b; });
+    var startPage = pageNums.length ? pageNums[0] : null;
+    var endPage = pageNums.length ? pageNums[pageNums.length - 1] : null;
+    return {
+      title: title,
+      startPage: startPage,
+      endPage: endPage,
+      pageRange: startPage === endPage ? 'p. ' + startPage : 'pp. ' + startPage + '–' + endPage,
+      pages: pageNums,
+      segments: segments,
+      text: segments.map(function (s) { return s.text; }).filter(Boolean).join('\n')
+    };
+  }
+
+  function pageUnits(pages) {
+    var units = [];
+    normalizePages(pages).forEach(function (p) {
+      splitSentences(p.text).forEach(function (s) { units.push({ text: s, page: p.page }); });
+    });
+    return units;
+  }
+
+  function summarizePdf(pages, options) {
+    options = options || {};
+    var chapters = splitChapters(pages);
+    var totalPages = normalizePages(pages).length;
+    var outChapters = chapters.map(function (ch) {
+      var units = [];
+      ch.segments.forEach(function (seg) {
+        splitSentences(seg.text).forEach(function (s) { units.push({ text: s, page: seg.page }); });
+      });
+      var k = options.maxSentencesPerChapter ||
+        Math.min(5, Math.max(1, Math.ceil(units.length / 8)));
+      var picked = pickTop(units, k);
+      var sources = [];
+      picked.forEach(function (u) { if (sources.indexOf(u.page) < 0) sources.push(u.page); });
+      sources.sort(function (a, b) { return a - b; });
+      return {
+        title: ch.title,
+        startPage: ch.startPage,
+        endPage: ch.endPage,
+        pageRange: ch.pageRange,
+        summary: picked.map(function (u) { return u.text; }).join(' '),
+        keySentences: picked.map(function (u) { return { text: u.text, page: u.page }; }),
+        sources: sources
+      };
+    });
+    return {
+      totalPages: totalPages,
+      chapters: outChapters,
+      summary: outChapters.map(function (c) { return c.summary; }).filter(Boolean).join(' ')
+    };
+  }
+
+  function answerFromPages(question, pages) {
+    var res = answerFromUnits(question, pageUnits(pages), function (u) {
+      return { page: u.page, text: u.text };
+    });
+    if (!res) {
+      return {
+        found: false, answer: null, citations: [], sources: [],
+        message: 'I could not find this in the document. / இந்த ஆவணத்தில் இதற்கான பதில் கிடைக்கவில்லை.'
+      };
+    }
+    var sources = [];
+    res.citations.forEach(function (c) { if (sources.indexOf(c.page) < 0) sources.push(c.page); });
+    return { found: true, answer: res.answer, citations: res.citations, sources: sources, confidence: res.confidence };
+  }
+
+  /* ---------------- subtitles / cues ---------------- */
+
+  function parseTimecode(tc) {
+    var m = String(tc).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?$/);
+    if (!m) return null;
+    var h = m[1] ? parseInt(m[1], 10) : 0;
+    var min = parseInt(m[2], 10), sec = parseInt(m[3], 10);
+    var ms = m[4] ? parseInt((m[4] + '00').slice(0, 3), 10) : 0;
+    return h * 3600 + min * 60 + sec + ms / 1000;
+  }
+
+  function formatTimestamp(sec) {
+    if (typeof sec !== 'number' || !isFinite(sec) || sec < 0) sec = 0;
+    sec = Math.floor(sec);
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return h > 0 ? pad(h) + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+
+  function parseSubtitles(text) {
+    if (!text) return [];
+    var raw = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    var cues = [];
+    raw.split(/\n\s*\n/).forEach(function (block) {
+      var lines = block.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return;
+      if (/^(WEBVTT|NOTE|STYLE|REGION)\b/i.test(lines[0])) {
+        // header/metadata block; a timing line would not be in it
+        if (!lines.some(function (l) { return l.indexOf('-->') >= 0; })) return;
+      }
+      var ti = -1;
+      for (var i = 0; i < lines.length; i++) if (lines[i].indexOf('-->') >= 0) { ti = i; break; }
+      if (ti < 0) return;
+      var parts = lines[ti].split('-->');
+      var start = parseTimecode(parts[0]);
+      var end = parseTimecode((parts[1] || '').trim().split(/\s+/)[0]);
+      if (start === null) return;
+      var body = lines.slice(ti + 1).join(' ')
+        .replace(/<[^>]+>/g, '')            // <b>, <c.color>, timestamps
+        .replace(/\{[^}]*\}/g, '');          // {\an8} positioning
+      body = cleanText(body);
+      if (!body) return;
+      cues.push({ start: start, end: end === null ? start : end, text: body });
+    });
+    cues.sort(function (a, b) { return a.start - b.start; });
+    // Drop exact consecutive duplicates (rolling auto-captions).
+    return cues.filter(function (c, i) { return i === 0 || c.text !== cues[i - 1].text; });
+  }
+
+  // Merge short cues into sentence-like utterances for summary / Q&A.
+  function cuesToUnits(cues) {
+    var units = [], buf = null;
+    (cues || []).forEach(function (c) {
+      if (!buf) buf = { text: c.text, start: c.start, end: c.end };
+      else { buf.text += ' ' + c.text; buf.end = c.end; }
+      var words = buf.text.split(/\s+/).length;
+      if (/[.!?।…]["'”’)]*$/.test(c.text) || words >= 40 || (buf.end - buf.start) >= 30) {
+        units.push(buf); buf = null;
+      }
+    });
+    if (buf) units.push(buf);
+    return units;
+  }
+
+  function summarizeCues(cues, options) {
+    options = options || {};
+    var list = (cues || []).slice().sort(function (a, b) { return a.start - b.start; });
+    if (!list.length) return { duration: 0, sections: [], summary: '' };
+    var duration = list[list.length - 1].end || list[list.length - 1].start;
+    var windowSec = options.sectionSeconds || 300; // 5-minute sections
+    var units = cuesToUnits(list);
+    var buckets = {};
+    units.forEach(function (u) {
+      var key = Math.floor(u.start / windowSec);
+      (buckets[key] = buckets[key] || []).push(u);
+    });
+    var sections = Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; })
+      .map(function (key, idx) {
+        var us = buckets[key];
+        var start = us[0].start, end = us[us.length - 1].end;
+        var k = options.maxSentencesPerSection ||
+          Math.min(4, Math.max(1, Math.ceil(us.length / 8)));
+        var picked = pickTop(us, k);
+        return {
+          title: 'Section ' + (idx + 1),
+          start: start, end: end,
+          startLabel: formatTimestamp(start),
+          endLabel: formatTimestamp(end),
+          timestampRange: formatTimestamp(start) + '–' + formatTimestamp(end),
+          summary: picked.map(function (u) { return u.text; }).join(' '),
+          keySentences: picked.map(function (u) {
+            return { text: u.text, start: u.start, timestamp: formatTimestamp(u.start) };
+          }),
+          sources: picked.map(function (u) { return formatTimestamp(u.start); })
+        };
+      });
+    return {
+      duration: duration,
+      durationLabel: formatTimestamp(duration),
+      sections: sections,
+      summary: sections.map(function (s) { return s.summary; }).filter(Boolean).join(' ')
+    };
+  }
+
+  function answerFromCues(question, cues) {
+    var res = answerFromUnits(question, cuesToUnits(cues || []), function (u) {
+      return { start: u.start, end: u.end, timestamp: formatTimestamp(u.start), text: u.text };
+    });
+    if (!res) {
+      return {
+        found: false, answer: null, citations: [], sources: [],
+        message: 'I could not find this in the video transcript. / இந்த வீடியோ transcript-இல் இதற்கான பதில் கிடைக்கவில்லை.'
+      };
+    }
+    return {
+      found: true, answer: res.answer, citations: res.citations,
+      sources: res.citations.map(function (c) { return c.timestamp; }),
+      confidence: res.confidence
+    };
+  }
+
+  /* ---------------- video links & transcripts ---------------- */
+
+  function videoLinkInfo(url) {
+    if (!url || typeof url !== 'string') {
+      return { valid: false, platform: 'unknown', id: null, isYouTube: false, url: url || null };
+    }
+    var raw = url.trim();
+    var parsed;
+    try { parsed = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); }
+    catch (e) { return { valid: false, platform: 'unknown', id: null, isYouTube: false, url: raw }; }
+    var host = parsed.hostname.replace(/^www\.|^m\./, '').toLowerCase();
+    var id = null, platform = 'other';
+    if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+      platform = 'youtube';
+      id = parsed.searchParams.get('v');
+      if (!id) {
+        var m = parsed.pathname.match(/^\/(?:shorts|live|embed|v)\/([A-Za-z0-9_-]{6,})/);
+        if (m) id = m[1];
+      }
+    } else if (host === 'youtu.be') {
+      platform = 'youtube';
+      var m2 = parsed.pathname.match(/^\/([A-Za-z0-9_-]{6,})/);
+      if (m2) id = m2[1];
+    } else if (host === 'vimeo.com') {
+      platform = 'vimeo';
+      var m3 = parsed.pathname.match(/\/(\d+)/);
+      if (m3) id = m3[1];
+    }
+    if (id && !/^[A-Za-z0-9_-]+$/.test(id)) id = null;
+    return {
+      valid: true,
+      platform: platform,
+      id: id || null,
+      isYouTube: platform === 'youtube',
+      url: raw,
+      canonicalUrl: platform === 'youtube' && id
+        ? 'https://www.youtube.com/watch?v=' + id : parsed.href
+    };
+  }
+
+  function parseAttrs(tag) {
+    var attrs = {}, re = /([\w-]+)="([^"]*)"/g, m;
+    while ((m = re.exec(tag))) attrs[m[1]] = decodeEntities(m[2]);
+    return attrs;
+  }
+
+  function parseTimedTextXml(xml) {
+    var cues = [], re = /<text\b([^>]*)>([\s\S]*?)<\/text>/g, m;
+    while ((m = re.exec(String(xml || '')))) {
+      var attrs = parseAttrs(m[1]);
+      var start = parseFloat(attrs.start || '0');
+      var dur = parseFloat(attrs.dur || '0');
+      var text = cleanText(m[2].replace(/<[^>]+>/g, ''));
+      if (text && isFinite(start)) {
+        cues.push({ start: start, end: start + (isFinite(dur) ? dur : 0), text: text });
+      }
+    }
+    cues.sort(function (a, b) { return a.start - b.start; });
+    return cues;
+  }
+
+  function noTranscript(message) {
+    return {
+      ok: false, reason: 'no-transcript', offer: 'upload',
+      message: message || 'No captions are available for this video. Please upload a subtitle (.srt/.vtt) or transcript file instead.'
+    };
+  }
+
+  async function fetchText(fetchFn, url) {
+    var resp = await fetchFn(url);
+    if (!resp) return null;
+    if (typeof resp === 'string') return resp;
+    if (resp.ok === false) return null;
+    if (typeof resp.text === 'function') return await resp.text();
+    if (typeof resp.text === 'string') return resp.text;
+    return null;
+  }
+
+  // ONLY legitimately available captions: YouTube's public timedtext
+  // caption endpoint. No video download, no paywall/DRM/login bypass.
+  async function fetchTranscript(url, fetchFn) {
+    var info = videoLinkInfo(url);
+    if (!info.isYouTube || !info.id) {
+      return noTranscript('Automatic captions can only be read for YouTube links with public captions. Please upload a subtitle (.srt/.vtt) or transcript file instead.');
+    }
+    var doFetch = fetchFn || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!doFetch) return noTranscript();
+    try {
+      var listUrl = 'https://www.youtube.com/api/timedtext?type=list&v=' +
+        encodeURIComponent(info.id);
+      var listXml = await fetchText(doFetch, listUrl);
+      if (!listXml) return noTranscript();
+      var tracks = [], re = /<track\b([^>]*)\/?>/g, m;
+      while ((m = re.exec(listXml))) tracks.push(parseAttrs(m[1]));
+      if (!tracks.length) return noTranscript();
+      // Prefer English, then Tamil, then anything; manual over auto (asr).
+      var rank = function (t) {
+        var lang = (t.lang_code || '').toLowerCase();
+        var base = lang === 'en' ? 0 : lang.indexOf('en') === 0 ? 1
+                 : lang === 'ta' ? 2 : lang.indexOf('ta') === 0 ? 3 : 4;
+        return base * 2 + (t.kind === 'asr' ? 1 : 0);
+      };
+      tracks.sort(function (a, b) { return rank(a) - rank(b); });
+      var track = tracks[0];
+      var params = new URLSearchParams({ v: info.id, lang: track.lang_code || 'en' });
+      if (track.name) params.set('name', track.name);
+      if (track.kind) params.set('kind', track.kind);
+      var capXml = await fetchText(doFetch,
+        'https://www.youtube.com/api/timedtext?' + params.toString());
+      if (!capXml) return noTranscript();
+      var cues = parseTimedTextXml(capXml);
+      if (!cues.length) return noTranscript();
+      return {
+        ok: true,
+        source: 'youtube-captions',
+        videoId: info.id,
+        language: track.lang_code || null,
+        cues: cues,
+        transcript: cues.map(function (c) { return c.text; }).join(' ')
+      };
+    } catch (e) {
+      return noTranscript();
+    }
+  }
+
+  function parseTranscriptUpload(text) {
+    var raw = String(text == null ? '' : text).replace(/^﻿/, '').trim();
+    if (!raw) return { ok: false, reason: 'empty', offer: 'upload', type: null, cues: [], text: '' };
+
+    if (raw.indexOf('-->') >= 0) {
+      var cues = parseSubtitles(raw);
+      if (cues.length) {
+        return { ok: true, type: 'subtitles', cues: cues,
+                 text: cues.map(function (c) { return c.text; }).join(' ') };
+      }
+    }
+    if (/^<\?xml|^<transcript/i.test(raw)) {
+      var xcues = parseTimedTextXml(raw);
+      if (xcues.length) {
+        return { ok: true, type: 'subtitles', cues: xcues,
+                 text: xcues.map(function (c) { return c.text; }).join(' ') };
+      }
+    }
+    // Timestamped plain-text lines: "[00:12] text" / "1:02:03 - text"
+    var lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var tcues = [];
+    lines.forEach(function (line) {
+      var m = line.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?)\]?\s*[-–—]?\s+(.+)$/);
+      if (m) {
+        var start = parseTimecode(m[1].indexOf(':') === m[1].lastIndexOf(':') ? '0:' + m[1] : m[1]);
+        // "MM:SS" needs the hour slot filled for parseTimecode's HH:MM:SS form;
+        // two-part codes are handled directly below if that failed.
+        if (start === null) {
+          var p = m[1].split(':');
+          start = parseInt(p[0], 10) * 60 + parseFloat(p[1].replace(',', '.'));
+        }
+        tcues.push({ start: start, end: start, text: cleanText(m[2]) });
+      }
+    });
+    if (tcues.length >= 2 && tcues.length >= lines.length / 2) {
+      tcues.sort(function (a, b) { return a.start - b.start; });
+      tcues.forEach(function (c, i) {
+        c.end = i + 1 < tcues.length ? tcues[i + 1].start : c.start + 5;
+      });
+      return { ok: true, type: 'timestamped-text', cues: tcues,
+               text: tcues.map(function (c) { return c.text; }).join(' ') };
+    }
+    var paragraphs = raw.split(/\n\s*\n/).map(cleanText).filter(Boolean);
+    return { ok: true, type: 'text', cues: [], text: cleanText(raw), paragraphs: paragraphs };
+  }
+
+  return {
+    splitSentences: splitSentences,
+    splitChapters: splitChapters,
+    summarizePdf: summarizePdf,
+    answerFromPages: answerFromPages,
+    parseSubtitles: parseSubtitles,
+    formatTimestamp: formatTimestamp,
+    summarizeCues: summarizeCues,
+    answerFromCues: answerFromCues,
+    videoLinkInfo: videoLinkInfo,
+    fetchTranscript: fetchTranscript,
+    parseTranscriptUpload: parseTranscriptUpload,
+    parseTimedTextXml: parseTimedTextXml
+  };
+});
+</script>
+<script>
+/* v59 share-module.js */
+/* Arivu AI v59 - Team C: Share-to-Arivu + Quick Ask module.
+   Pure helpers, no network, no dependencies.
+   - parseShareParams(searchString): sanitized {title, text, url}
+     from a Web Share Target GET query (?title=&text=&url=).
+   - buildPrefill(params): composer text for the user to review.
+   - applySharePrefill(doc[, searchString]): puts that text into
+     the composer (#input) and focuses it. It NEVER sends, posts,
+     or presses anything: the user checks the text and presses
+     send themselves.
+   - manifestShareTarget(): manifest spec (share_target +
+     Quick Ask shortcut) for the coordinator to merge into
+     manifest.webmanifest. A true Android home-screen widget
+     needs an APK, so that part is honestly deferred (see
+     widgetHonestLabel); the PWA shortcut is what ships now. */
+(function (global) {
+  'use strict';
+
+  var CAPS = { title: 200, text: 2000, url: 1000, prefill: 2500 };
+
+  var widgetHonestLabel =
+    'True Android home-screen widget-ku APK venum — adhu ippo ' +
+    'deferred. Ippo Quick Ask shortcut mattum dhaan: Arivu icon-a ' +
+    'long-press panna "Quick Ask" varum, adha tap panna straight-a ' +
+    'kelvi type pannalam.';
+
+  /* Strip control characters (keep tab/newline), trim, cap length. */
+  function sanitize(value, cap) {
+    if (value == null) return '';
+    var s = String(value)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .trim();
+    if (cap && s.length > cap) s = s.slice(0, cap).trim();
+    return s;
+  }
+
+  /* Only http/https links survive; javascript:/data: etc. dropped. */
+  function sanitizeUrl(value) {
+    var s = sanitize(value, CAPS.url);
+    if (!s) return '';
+    if (!/^https?:\/\/[^\s]+$/i.test(s)) return '';
+    return s;
+  }
+
+  function decodePart(s) {
+    try {
+      return decodeURIComponent(String(s).replace(/\+/g, ' '));
+    } catch (e) {
+      return String(s);
+    }
+  }
+
+  /* Read title/text/url out of a query string. Accepts
+     '?title=..&text=..&url=..', 'title=..', a full URL, or
+     null/undefined. Unknown params are ignored. */
+  function parseShareParams(searchString) {
+    var out = { title: '', text: '', url: '' };
+    if (searchString == null) return out;
+    var s = String(searchString);
+    var q = s.indexOf('?');
+    if (q >= 0) s = s.slice(q + 1);
+    var hash = s.indexOf('#');
+    if (hash >= 0) s = s.slice(0, hash);
+    if (!s) return out;
+
+    var raw = {};
+    if (typeof URLSearchParams !== 'undefined') {
+      try {
+        var params = new URLSearchParams(s);
+        ['title', 'text', 'url'].forEach(function (key) {
+          var v = params.get(key);
+          if (v != null) raw[key] = v;
+        });
+      } catch (e) { raw = {}; }
+    }
+    if (!Object.keys(raw).length) {
+      s.split('&').forEach(function (pair) {
+        if (!pair) return;
+        var eq = pair.indexOf('=');
+        var key = decodePart(eq >= 0 ? pair.slice(0, eq) : pair);
+        var val = eq >= 0 ? decodePart(pair.slice(eq + 1)) : '';
+        if ((key === 'title' || key === 'text' || key === 'url') &&
+            raw[key] == null) {
+          raw[key] = val;
+        }
+      });
+    }
+
+    out.title = sanitize(raw.title, CAPS.title);
+    out.text = sanitize(raw.text, CAPS.text);
+    out.url = sanitizeUrl(raw.url);
+
+    /* Many Android apps share the link inside text, url empty.
+       Lift the first http/https link out as url (text kept). */
+    if (!out.url && out.text) {
+      var m = out.text.match(/https?:\/\/[^\s]+/i);
+      if (m) out.url = sanitizeUrl(m[0]);
+    }
+    return out;
+  }
+
+  function isQuickAsk(searchString) {
+    if (searchString == null) return false;
+    var s = String(searchString);
+    var q = s.indexOf('?');
+    if (q >= 0) s = s.slice(q + 1);
+    var found = false;
+    s.split('&').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      var key = decodePart(eq >= 0 ? pair.slice(0, eq) : pair);
+      var val = eq >= 0 ? decodePart(pair.slice(eq + 1)) : '';
+      if (key === 'quick' &&
+          (val === '1' || val === 'true' || val === 'yes' || val === '')) {
+        found = true;
+      }
+    });
+    return found;
+  }
+
+  /* Composer text the user reviews before sending. '' when the
+     share carried nothing usable. Duplicates are collapsed. */
+  function buildPrefill(params) {
+    if (!params || typeof params !== 'object') return '';
+    var title = sanitize(params.title, CAPS.title);
+    var text = sanitize(params.text, CAPS.text);
+    var url = sanitizeUrl(params.url);
+    if (!title && !text && !url) return '';
+
+    var lines = ['Idha paathu sollu:'];
+    if (title && text.indexOf(title) < 0 && title !== url) {
+      lines.push(title);
+    }
+    if (text) lines.push(text);
+    if (url && text.indexOf(url) < 0) lines.push(url);
+    return sanitize(lines.join('\n'), CAPS.prefill);
+  }
+
+  function findComposer(doc) {
+    if (!doc) return null;
+    if (typeof doc.getElementById === 'function') {
+      var byId = doc.getElementById('input');
+      if (byId) return byId;
+    }
+    if (typeof doc.querySelector === 'function') {
+      try {
+        return doc.querySelector(
+          '[data-arivu-composer], #composer input, #composer textarea');
+      } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /* Put shared text into the composer and focus it. Nothing is
+     sent or posted here, ever: no send press, no form action,
+     no Enter key. The user reviews and sends themselves.
+     Returns {applied, quick, focused, prefill}. */
+  function applySharePrefill(doc, searchString) {
+    var result = { applied: false, quick: false, focused: false,
+      prefill: '' };
+    if (!doc) return result;
+    var search = searchString;
+    if (search == null) {
+      search = (doc.location && doc.location.search) || '';
+    }
+    result.quick = isQuickAsk(search);
+    var prefill = buildPrefill(parseShareParams(search));
+    result.prefill = prefill;
+
+    var composer = findComposer(doc);
+    if (!composer) return result;
+
+    if (prefill) {
+      composer.value = prefill;
+      result.applied = true;
+      /* Let the page resize/count the composer; input event only. */
+      try {
+        var evt = null;
+        if (typeof Event !== 'undefined') {
+          evt = new Event('input', { bubbles: true });
+        } else if (typeof doc.createEvent === 'function') {
+          evt = doc.createEvent('Event');
+          evt.initEvent('input', true, false);
+        }
+        if (evt && typeof composer.dispatchEvent === 'function') {
+          composer.dispatchEvent(evt);
+        }
+      } catch (e) { /* value is already set; focus still happens */ }
+    }
+    if ((prefill || result.quick) &&
+        typeof composer.focus === 'function') {
+      try {
+        composer.focus();
+        result.focused = true;
+      } catch (e) { result.focused = false; }
+    }
+    return result;
+  }
+
+  /* Manifest spec for the coordinator to merge into
+     manifest.webmanifest. Icons for the shortcut are added by
+     the coordinator from the existing app icon. */
+  function manifestShareTarget() {
+    return {
+      share_target: {
+        action: './arivu-app.html',
+        method: 'GET',
+        params: { title: 'title', text: 'text', url: 'url' }
+      },
+      shortcuts: [
+        { name: 'Quick Ask', url: './arivu-app.html?quick=1' }
+      ]
+    };
+  }
+
+  var api = {
+    CAPS: CAPS,
+    widgetHonestLabel: widgetHonestLabel,
+    sanitize: sanitize,
+    parseShareParams: parseShareParams,
+    buildPrefill: buildPrefill,
+    applySharePrefill: applySharePrefill,
+    isQuickAsk: isQuickAsk,
+    manifestShareTarget: manifestShareTarget
+  };
+
+  if (global) global.ArivuShare = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : null));
+</script>
+<script>
+/* v59 glue-v59.js */
+/* Arivu v59 glue: recording/summary/share hooks. Local-only, no keys,
+   no auto-send, no error reason in chat. Brain first unchanged. */
+(function () {
+  'use strict';
+  function showAnswer(text) {
+    if (typeof addMsg === 'function') {
+      addMsg(String(text), 'ai');
+      var inc = window.ArivuPrivacy && ArivuPrivacy.isOn && ArivuPrivacy.isOn();
+      if (!inc && typeof recordMsg === 'function') {
+        try { recordMsg(String(text), 'ai'); } catch (e) {}
+      }
+    }
+    return text;
+  }
+  function askBrain(text) {
+    if (typeof brainAsk === 'function') return brainAsk(text);
+    return Promise.reject(new Error('busy'));
+  }
+  function downloadFile(name, content, type) {
+    var blob = content instanceof Blob ? content :
+      new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    return name;
+  }
+  /* Save ONLY on user tap (snippet button). Draft -> local RAG. */
+  function saveNotesDraft(draft) {
+    var title = (draft && draft.title) || 'Class notes';
+    var text = (draft && (draft.text || draft.body || draft.notes)) ||
+      (typeof draft === 'string' ? draft : '');
+    if (!String(text).trim()) return Promise.resolve({ ok: false, fallback: 'check-draft' });
+    if (window.ArivuRAG && typeof ArivuRAG.addDocument === 'function') {
+      return ArivuRAG.addDocument({ title: title, text: String(text), collection: 'my-notes' })
+        .then(function () { return { ok: true, saved: true }; })
+        .catch(function () { return { ok: false, fallback: 'retry-save' }; });
+    }
+    return Promise.resolve({ ok: false, fallback: 'retry-save' });
+  }
+  /* PDF pages for summary panel: lazy pdf.js, on-device only. */
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      sc.onload = function () {
+        try { pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
+        res();
+      };
+      sc.onerror = rej; document.head.appendChild(sc);
+    });
+  }
+  function extractPdfText(file) {
+    return ensurePdfJs().then(function () {
+      return file.arrayBuffer();
+    }).then(function (buf) {
+      return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function (pdf) {
+      var pages = [], chain = Promise.resolve();
+      for (var i = 1; i <= pdf.numPages; i++) {
+        (function (n) {
+          chain = chain.then(function () {
+            return pdf.getPage(n).then(function (p) { return p.getTextContent(); })
+              .then(function (tc) {
+                pages.push({ page: n, text: tc.items.map(function (it) { return it.str; }).join(' ') });
+              });
+          });
+        })(i);
+      }
+      return chain.then(function () { return pages; });
+    });
+  }
+  window.ArivuDocs = window.ArivuDocs || {};
+  if (typeof ArivuDocs.extractPdfText !== 'function') ArivuDocs.extractPdfText = extractPdfText;
+
+  /* No transcribeEndpoint: no server audio route exists yet, so the
+     panel uses live on-device transcription + honest upload fallback.
+     Nothing is uploaded automatically. */
+  window.ArivuV59 = {
+    askBrain: askBrain, showAnswer: showAnswer,
+    saveNotesDraft: saveNotesDraft, downloadFile: downloadFile,
+    extractPdfText: extractPdfText
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var WAITING = 'Indha part innum varala, konjam wait pannunga. ' +
+    'Chat normal-a work aagum.';
+  var SIMPLE = 'Ippo mudiyala, konjam wait panni marubadiyum try pannunga.';
+  var TIMEOUT_MS = 60000;
+  var BRAIN_TEXT_CAP = 12000;
+
+  function el(id) { return document.getElementById(id); }
+  function on(id, event, fn) {
+    var n = el(id);
+    if (n && n.addEventListener) {
+      n.addEventListener(event, function (e) {
+        try { fn(e); } catch (err) { /* never throw to the page */ }
+      });
+    }
+    return n;
+  }
+  function setText(id, text) {
+    var n = el(id);
+    if (n) n.textContent = text == null ? '' : String(text);
+  }
+  function val(id) {
+    var n = el(id);
+    return n && n.value != null ? String(n.value).trim() : '';
+  }
+  function fileOf(id) {
+    var n = el(id);
+    return (n && n.files && n.files[0]) ? n.files[0] : null;
+  }
+  function moduleObj(name) {
+    var m = window[name];
+    return (m && typeof m === 'object') ? m : null;
+  }
+  function pickFn(name, methods) {
+    var m = moduleObj(name);
+    if (!m) return null;
+    for (var i = 0; i < methods.length; i++) {
+      if (typeof m[methods[i]] === 'function') {
+        return m[methods[i]].bind(m);
+      }
+    }
+    return null;
+  }
+  function glueFn(method) {
+    var g = moduleObj('ArivuV59');
+    return (g && typeof g[method] === 'function')
+      ? g[method].bind(g) : null;
+  }
+  function pageSearch() {
+    try {
+      return (window.location && window.location.search) || '';
+    } catch (e) { return ''; }
+  }
+
+  // Call a department module safely. Resolves {ok:true,value} or
+  // {ok:false,missing:true|false}; never rejects, button always
+  // comes back, status line always says something friendly.
+  function callAny(name, methods, args, btn, statusId) {
+    var fn = pickFn(name, methods);
+    if (!fn) {
+      setText(statusId, WAITING);
+      return Promise.resolve({ ok: false, missing: true });
+    }
+    if (btn) btn.disabled = true;
+    setText(statusId, 'Konjam wait pannunga...');
+    var timer = null;
+    var slow = new Promise(function (resolve) {
+      timer = setTimeout(function () { resolve({ v59Slow: true }); },
+        TIMEOUT_MS);
+    });
+    var work;
+    try { work = Promise.resolve(fn.apply(null, args || [])); }
+    catch (e) { work = Promise.reject(e); }
+    return Promise.race([work, slow]).then(function (value) {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      if (value && value.v59Slow) {
+        setText(statusId, SIMPLE);
+        return { ok: false, missing: false };
+      }
+      setText(statusId, '');
+      return { ok: true, value: value === undefined ? true : value };
+    }, function () {
+      if (timer) clearTimeout(timer);
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return { ok: false, missing: false };
+    });
+  }
+
+  /* ---------- generic, safe rendering (textContent only) ---------- */
+  function textOf(value, depth) {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    depth = depth || 0;
+    if (depth > 3) return '';
+    if (Array.isArray(value)) {
+      return value.map(function (v) { return textOf(v, depth + 1); })
+        .filter(Boolean).join('\n');
+    }
+    if (typeof value === 'object') {
+      var keys = ['notes', 'summary', 'text', 'transcript', 'answer',
+        'message', 'result', 'title', 'label', 'detail'];
+      for (var i = 0; i < keys.length; i++) {
+        if (value[keys[i]] != null && value[keys[i]] !== '') {
+          return textOf(value[keys[i]], depth + 1);
+        }
+      }
+      if (Array.isArray(value.pages)) {
+        return value.pages.map(function (p) {
+          return textOf(p, depth + 1);
+        }).filter(Boolean).join('\n');
+      }
+      return '';
+    }
+    return '';
+  }
+  function render(outId, text) {
+    var out = el(outId);
+    if (!out) return '';
+    out.textContent = '';
+    var d = document.createElement('div');
+    d.className = 'v59-step';
+    d.textContent = text || 'Mudinjidhu.';
+    out.appendChild(d);
+    return text || '';
+  }
+
+  /* ---------- glue hooks with real local fallbacks ---------- */
+  function downloadFile(name, content, type) {
+    var fn = glueFn('downloadFile');
+    if (fn) {
+      try { fn(name, content, type); return true; }
+      catch (e) { /* fall through to Blob */ }
+    }
+    try {
+      var blob = (content instanceof Blob) ? content
+        : new Blob([content], { type: type || 'text/plain' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name || 'arivu-file.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function showAnswer(text) {
+    var fn = glueFn('showAnswer');
+    if (!fn) return false;
+    try { fn(text); return true; } catch (e) { return false; }
+  }
+  // askBrain(text): resolves answer text or null (honest waiting).
+  function askBrain(text, btn, statusId) {
+    var fn = glueFn('askBrain');
+    if (!fn) {
+      setText(statusId, WAITING);
+      return Promise.resolve(null);
+    }
+    if (btn) btn.disabled = true;
+    setText(statusId, 'Arivu yosikkiren, konjam wait pannunga...');
+    var work;
+    try { work = Promise.resolve(fn(text)); }
+    catch (e) { work = Promise.reject(e); }
+    return work.then(function (value) {
+      if (btn) btn.disabled = false;
+      setText(statusId, '');
+      return textOf(value) || null;
+    }, function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return null;
+    });
+  }
+  // Save-to-notes: ONLY called from a save-button tap handler.
+  // Glue first; honest fallback is a notes file download.
+  function saveNotesDraft(title, text, btn, statusId, fileName) {
+    var fn = glueFn('saveNotesDraft');
+    if (!fn) {
+      var okDl = downloadFile(fileName, text, 'text/plain');
+      setText(statusId, okDl
+        ? 'Notes save part innum varala, adhanaala notes file ' +
+          'download panniten. ' + WAITING
+        : WAITING);
+      return Promise.resolve(false);
+    }
+    if (btn) btn.disabled = true;
+    var work;
+    try { work = Promise.resolve(fn(title, text)); }
+    catch (e) { work = Promise.reject(e); }
+    return work.then(function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, 'Notes-la save panniten.');
+      return true;
+    }, function () {
+      if (btn) btn.disabled = false;
+      setText(statusId, SIMPLE);
+      return false;
+    });
+  }
+  function readFileText(file) {
+    if (!file) return Promise.resolve('');
+    if (typeof file.text === 'function') {
+      return file.text().then(function (t) {
+        return String(t || '');
+      }, function () { return ''; });
+    }
+    return Promise.resolve('');
+  }
+  // Render a module summary with its chapter/section ranges.
+  function formatSummary(value) {
+    if (value && typeof value === 'object') {
+      var parts = Array.isArray(value.chapters) ? value.chapters
+        : (Array.isArray(value.sections) ? value.sections : null);
+      if (parts && parts.length) {
+        var lines = parts.map(function (part) {
+          var head = [part.title, part.pageRange ||
+            part.timestampRange].filter(Boolean).join(' ');
+          return (head ? head + '\n' : '') + (part.summary || '');
+        }).filter(function (l) { return l.trim(); });
+        if (lines.length) return lines.join('\n\n');
+      }
+    }
+    return textOf(value);
+  }
+  // Summarize plain text: department module first, else brain.
+  function summarizeText(text, title, btn, statusId) {
+    if (pickFn('ArivuLongSummary',
+        ['summarizeText', 'summarize', 'summary'])) {
+      return callAny('ArivuLongSummary',
+        ['summarizeText', 'summarize', 'summary'],
+        [{ text: text, title: title || '' }], btn, statusId)
+        .then(function (r) {
+          return r.ok ? (formatSummary(r.value) || null) : null;
+        });
+    }
+    if (pickFn('ArivuLongSummary', ['summarizePdf'])) {
+      return callAny('ArivuLongSummary', ['summarizePdf'],
+        [[{ page: 1, text: text }]], btn, statusId)
+        .then(function (r) {
+          var out = r.ok ? formatSummary(r.value) : '';
+          return out || null;
+        });
+    }
+    var clipped = text.slice(0, BRAIN_TEXT_CAP);
+    if (text.length > BRAIN_TEXT_CAP) {
+      setText(statusId,
+        'Text romba perusu — mudhal part vechu summary pannuren, ' +
+        'konjam wait pannunga...');
+    }
+    return askBrain(
+      'Indha text-oda main points-a simple summary-a sollu. ' +
+      'Text-la illadha edhayum add pannaadha:\n\n' + clipped,
+      btn, statusId);
+  }
+
+  /* ---------- 1. Class Recording to Notes ---------- */
+  var recNotes = '';
+  var recActive = false;
+  var recState = null;      // startRecording() state / stopped {blob}
+  var recLive = null;       // liveTranscribe() handle, if available
+  var recTranscript = '';
+  function notesReady(statusId) {
+    render('v59RecOut', recNotes);
+    setText(statusId,
+      'Notes ready. Save panna "Notes-la save pannu" tap ' +
+      'pannunga — automatic-a save aagaadhu.');
+  }
+  function makeNotes(transcript) {
+    render('v59RecOut', transcript);
+    var draftFn = pickFn('ArivuRecording', ['makeNotesDraft']);
+    if (draftFn) {
+      try {
+        var draft = draftFn('Class Recording Notes', transcript);
+        var draftText = textOf(draft);
+        if (draftText) {
+          recNotes = draftText;
+          notesReady('v59RecStatus');
+          return;
+        }
+      } catch (e) { /* fall through to brain */ }
+    }
+    askBrain(
+      'Indha class transcript vechu clear notes ready pannu. ' +
+      'Transcript-la illadha edhayum add pannaadha:\n\n' +
+      transcript.slice(0, BRAIN_TEXT_CAP),
+      el('v59RecStopBtn'), 'v59RecStatus').then(function (ans) {
+      if (ans) {
+        recNotes = ans;
+        if (!showAnswer(ans)) { /* notes shown by notesReady */ }
+        notesReady('v59RecStatus');
+      } else {
+        recNotes = transcript;
+        setText('v59RecStatus',
+          'Transcript ready, notes part innum varala. ' +
+          'Transcript-a notes-la save pannalam, illa ' +
+          'konjam wait pannunga.');
+      }
+    });
+  }
+  on('v59RecStartBtn', 'click', function () {
+    var perm = el('v59RecPermission');
+    if (!perm || !perm.checked) {
+      setText('v59RecStatus',
+        'Mudhal teacher permission vaangunga, apram ' +
+        '"Teacher permission vaangiten" tick pannunga. ' +
+        'Permission illama record panna maaten.');
+      if (perm && perm.focus) perm.focus();
+      return;
+    }
+    callAny('ArivuRecording', ['startRecording', 'start', 'begin'],
+      [], el('v59RecStartBtn'), 'v59RecStatus').then(function (r) {
+      if (!r.ok) return;
+      if (r.value && r.value.ok === false) {
+        setText('v59RecStatus',
+          'Indha phone-la recording start panna mudiyala. ' +
+          'Mic permission check pannunga, illa konjam wait pannunga.');
+        return;
+      }
+      recActive = true;
+      recState = (r.value && typeof r.value === 'object')
+        ? r.value : {};
+      recTranscript = '';
+      // Live transcript on this phone, when the module offers it.
+      var liveFn = pickFn('ArivuRecording', ['liveTranscribe']);
+      if (liveFn) {
+        try {
+          var live = liveFn({ onResult: function (res) {
+            if (res && (res.finalText || res.transcript)) {
+              recTranscript = String(res.finalText || res.transcript);
+            }
+          } });
+          recLive = (live && live.ok && live.stop) ? live : null;
+        } catch (e) { recLive = null; }
+      }
+      setText('v59RecStatus',
+        'Recording nadakkudhu... mudinjadhum ' +
+        '"Stop + notes ready pannu" press pannunga.');
+    });
+  });
+  on('v59RecStopBtn', 'click', function () {
+    if (!recActive && !recState) {
+      setText('v59RecStatus',
+        pickFn('ArivuRecording', ['stopRecording', 'stop', 'finish'])
+          ? 'Mudhal "Recording start pannu" press pannunga.'
+          : WAITING);
+      return;
+    }
+    if (recLive) {
+      try { recLive.stop(); } catch (e) { /* already stopped */ }
+      recLive = null;
+    }
+    callAny('ArivuRecording', ['stopRecording', 'stop', 'finish'],
+      [recState], el('v59RecStopBtn'), 'v59RecStatus')
+      .then(function (r) {
+      if (!r.ok) return;
+      recActive = false;
+      var v = r.value;
+      if (v && typeof v === 'object' && (v.blob || v.recorder)) {
+        recState = v; // kept only so delete-audio can clear it
+      }
+      var notes = (v && typeof v === 'object' && v.notes)
+        ? textOf(v.notes) : '';
+      var transcript = (v && typeof v === 'object' && v.transcript)
+        ? textOf(v.transcript)
+        : ((v && typeof v === 'object') ? '' : textOf(v));
+      if (notes) { recNotes = notes; notesReady('v59RecStatus'); return; }
+      transcript = transcript || recTranscript;
+      if (transcript) { makeNotes(transcript); return; }
+      // Audio only: server transcription ONLY with a glue endpoint,
+      // after the disclosure already shown in this card.
+      var endpoint = null;
+      var glue = moduleObj('ArivuV59');
+      if (glue && typeof glue.transcribeEndpoint === 'string') {
+        endpoint = glue.transcribeEndpoint;
+      }
+      var serverFn = pickFn('ArivuRecording', ['transcribeViaServer']);
+      if (v && v.blob && endpoint && serverFn) {
+        setText('v59RecStatus',
+          'Audio server-ku anuppi transcript edukuren, ' +
+          'konjam wait pannunga...');
+        var work;
+        try { work = Promise.resolve(serverFn(v.blob, endpoint)); }
+        catch (e) { work = Promise.reject(e); }
+        work.then(function (res) {
+          var text = res && (res.transcript || res.text);
+          if (res && res.ok && text) makeNotes(String(text));
+          else setText('v59RecStatus', SIMPLE);
+        }, function () { setText('v59RecStatus', SIMPLE); });
+        return;
+      }
+      setText('v59RecStatus',
+        'Audio ready, aana transcript part innum varala — ' +
+        'notes ippo ready panna mudiyala. Audio vendam-na ' +
+        '"Audio delete pannu" tap pannunga. ' + WAITING);
+    });
+  });
+  on('v59RecSaveBtn', 'click', function () {
+    if (!recNotes) {
+      setText('v59RecStatus',
+        'Save panna notes innum illa — mudhal record panni ' +
+        'notes ready pannunga.');
+      return;
+    }
+    saveNotesDraft('Class Recording Notes', recNotes,
+      el('v59RecSaveBtn'), 'v59RecStatus', 'arivu-class-notes.txt');
+  });
+  on('v59RecDeleteBtn', 'click', function () {
+    callAny('ArivuRecording',
+      ['deleteAudio', 'deleteRecording', 'clearAudio', 'discard'],
+      [recState || {}], el('v59RecDeleteBtn'), 'v59RecStatus')
+      .then(function (r) {
+      recActive = false;
+      recState = null;
+      recTranscript = '';
+      if (recLive) {
+        try { recLive.stop(); } catch (e) { /* already stopped */ }
+        recLive = null;
+      }
+      if (r.ok) {
+        setText('v59RecStatus',
+          'Audio delete panniten. Notes text mattum inga irukku; ' +
+          'adhu vendam-na save pannaadhinga.');
+      } else if (r.missing) {
+        setText('v59RecStatus',
+          'Indha panel vazhiya record panna audio edhuvum illa. ' +
+          WAITING);
+      }
+    });
+  });
+
+  /* ---------- 2. Long Video / PDF Summary ---------- */
+  var sumText = '';
+  function showSummary(text, statusId) {
+    if (!text) return false;
+    sumText = text;
+    render('v59SumOut', sumText);
+    if (!showAnswer(sumText)) { /* summary already shown above */ }
+    setText(statusId,
+      'Summary ready. Notes-la save panna neenga tap panna ' +
+      'mattum dhaan save aagum.');
+    return true;
+  }
+  function summarizeCues(cues) {
+    return callAny('ArivuLongSummary', ['summarizeCues'],
+      [cues], el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
+      if (r.ok && showSummary(formatSummary(r.value), 'v59SumStatus')) {
+        return true;
+      }
+      if (r.ok) {
+        setText('v59SumStatus',
+          'Indha subtitle-la irundhu summary edhuvum varala. ' +
+          'Vera subtitle file try pannunga.');
+      }
+      return false;
+    });
+  }
+  on('v59SumVideoBtn', 'click', function () {
+    var url = val('v59SumUrl');
+    var subFile = fileOf('v59SumSubtitleFile');
+    if (!url && !subFile) {
+      setText('v59SumStatus',
+        'Mudhal video link illa subtitle file kudunga.');
+      var n = el('v59SumUrl');
+      if (n && n.focus) n.focus();
+      return;
+    }
+    readFileText(subFile).then(function (subtitleText) {
+      if (pickFn('ArivuLongSummary',
+          ['summarizeVideo', 'videoSummary', 'summarizeUrl'])) {
+        return callAny('ArivuLongSummary',
+          ['summarizeVideo', 'videoSummary', 'summarizeUrl'],
+          [{ url: url, subtitleText: subtitleText }],
+          el('v59SumVideoBtn'), 'v59SumStatus').then(function (r) {
+          if (r.ok && !showSummary(formatSummary(r.value),
+              'v59SumStatus')) {
+            setText('v59SumStatus',
+              'Indha video-la irundhu summary edhuvum varala. ' +
+              'Subtitle file kudutha adha vechu try pannuven.');
+          }
+        });
+      }
+      if (subtitleText) {
+        var parseFn = pickFn('ArivuLongSummary',
+          ['parseTranscriptUpload', 'parseSubtitles']);
+        var cues = null;
+        if (parseFn) {
+          try {
+            var parsed = parseFn(subtitleText);
+            cues = Array.isArray(parsed) ? parsed
+              : (parsed && Array.isArray(parsed.cues)
+                ? parsed.cues : null);
+          } catch (e) { cues = null; }
+        }
+        if (cues && cues.length &&
+            pickFn('ArivuLongSummary', ['summarizeCues'])) {
+          return summarizeCues(cues);
+        }
+        return summarizeText(subtitleText, url,
+          el('v59SumVideoBtn'), 'v59SumStatus').then(function (ans) {
+          showSummary(ans, 'v59SumStatus');
+        });
+      }
+      // Link only: public captions if the module can read them.
+      // Never pretend to have watched the video itself.
+      if (pickFn('ArivuLongSummary', ['fetchTranscript'])) {
+        setText('v59SumStatus',
+          'Video captions theduren, konjam wait pannunga...');
+        return callAny('ArivuLongSummary', ['fetchTranscript'],
+          [url], el('v59SumVideoBtn'), 'v59SumStatus')
+          .then(function (r) {
+          if (!r.ok) return;
+          var v = r.value;
+          if (v && v.ok && Array.isArray(v.cues) && v.cues.length &&
+              pickFn('ArivuLongSummary', ['summarizeCues'])) {
+            return summarizeCues(v.cues);
+          }
+          if (v && v.ok && v.transcript) {
+            return summarizeText(String(v.transcript), url,
+              el('v59SumVideoBtn'), 'v59SumStatus')
+              .then(function (ans) {
+                showSummary(ans, 'v59SumStatus');
+              });
+          }
+          setText('v59SumStatus',
+            'Indha video-ku public captions kidaikkala, naan ' +
+            'video paathadha solla maaten. Subtitle file ' +
+            '(.srt / .vtt / .txt) kudunga, adha vechu ' +
+            'summary pannuven.');
+        });
+      }
+      setText('v59SumStatus',
+        'Video link mattum vechu naan paathadha solla maaten. ' +
+        'Subtitle file (.srt / .vtt / .txt) kudunga, adha vechu ' +
+        'summary pannuven. ' + WAITING);
+    });
+  });
+  on('v59SumPdfBtn', 'click', function () {
+    var pdfFile = fileOf('v59SumPdfFile');
+    var pasted = val('v59SumText');
+    if (!pdfFile && !pasted) {
+      setText('v59SumStatus',
+        'Mudhal PDF file select pannunga, illa text paste pannunga.');
+      var n = el('v59SumPdfFile');
+      if (n && n.focus) n.focus();
+      return;
+    }
+    function fromText(text, title) {
+      if (!text) {
+        setText('v59SumStatus',
+          'PDF-la text edukka mudiyala. Text-a keela paste ' +
+          'pannunga, adha vechu summary pannuven.');
+        var t = el('v59SumText');
+        if (t && t.focus) t.focus();
+        return Promise.resolve();
+      }
+      return summarizeText(text, title,
+        el('v59SumPdfBtn'), 'v59SumStatus').then(function (ans) {
+        showSummary(ans, 'v59SumStatus');
+      });
+    }
+    if (!pdfFile) { fromText(pasted, ''); return; }
+    // Existing PDF text extraction, probed wherever it lives.
+    var extractFn = pickFn('ArivuLongSummary', ['extractPdfText']) ||
+      pickFn('ArivuDocs', ['extractPdfText']) ||
+      pickFn('ArivuPdf', ['extractPdfText', 'extractText']) ||
+      (typeof window.extractPdfText === 'function'
+        ? window.extractPdfText : null);
+    if (!extractFn) {
+      // Paste-text fallback, honest about it.
+      if (pasted) { fromText(pasted, pdfFile.name || ''); return; }
+      setText('v59SumStatus',
+        'PDF text edukura part innum varala. Text-a keela paste ' +
+        'pannunga, adha vechu summary pannuven. ' + WAITING);
+      var t2 = el('v59SumText');
+      if (t2 && t2.focus) t2.focus();
+      return;
+    }
+    var btn = el('v59SumPdfBtn');
+    btn.disabled = true;
+    setText('v59SumStatus', 'PDF padikkiren, konjam wait pannunga...');
+    var work;
+    try { work = Promise.resolve(extractFn(pdfFile)); }
+    catch (e) { work = Promise.reject(e); }
+    work.then(function (value) {
+      btn.disabled = false;
+      // Existing extraction returns pages [{page, text}]: hand
+      // them straight to summarizePdf(pages) for page citations.
+      if (Array.isArray(value) && value.length &&
+          pickFn('ArivuLongSummary', ['summarizePdf'])) {
+        callAny('ArivuLongSummary', ['summarizePdf'], [value],
+          el('v59SumPdfBtn'), 'v59SumStatus').then(function (r) {
+          if (r.ok && showSummary(formatSummary(r.value),
+              'v59SumStatus')) return;
+          var text = value.map(function (p) { return textOf(p); })
+            .filter(Boolean).join('\n');
+          fromText(text || pasted, pdfFile.name || '');
+        });
+        return;
+      }
+      var text = textOf(value);
+      if (!text && Array.isArray(value)) {
+        text = value.map(function (p) { return textOf(p); })
+          .filter(Boolean).join('\n');
+      }
+      fromText(text || pasted, pdfFile.name || '');
+    }, function () {
+      btn.disabled = false;
+      fromText(pasted, pdfFile.name || '');
+    });
+  });
+  on('v59SumSaveBtn', 'click', function () {
+    if (!sumText) {
+      setText('v59SumStatus',
+        'Save panna summary innum illa — mudhal summary ready ' +
+        'pannunga.');
+      return;
+    }
+    saveNotesDraft('Long Video / PDF Summary', sumText,
+      el('v59SumSaveBtn'), 'v59SumStatus', 'arivu-summary.txt');
+  });
+  on('v59SumDownloadBtn', 'click', function () {
+    if (!sumText) {
+      setText('v59SumStatus',
+        'Download panna summary innum illa — mudhal summary ' +
+        'ready pannunga.');
+      return;
+    }
+    var okDl = downloadFile('arivu-summary.txt', sumText, 'text/plain');
+    setText('v59SumStatus', okDl
+      ? 'Summary file download aagudhu.' : SIMPLE);
+  });
+
+  /* ---------- 3. Share-to-Arivu + Quick Ask ---------- */
+  function shareModule() { return moduleObj('ArivuShare'); }
+  function applyShared() {
+    var share = shareModule();
+    if (!share || typeof share.applySharePrefill !== 'function') {
+      setText('v59ShareStatus', WAITING);
+      return null;
+    }
+    var result = null;
+    try { result = share.applySharePrefill(document, pageSearch()); }
+    catch (e) { result = null; }
+    if (result && result.applied) {
+      render('v59ShareOut', result.prefill);
+      setText('v59ShareStatus',
+        'Shared text composer-la potuten. Check panni neenga ' +
+        'send press pannunga — naan auto-send panna maaten.');
+    } else if (result && result.quick) {
+      setText('v59ShareStatus',
+        'Quick Ask ready — kelvi type panni send press pannunga.');
+    } else {
+      setText('v59ShareStatus',
+        'Shared text edhuvum varala. Vera app-la Share press ' +
+        'panni Arivu AI select pannunga, text inga varum.');
+    }
+    return result;
+  }
+  on('v59ShareApplyBtn', 'click', function () { applyShared(); });
+  on('v59QuickAskBtn', 'click', function () {
+    var composer = el('input');
+    if (composer && composer.focus) {
+      composer.focus();
+      setText('v59ShareStatus',
+        'Quick Ask ready — kelvi type panni send press pannunga.');
+    } else {
+      setText('v59ShareStatus', WAITING);
+    }
+  });
+  on('v59ShareCopyBtn', 'click', function () {
+    var link = './arivu-app.html?quick=1';
+    try {
+      if (window.location && window.location.href) {
+        link = String(window.location.href).split('?')[0] +
+          '?quick=1';
+      }
+    } catch (e) { /* relative link above still shown */ }
+    function shown() {
+      render('v59ShareOut', link);
+      setText('v59ShareStatus',
+        'Quick Ask link mela irukku — copy panni use pannunga. ' +
+        'Home screen-la Arivu icon long-press pannalum ' +
+        '"Quick Ask" shortcut varum.');
+    }
+    if (navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(link).then(function () {
+        render('v59ShareOut', link);
+        setText('v59ShareStatus', 'Quick Ask link copy panniten.');
+      }, shown);
+    } else {
+      shown();
+    }
+  });
+
+  /* On open: shared text goes to the composer for review, and
+     ?quick=1 focuses it. Prefill only — nothing is sent. */
+  (function initShare() {
+    var share = shareModule();
+    if (share && typeof share.widgetHonestLabel === 'string' &&
+        share.widgetHonestLabel) {
+      setText('v59ShareWidgetNote', share.widgetHonestLabel);
+    }
+    var search = pageSearch();
+    if (!search) return;
+    var hasShare = /[?&](title|text|url)=/.test(search);
+    var isQuick = share && typeof share.isQuickAsk === 'function'
+      ? !!share.isQuickAsk(search)
+      : /[?&]quick=(1|true|yes)/.test(search);
+    if (hasShare || isQuick) applyShared();
+  })();
+
+  /* ===== PART 4B : HOME CLEANUP JS (v59Home) =====
+     Hide/group only. Existing buttons (mic, camera/photo,
+     file/PDF, send) and their handlers are never touched,
+     moved, or rebound. Missing selector = no-op. */
+  var HOME_CHIP_MAX = 4;
+  function homeAddClass(node, cls) {
+    try {
+      if (node && node.classList && node.classList.add) {
+        node.classList.add(cls);
+      }
+    } catch (e) { /* cosmetic only */ }
+  }
+  function homeToggleClass(node, cls, force) {
+    try {
+      if (node && node.classList && node.classList.toggle) {
+        node.classList.toggle(cls, force);
+      }
+    } catch (e) { /* cosmetic only */ }
+  }
+  function homeHasClass(node, cls) {
+    try {
+      return !!(node && node.classList && node.classList.contains &&
+        node.classList.contains(cls));
+    } catch (e) { return false; }
+  }
+  function homeMakeToggle(id, text) {
+    var btn = document.createElement('button');
+    btn.id = id;
+    btn.type = 'button';
+    btn.className = 'v59-home-toggle';
+    btn.textContent = text;
+    btn.setAttribute('aria-expanded', 'false');
+    return btn;
+  }
+  // Max 4 example chips visible; More/Less reveals the rest.
+  function homeExampleChips() {
+    if (typeof document.querySelector !== 'function') return;
+    var row = document.querySelector('#empty .chipRow') ||
+      document.querySelector('.chipRow');
+    if (!row || typeof row.querySelectorAll !== 'function') return;
+    if (el('v59HomeMoreBtn')) return; // idempotent
+    var chips = row.querySelectorAll('.chip');
+    if (!chips || chips.length <= HOME_CHIP_MAX) return;
+    if (!row.id) row.id = 'v59HomeChipRow';
+    var extras = [];
+    for (var i = HOME_CHIP_MAX; i < chips.length; i++) {
+      homeAddClass(chips[i], 'v59-home-hidden');
+      extras.push(chips[i]);
+    }
+    var btn = homeMakeToggle('v59HomeMoreBtn', 'More examples');
+    btn.setAttribute('aria-controls', row.id);
+    btn.addEventListener('click', function () {
+      var show = homeHasClass(extras[0], 'v59-home-hidden');
+      extras.forEach(function (chip) {
+        homeToggleClass(chip, 'v59-home-hidden', !show);
+      });
+      btn.textContent = show ? 'Less examples' : 'More examples';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    row.appendChild(btn);
+  }
+  // Photo/PDF/Image/Voice chips behind one compact Tools toggle.
+  // The chip container is hidden/revealed in place, never moved.
+  function homeTools() {
+    var chips = el('arivuModeChips');
+    if (!chips || el('v59HomeToolsBtn')) return;
+    var btn = homeMakeToggle('v59HomeToolsBtn', 'Tools');
+    btn.setAttribute('aria-controls', 'arivuModeChips');
+    homeAddClass(chips, 'v59-home-hidden');
+    btn.addEventListener('click', function () {
+      var show = homeHasClass(chips, 'v59-home-hidden');
+      homeToggleClass(chips, 'v59-home-hidden', !show);
+      btn.textContent = show ? 'Close tools' : 'Tools';
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    var parent = chips.parentNode;
+    if (parent && typeof parent.insertBefore === 'function') {
+      parent.insertBefore(btn, chips);
+    } else if (parent && typeof parent.appendChild === 'function') {
+      parent.appendChild(btn);
+    } else if (document.body &&
+        typeof document.body.appendChild === 'function') {
+      document.body.appendChild(btn);
+    } else {
+      homeToggleClass(chips, 'v59-home-hidden', false);
+    }
+  }
+  // Language + hands-free compact; profile circle smaller visual.
+  function homeCompactRows() {
+    homeAddClass(el('arivuVoiceBar'), 'v59-home-compact');
+    homeAddClass(el('profileBtn'), 'v59-home-profile');
+    homeAddClass(el('sideAvatar'), 'v59-home-profile');
+    homeAddClass(el('profAvatar'), 'v59-home-profile');
+  }
+  function homeCleanup() {
+    [homeExampleChips, homeTools, homeCompactRows].forEach(
+      function (fn) {
+        try { fn(); } catch (e) { /* one miss never breaks home */ }
+      });
+  }
+  homeCleanup();
+  // Mode chips are inserted by another script; if they land
+  // after this runs, the DOMContentLoaded pass groups them.
+  if (document.readyState === 'loading' &&
+      typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', homeCleanup);
+  }
 })();
 </script>
 </body>
