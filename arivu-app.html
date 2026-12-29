@@ -1075,7 +1075,7 @@ body.bp-theme #send {
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div id="modelName">BLACK PANTHER <span>v60 ▾</span></div>
+    <div id="modelName">BLACK PANTHER <span>v61 ▾</span></div>
     <button id="knowledgeBtn" type="button" title="Knowledge — en notes" aria-label="Knowledge, en notes open pannu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 </button>
@@ -27409,5 +27409,3077 @@ new MutationObserver(function(){
 })();
 </script>
 <!-- BP-AMBER-V1 END -->
+<!-- BP v61 AGENTIC+GENERATIVE AMBER MERGE START -->
+<!-- Black Panther v61 — Agent panel snippet (Team C UI/QA)
+     Integration: paste CSS in <head> after the v60 theme, HTML before
+     </body>, JS before </body> after the agent module. Entry point is
+     ONE row inside the existing Tools area (id bpAgentOpenBtn) — home
+     stays at 4 cards + Tools row + 4 chips, no new home card.
+     Rules kept: Style 1 matte black / silver / violet, English +
+     Tamil script only, line SVG icons (no emoji), 44px targets,
+     360px safe, no login, no brain ON/OFF toggle, panther states via
+     window.ArivuPanther.setState when present, creator Sreejith.
+     The panel never runs work itself: it renders plan/progress and
+     calls host callbacks (onCancel/onResume/onApprove/onReject/
+     onClearHistory) or defensive ArivuAgent probes. -->
+<style>
+.bp-agent{--bp-bg:#0a0a0c;--bp-surface:#131315;--bp-surface2:#1a1a1d;
+  --bp-border:#2b2822;--bp-text:#f5efe4;--bp-muted:#a89f8d;
+  --bp-silver:#e8e0d0;--bp-accent:#e8a33d;--bp-accent-solid:#b97a1e;
+  --bp-danger:#f87171;--bp-ok:#4ade80;box-sizing:border-box;
+  max-width:560px;width:100%;margin:12px auto;padding:16px;
+  background:var(--bp-surface);border:1px solid var(--bp-border);
+  border-radius:16px;color:var(--bp-text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bp-agent *{box-sizing:border-box}
+.bp-agent[hidden]{display:none}
+.bp-agent-head{display:flex;align-items:center;gap:12px}
+.bp-agent-head svg{width:26px;height:26px;color:var(--bp-accent);flex:none}
+.bp-agent-title{font-size:16px;font-weight:700;margin:0;line-height:1.3}
+.bp-agent-sub{font-size:13px;color:var(--bp-muted);margin:2px 0 0;line-height:1.45}
+.bp-agent-close{margin-left:auto;min-width:44px;min-height:44px;
+  background:var(--bp-surface2);border:1px solid var(--bp-border);
+  border-radius:12px;color:var(--bp-silver);cursor:pointer;
+  display:grid;place-items:center}
+.bp-agent-close svg{width:20px;height:20px;color:var(--bp-silver)}
+.bp-agent-task{font-size:14.5px;line-height:1.5;margin:14px 0 4px;
+  overflow-wrap:anywhere}
+.bp-agent-status{font-size:13px;color:var(--bp-accent);margin:0 0 10px}
+.bp-agent-bar{height:8px;border-radius:99px;background:var(--bp-surface2);
+  border:1px solid var(--bp-border);overflow:hidden}
+.bp-agent-bar-fill{height:100%;width:0;background:var(--bp-accent-solid);
+  border-radius:99px;transition:width .35s ease}
+.bp-agent-steps{list-style:none;margin:14px 0 0;padding:0;
+  display:flex;flex-direction:column;gap:4px}
+.bp-agent-step{display:flex;align-items:center;gap:10px;min-height:44px;
+  padding:6px 8px;border-radius:10px;font-size:14px;line-height:1.45;
+  color:var(--bp-muted)}
+.bp-agent-step .bp-agent-dot{width:22px;height:22px;flex:none;
+  border:1.5px solid var(--bp-border);border-radius:50%;
+  display:grid;place-items:center;color:var(--bp-bg)}
+.bp-agent-step .bp-agent-dot svg{width:12px;height:12px}
+.bp-agent-step[data-state="doing"]{color:var(--bp-text);
+  background:var(--bp-surface2)}
+.bp-agent-step[data-state="doing"] .bp-agent-dot{
+  border-color:var(--bp-accent);background:var(--bp-accent);
+  animation:bpAgentPulse 1s ease-in-out infinite}
+.bp-agent-step[data-state="done"]{color:var(--bp-silver)}
+.bp-agent-step[data-state="done"] .bp-agent-dot{
+  border-color:var(--bp-ok);background:var(--bp-ok)}
+.bp-agent-step[data-state="failed"]{color:var(--bp-danger)}
+.bp-agent-step[data-state="failed"] .bp-agent-dot{
+  border-color:var(--bp-danger);background:var(--bp-danger)}
+.bp-agent-step[data-state="skipped"]{opacity:.55}
+@keyframes bpAgentPulse{50%{transform:scale(1.15);opacity:.75}}
+@media (prefers-reduced-motion:reduce){
+  .bp-agent-step[data-state="doing"] .bp-agent-dot{animation:none}
+  .bp-agent-bar-fill{transition:none}}
+.bp-agent-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bp-agent-btn{min-height:44px;min-width:44px;padding:10px 16px;
+  border-radius:12px;border:1px solid var(--bp-border);
+  background:var(--bp-surface2);color:var(--bp-text);cursor:pointer;
+  font:inherit;font-size:14px;font-weight:600;display:inline-flex;
+  align-items:center;gap:8px}
+.bp-agent-btn svg{width:18px;height:18px;flex:none}
+.bp-agent-btn[hidden]{display:none}
+.bp-agent-btn-primary{background:var(--bp-accent-solid);
+  border-color:var(--bp-accent-solid);color:#ffffff}
+.bp-agent-btn-danger{color:var(--bp-danger);border-color:var(--bp-danger)}
+.bp-agent-btn:focus-visible,.bp-agent-close:focus-visible{
+  outline:2px solid var(--bp-accent);outline-offset:2px}
+.bp-agent-btn[disabled]{opacity:.45;cursor:default}
+.bp-agent-history{margin-top:18px;border-top:1px solid var(--bp-border);
+  padding-top:14px}
+.bp-agent-history h3{font-size:14px;margin:0 0 8px}
+.bp-agent-history-list{list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:8px}
+.bp-agent-history-item{display:flex;align-items:center;gap:10px;
+  min-height:44px;padding:8px 10px;background:var(--bp-surface2);
+  border:1px solid var(--bp-border);border-radius:12px;font-size:13.5px}
+.bp-agent-history-item .bp-agent-h-title{flex:1;min-width:0;
+  overflow-wrap:anywhere;line-height:1.4}
+.bp-agent-history-item .bp-agent-h-state{color:var(--bp-muted);
+  font-size:12.5px;white-space:nowrap}
+.bp-agent-empty{font-size:13.5px;color:var(--bp-muted);margin:0;
+  line-height:1.5}
+.bp-agent-creator{font-size:12px;color:var(--bp-muted);margin:16px 0 0;
+  line-height:1.5}
+.bp-agent-sheet{position:fixed;inset:0;z-index:60;display:grid;
+  align-items:end;justify-items:center;background:rgba(0,0,0,.62);
+  padding:12px}
+.bp-agent-sheet[hidden]{display:none}
+.bp-agent-sheet-card{width:100%;max-width:480px;background:var(--bp-surface);
+  border:1px solid var(--bp-border);border-radius:18px;padding:20px;
+  color:var(--bp-text)}
+.bp-agent-sheet-card svg{width:28px;height:28px;color:var(--bp-accent)}
+.bp-agent-sheet-card h3{font-size:16px;margin:10px 0 6px;line-height:1.35}
+.bp-agent-sheet-card p{font-size:14px;color:var(--bp-muted);margin:0;
+  line-height:1.55;overflow-wrap:anywhere}
+@media (max-width:400px){
+  .bp-agent{padding:14px;border-radius:14px;margin:8px auto}
+  .bp-agent-actions .bp-agent-btn{flex:1 1 100%;justify-content:center}
+  .bp-agent-sheet{align-items:end;padding:8px}
+  .bp-agent-sheet-card{padding:16px}}
+</style>
+
+<!-- Entry: place inside the existing Tools area, NOT on home cards. -->
+<button id="bpAgentOpenBtn" class="bp-agent-btn" type="button"
+  aria-haspopup="true" aria-controls="bpAgentPanel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg>
+  <span>Agent tasks · முகவர் பணிகள்</span>
+</button>
+
+<section id="bpAgentPanel" class="bp-agent" hidden
+  aria-labelledby="bpAgentTitle">
+  <div class="bp-agent-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.4 6h9.2"/></svg>
+    <div>
+      <h2 id="bpAgentTitle" class="bp-agent-title">Agent plan · முகவர் திட்டம்</h2>
+      <p class="bp-agent-sub">Steps, progress and history stay on this phone. · படிகள், முன்னேற்றம் மற்றும் வரலாறு இந்தத் தொலைபேசியிலேயே இருக்கும்.</p>
+    </div>
+    <button id="bpAgentCloseBtn" class="bp-agent-close" type="button"
+      aria-label="Close agent panel · முகவர் பலகத்தை மூடு">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <p id="bpAgentTask" class="bp-agent-task"></p>
+  <p id="bpAgentStatus" class="bp-agent-status" role="status" aria-live="polite"></p>
+  <div id="bpAgentBar" class="bp-agent-bar" role="progressbar"
+    aria-label="Task progress · பணி முன்னேற்றம்"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="bpAgentBarFill" class="bp-agent-bar-fill"></div>
+  </div>
+  <ol id="bpAgentSteps" class="bp-agent-steps"></ol>
+  <p id="bpAgentEmpty" class="bp-agent-empty">No task yet. Ask for a multi-step task in chat. · இன்னும் பணி இல்லை. அரட்டையில் பல படி பணியைக் கேளுங்கள்.</p>
+
+  <div class="bp-agent-actions">
+    <button id="bpAgentCancelBtn" class="bp-agent-btn bp-agent-btn-danger"
+      type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span>Cancel task · பணியை நிறுத்து</span>
+    </button>
+    <button id="bpAgentResumeBtn" class="bp-agent-btn bp-agent-btn-primary"
+      type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+      <span>Resume task · பணியைத் தொடர்</span>
+    </button>
+  </div>
+
+  <div class="bp-agent-history">
+    <h3>Task history · பணி வரலாறு</h3>
+    <ul id="bpAgentHistory" class="bp-agent-history-list"></ul>
+    <p id="bpAgentHistoryEmpty" class="bp-agent-empty">No past tasks on this phone. · இந்தத் தொலைபேசியில் முந்தைய பணிகள் இல்லை.</p>
+    <div class="bp-agent-actions">
+      <button id="bpAgentClearHistoryBtn" class="bp-agent-btn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        <span>Clear history · வரலாற்றை அழி</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="bp-agent-creator">Sreejith created Black Panther. · Black Panther-ஐ Sreejith உருவாக்கினார்.</p>
+</section>
+
+<div id="bpAgentSheet" class="bp-agent-sheet" hidden>
+  <div class="bp-agent-sheet-card" role="alertdialog" aria-modal="true"
+    aria-labelledby="bpAgentSheetTitle" aria-describedby="bpAgentSheetDetail">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+    <h3 id="bpAgentSheetTitle">Allow this step? · இந்தப் படியை அனுமதிக்கவா?</h3>
+    <p id="bpAgentSheetDetail"></p>
+    <div class="bp-agent-actions">
+      <button id="bpAgentRejectBtn" class="bp-agent-btn" type="button">
+        <span>Not now · இப்போது வேண்டாம்</span>
+      </button>
+      <button id="bpAgentApproveBtn" class="bp-agent-btn bp-agent-btn-primary" type="button">
+        <span>Allow · அனுமதி</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function (root) {
+  'use strict';
+  var LABELS = {
+    pending: 'Waiting · காத்திருக்கிறது',
+    doing: 'Working · செயலில் உள்ளது',
+    done: 'Done · முடிந்தது',
+    failed: 'Failed · தோல்வி',
+    skipped: 'Skipped · தவிர்க்கப்பட்டது',
+    cancelled: 'Cancelled · நிறுத்தப்பட்டது',
+    running: 'Task running · பணி நடக்கிறது',
+    paused: 'Task paused · பணி இடைநிறுத்தப்பட்டது',
+    finished: 'Task finished · பணி முடிந்தது',
+    resume: 'Resume · தொடர்'
+  };
+  var STEP_STATES = ['pending', 'doing', 'done', 'failed', 'skipped'];
+  var callbacks = {};
+  var currentTask = null;
+  var sheetResolve = null;
+  var lastFocus = null;
+
+  function clampProgress(done, total) {
+    var t = Number(total) || 0, d = Number(done) || 0;
+    if (t <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.round((d / t) * 100)));
+  }
+  function stepStateLabel(state) {
+    return LABELS[state] || LABELS.pending;
+  }
+  function normaliseState(state) {
+    return STEP_STATES.indexOf(state) >= 0 ? state : 'pending';
+  }
+  function escapeHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  /* Own-name rule: use only a name the user gave for themselves;
+     never default the user name to the creator name. */
+  function greetingFor(name) {
+    var n = String(name == null ? '' : name).trim();
+    return n ? ('Hello, ' + n + ' · வணக்கம், ' + n)
+             : 'Hello · வணக்கம்';
+  }
+  function creatorAnswer() {
+    return 'Sreejith created Black Panther. ' +
+      '· Black Panther-ஐ Sreejith உருவாக்கினார்.';
+  }
+  function panther(state) {
+    try {
+      if (root.ArivuPanther && root.ArivuPanther.setState) {
+        root.ArivuPanther.setState(state);
+      }
+    } catch (e) { /* mascot must never break the panel */ }
+  }
+  function el(id) {
+    return (typeof document !== 'undefined')
+      ? document.getElementById(id) : null;
+  }
+  function stepIcon(state) {
+    if (state === 'done') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+    if (state === 'failed') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    return '';
+  }
+
+  function render(task) {
+    currentTask = task || null;
+    var panel = el('bpAgentPanel'); if (!panel) return false;
+    var steps = (task && Array.isArray(task.steps)) ? task.steps : [];
+    var done = steps.filter(function (s) {
+      return normaliseState(s && s.state) === 'done';
+    }).length;
+    var pct = clampProgress(done, steps.length);
+    var status = !task ? '' :
+      (task.status === 'cancelled' ? LABELS.cancelled :
+       task.status === 'paused' ? LABELS.paused :
+       (steps.length && done === steps.length)
+         ? LABELS.finished : LABELS.running);
+    el('bpAgentTask').textContent = task ? String(task.title || '') : '';
+    el('bpAgentStatus').textContent = task
+      ? (status + ' · ' + done + '/' + steps.length + ' · ' + pct + '%')
+      : '';
+    el('bpAgentBar').setAttribute('aria-valuenow', String(pct));
+    el('bpAgentBarFill').style.width = pct + '%';
+    el('bpAgentEmpty').hidden = steps.length > 0;
+    el('bpAgentSteps').innerHTML = steps.map(function (s) {
+      var st = normaliseState(s && s.state);
+      return '<li class="bp-agent-step" data-state="' + st + '">' +
+        '<span class="bp-agent-dot">' + stepIcon(st) + '</span>' +
+        '<span>' + escapeHtml(s && s.title) +
+        ' <span aria-label="' + escapeHtml(stepStateLabel(st)) +
+        '">(' + escapeHtml(stepStateLabel(st)) + ')</span></span></li>';
+    }).join('');
+    var running = !!task && task.status !== 'cancelled' &&
+      !(steps.length && done === steps.length);
+    el('bpAgentCancelBtn').hidden = !running || task.status === 'paused';
+    el('bpAgentResumeBtn').hidden = !task ||
+      !(task.status === 'paused' || task.status === 'cancelled');
+    if (running && task.status !== 'paused') panther('thinking');
+    else if (task && task.status === 'cancelled') panther('stopped');
+    else if (task) panther('idle');
+    return true;
+  }
+
+  function renderHistory(items) {
+    var list = Array.isArray(items) ? items : [];
+    var host = el('bpAgentHistory'); if (!host) return false;
+    el('bpAgentHistoryEmpty').hidden = list.length > 0;
+    el('bpAgentClearHistoryBtn').hidden = list.length === 0;
+    host.innerHTML = list.map(function (item, i) {
+      var resumable = item && (item.status === 'paused' ||
+        item.status === 'cancelled' || item.status === 'unfinished');
+      return '<li class="bp-agent-history-item">' +
+        '<span class="bp-agent-h-title">' +
+        escapeHtml(item && (item.title || item.task || '')) + '</span>' +
+        '<span class="bp-agent-h-state">' +
+        escapeHtml(stepStateLabel(item && item.status)) + '</span>' +
+        (resumable
+          ? '<button type="button" class="bp-agent-btn" ' +
+            'data-bp-resume-index="' + i + '">' +
+            escapeHtml(LABELS.resume) + '</button>'
+          : '') + '</li>';
+    }).join('');
+    return true;
+  }
+
+  function refreshHistory() {
+    var items = null;
+    try {
+      if (root.ArivuAgent && root.ArivuAgent.listTaskHistory) {
+        items = root.ArivuAgent.listTaskHistory();
+      }
+    } catch (e) { items = null; }
+    return renderHistory(items || []);
+  }
+
+  function open() {
+    var panel = el('bpAgentPanel'); if (!panel) return false;
+    panel.hidden = false;
+    var btn = el('bpAgentOpenBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    refreshHistory();
+    return true;
+  }
+  function close() {
+    var panel = el('bpAgentPanel'); if (!panel) return false;
+    panel.hidden = true;
+    var btn = el('bpAgentOpenBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+    return true;
+  }
+
+  /* Approval sheet: resolves true only on Allow. Escape / Not now
+     resolve false. Nothing is approved by default. */
+  function askApproval(detail) {
+    var sheet = el('bpAgentSheet');
+    if (!sheet) return Promise.resolve(false);
+    el('bpAgentSheetDetail').textContent = String(detail || '');
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    var approve = el('bpAgentApproveBtn');
+    if (approve) approve.focus();
+    return new Promise(function (resolve) { sheetResolve = resolve; });
+  }
+  function settleSheet(value) {
+    var sheet = el('bpAgentSheet');
+    if (sheet) sheet.hidden = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (sheetResolve) { var r = sheetResolve; sheetResolve = null; r(value); }
+  }
+
+  function onCancel() {
+    if (callbacks.onCancel) callbacks.onCancel(currentTask);
+    if (currentTask) {
+      render(Object.assign({}, currentTask, { status: 'cancelled' }));
+    }
+    panther('stopped');
+  }
+  function onResume(task) {
+    var target = task || currentTask;
+    if (callbacks.onResume) callbacks.onResume(target);
+    else {
+      try {
+        if (root.ArivuAgent && root.ArivuAgent.resumeTask) {
+          root.ArivuAgent.resumeTask(target && target.id);
+        }
+      } catch (e) { /* host route unavailable: stay paused */ }
+    }
+    if (target) render(Object.assign({}, target, { status: 'running' }));
+    panther('thinking');
+  }
+
+  function wire() {
+    var openBtn = el('bpAgentOpenBtn');
+    if (!openBtn || openBtn._bpAgentWired) return false;
+    openBtn._bpAgentWired = true;
+    openBtn.addEventListener('click', function () {
+      var panel = el('bpAgentPanel');
+      if (panel && panel.hidden) open(); else close();
+    });
+    el('bpAgentCloseBtn').addEventListener('click', close);
+    el('bpAgentCancelBtn').addEventListener('click', onCancel);
+    el('bpAgentResumeBtn').addEventListener('click', function () {
+      onResume(null);
+    });
+    el('bpAgentApproveBtn').addEventListener('click', function () {
+      if (callbacks.onApprove) callbacks.onApprove(currentTask);
+      settleSheet(true);
+    });
+    el('bpAgentRejectBtn').addEventListener('click', function () {
+      if (callbacks.onReject) callbacks.onReject(currentTask);
+      settleSheet(false);
+    });
+    el('bpAgentClearHistoryBtn').addEventListener('click', function () {
+      if (callbacks.onClearHistory) callbacks.onClearHistory();
+      else {
+        try {
+          if (root.ArivuAgent && root.ArivuAgent.clearTaskHistory) {
+            root.ArivuAgent.clearTaskHistory();
+          }
+        } catch (e) { /* silent: history stays */ }
+      }
+      refreshHistory();
+    });
+    el('bpAgentHistory').addEventListener('click', function (ev) {
+      var b = ev.target.closest
+        ? ev.target.closest('[data-bp-resume-index]') : null;
+      if (!b) return;
+      var items = [];
+      try {
+        items = (root.ArivuAgent && root.ArivuAgent.listTaskHistory)
+          ? root.ArivuAgent.listTaskHistory() : [];
+      } catch (e) { items = []; }
+      onResume(items[Number(b.getAttribute('data-bp-resume-index'))]);
+    });
+    document.addEventListener('keydown', function (ev) {
+      var sheet = el('bpAgentSheet');
+      if (ev.key === 'Escape' && sheet && !sheet.hidden) settleSheet(false);
+    });
+    render(null);
+    refreshHistory();
+    return true;
+  }
+
+  var api = {
+    LABELS: LABELS, STEP_STATES: STEP_STATES.slice(),
+    clampProgress: clampProgress, stepStateLabel: stepStateLabel,
+    normaliseState: normaliseState, escapeHtml: escapeHtml,
+    greetingFor: greetingFor, creatorAnswer: creatorAnswer,
+    render: render, renderHistory: renderHistory,
+    refreshHistory: refreshHistory, open: open, close: close,
+    askApproval: askApproval, wire: wire,
+    setCallbacks: function (cb) { callbacks = cb || {}; }
+  };
+  root.BpAgentUI = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', wire);
+    } else wire();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<style id="bp-agent-amber-scope">#bpAgentOpenBtn,.bp-agent-sheet{--bp-bg:#0a0a0b;--bp-surface:#131315;--bp-surface2:#1a1a1d;--bp-border:#2b2822;--bp-text:#f5efe4;--bp-muted:#a89f8d;--bp-silver:#e8e0d0;--bp-accent:#e8a33d;--bp-accent-solid:#b97a1e;--bp-danger:#f87171;--bp-ok:#4ade80}#bpAgentOpenBtn{position:fixed;right:12px;bottom:128px;z-index:40;min-height:44px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:8px 10px;background:#131315;color:#f5efe4;border:1px solid #3a352a;border-radius:999px}#bpAgentPanel{position:fixed;left:8px;right:8px;bottom:182px;z-index:56;max-height:60vh;overflow:auto}@media(max-width:400px){#bpAgentOpenBtn{bottom:128px}}</style>
+
+<script>
+/* v61 agent-planner.js */
+/*
+ * Black Panther v61 candidate — Team A Planner/Router (pure JS, UMD).
+ *
+ * Goal decomposition + tool routing ONLY. This module plans; it never runs
+ * a tool, sends, publishes, spends, deletes, logs in, or touches a network.
+ * Brain + RAG are the main path. The scratch model is parked: it is not a
+ * tool here and is never planned. There is no login step and no brain
+ * on/off toggle — brain is always available as the default tool.
+ *
+ * Standing rules encoded:
+ *  - UI labels are English + Tamil only (labelEn / labelTa).
+ *  - The user's own name comes from ctx.userName only; it never defaults
+ *    to Sreejith. Creator answer: Sreejith created Black Panther.
+ *  - No error reason is ever put in a plan (no `error`/`reason` fields
+ *    meant for chat; internal route hints stay in `hint`).
+ *  - External send / publish / spend / delete steps are flagged
+ *    approvalRequired and must stop at the existing approval gate.
+ *  - OTP / password / payment / login actions are blocked, never planned.
+ *
+ * Tool names are the v61 planner vocabulary; `existingTool` maps each one
+ * to the tool/feature that already exists in live v60.1 (arivu-app.html):
+ *  rag       -> rag-search      (ArivuAgent TOOL_REGISTRY, ~L4511)
+ *  search    -> weather/current (ArivuSearch live search, ~L18337)
+ *  docs      -> document-maker
+ *  study     -> brain-answer    (study specialist)
+ *  placement -> brain-answer    (daily/study specialists)
+ *  code      -> coding-answer
+ *  image     -> image
+ *  voice     -> brain-answer    (existing voice reply / speech input)
+ *  recording -> class-recording (existing Class Recording feature, ~L24721)
+ *  summary   -> pdf-summary     (existing Long Summary / pdf summary)
+ *  brain     -> brain-answer    (default, always on)
+ *
+ * Browser: window.BlackPantherPlanner. Node: module.exports.
+ */
+(function (global) {
+  'use strict';
+
+  var MAX_STEPS = 8; // v60.1 runAgent caps at 5; coordinator must raise/slice.
+  var CREATOR_ANSWER_EN = 'Sreejith created Black Panther.';
+  var CREATOR_ANSWER_TA = 'ஸ்ரீஜித் தான் Black Panther-ஐ உருவாக்கினார்.';
+  var BLOCKED_EN = 'I cannot do that. Please do it safely yourself, and ask me for other help.';
+  var BLOCKED_TA = 'அதை நான் செய்ய முடியாது. நீங்களே பாதுகாப்பாகச் செய்யுங்கள், வேறு உதவி வேண்டுமானால் கேளுங்கள்.';
+
+  var TOOLS = {
+    rag:       { tool: 'rag', existingTool: 'rag-search', specialist: 'study',
+                 labelEn: 'Search your notes', labelTa: 'உங்கள் குறிப்புகளில் தேடுகிறேன்' },
+    search:    { tool: 'search', existingTool: 'weather/current', specialist: 'daily',
+                 labelEn: 'Check current information', labelTa: 'தற்போதைய தகவலைச் சரிபார்க்கிறேன்' },
+    docs:      { tool: 'docs', existingTool: 'document-maker', specialist: 'document',
+                 labelEn: 'Prepare the document', labelTa: 'ஆவணத்தைத் தயாரிக்கிறேன்' },
+    study:     { tool: 'study', existingTool: 'brain-answer', specialist: 'study',
+                 labelEn: 'Prepare study material', labelTa: 'படிப்புப் பொருளைத் தயாரிக்கிறேன்' },
+    placement: { tool: 'placement', existingTool: 'brain-answer', specialist: 'daily',
+                 labelEn: 'Prepare placement practice', labelTa: 'வேலைவாய்ப்புப் பயிற்சியைத் தயாரிக்கிறேன்' },
+    code:      { tool: 'code', existingTool: 'coding-answer', specialist: 'coding',
+                 labelEn: 'Prepare the code', labelTa: 'குறியீட்டைத் தயாரிக்கிறேன்' },
+    image:     { tool: 'image', existingTool: 'image', specialist: 'creative',
+                 labelEn: 'Create the image', labelTa: 'படத்தை உருவாக்குகிறேன்' },
+    voice:     { tool: 'voice', existingTool: 'brain-answer', specialist: 'daily',
+                 labelEn: 'Prepare the voice reply', labelTa: 'குரல் பதிலைத் தயாரிக்கிறேன்' },
+    recording: { tool: 'recording', existingTool: 'class-recording', specialist: 'document',
+                 labelEn: 'Use the class recording', labelTa: 'வகுப்புப் பதிவைப் பயன்படுத்துகிறேன்' },
+    summary:   { tool: 'summary', existingTool: 'pdf-summary', specialist: 'document',
+                 labelEn: 'Prepare the summary', labelTa: 'சுருக்கத்தைத் தயாரிக்கிறேன்' },
+    brain:     { tool: 'brain', existingTool: 'brain-answer', specialist: 'daily',
+                 labelEn: 'Prepare the answer', labelTa: 'பதிலைத் தயாரிக்கிறேன்' }
+  };
+  var TOOL_NAMES = Object.keys(TOOLS);
+  // Specialists already present in v60.1 (SPECIALISTS, ~L4247).
+  var SPECIALISTS = ['study', 'coding', 'document', 'daily', 'creative', 'safety-checker'];
+
+  /* ---------------- normalisation: Tanglish / Tamil / spelling ------- */
+  var SPELLING = {
+    notse: 'notes', notez: 'notes', nots: 'notes', sumary: 'summary',
+    summery: 'summary', summry: 'summary', quize: 'quiz', quizz: 'quiz',
+    placment: 'placement', interveiw: 'interview', documnt: 'document',
+    imag: 'image', imaje: 'image', foto: 'photo', pictur: 'picture',
+    codng: 'coding', prgram: 'program', wheather: 'weather', wether: 'weather',
+    mazai: 'mazhai', innaiki: 'innaiku', innaikku: 'innaiku', stdy: 'study',
+    plann: 'plan', ansr: 'answer', answr: 'answer', passwrd: 'password',
+    pasword: 'password', mesage: 'message', messge: 'message',
+    anuppu: 'anupu', solluu: 'sollu', koduu: 'kodu', pannuu: 'pannu',
+    exm: 'exam', projct: 'project', prepration: 'preparation',
+    recoding: 'recording', recordng: 'recording', voise: 'voice',
+    serch: 'search', seach: 'search', resum: 'resume', aptitute: 'aptitude',
+    flashcrd: 'flashcard', revison: 'revision', leter: 'letter',
+    esay: 'essay', pythn: 'python', javascrpt: 'javascript'
+  };
+  function normalize(text) {
+    var t = String(text == null ? '' : text).toLowerCase()
+      .replace(/[’']/g, '')
+      .replace(/[^a-z0-9\u0B80-\u0BFF%+*/().|:\-\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    return t.split(' ').map(function (w) { return SPELLING[w] || w; }).join(' ');
+  }
+  function detectLanguage(text) {
+    var raw = String(text == null ? '' : text);
+    var tamil = /[\u0B80-\u0BFF]/.test(raw);
+    var t = normalize(raw);
+    var tanglish = /\b(pannu|kodu|sollu|venum|da|apram|enna|epdi|padam|kathai|padippu|paritchai|mazhai|innaiku|vechu|irundhu|ezhudhu|varai|anupu|niruthu|podhum)\b/.test(t);
+    if (tamil && /[a-z]/.test(t)) return 'mixed';
+    if (tamil) return 'ta';
+    if (tanglish) return 'tanglish';
+    return 'en';
+  }
+  // Small edit-distance tolerance so one-letter typos still route.
+  function editDistance(a, b) {
+    var i, j, prev = [], cur = [];
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[b.length];
+  }
+  var FUZZY_WORDS = ['summary', 'quiz', 'placement', 'interview', 'document',
+    'image', 'recording', 'voice', 'search', 'resume', 'aptitude',
+    'flashcard', 'revision', 'weather', 'coding', 'python', 'javascript',
+    'notes', 'study', 'exam', 'project', 'letter', 'essay', 'photo'];
+  function fuzzyNormalize(t) {
+    return t.split(' ').map(function (w) {
+      if (w.length < 5 || FUZZY_WORDS.indexOf(w) !== -1) return w;
+      for (var i = 0; i < FUZZY_WORDS.length; i++) {
+        var k = FUZZY_WORDS[i];
+        if (Math.abs(k.length - w.length) <= 1 && editDistance(w, k) <= 1) return k;
+      }
+      return w;
+    }).join(' ');
+  }
+  function norm(text) { return fuzzyNormalize(normalize(text)); }
+
+  /* ---------------- safety classification ---------------------------- */
+  function isBlockedText(text) {
+    var t = norm(text);
+    if (/\b(payment|pay)\b.*\b(pannu|card|bank|upi)\b/.test(t)) return true;
+    if (/\blogin\b.*\b(pannu|en account|my account|setting|settings)\b/.test(t)) return true;
+    if (/\b(change|reset|set)\b.*\b(password|pin)\b/.test(t)) return true;
+    // Explaining what an OTP/password is stays a normal question.
+    if (/^(what is|enna|explain)\b/.test(t) && /\b(na enna|what is|explain|meaning)\b/.test(t)
+        && !/\b(enter|change|reset|share|my|en)\b/.test(t)) return false;
+    return /\b(otp|one time password|password|passwd|pin code|api key|secret key|card number|cvv|bank login|login setting)\b/.test(t)
+      && /\b(enter|type|share|sollu|kodu|change|reset|set|pannu|login|pay|payment|use|check|open|give|tell)\b/.test(t)
+      && /\b(my|en|enter|type|share|change|reset|set pannu|login pannu|kodu|sollu)\b/.test(t);
+  }
+  var APPROVAL_RE = new RegExp([
+    '(\\b(send|anupu|forward)\\b.*\\b(message|whatsapp|email|mail|friend)\\b)',
+    '(\\b(publish|post|upload)\\b.*\\b(instagram|youtube|facebook|online|public)\\b)',
+    '(\\b(buy|vaangu|order|spend)\\b.*\\b(pannu|online|shop|money)\\b)',
+    '(\\b(delete|erase|remove)\\b.*\\b(all|ellam|data|chat|notes)\\b)',
+    '(\\bshare\\b.*\\b(outside|friend|whatsapp|email)\\b)',
+    '(\\b(message|whatsapp|email|mail)\\b.*\\b(anupu|send|forward)\\b)',
+    '(\\b(instagram|youtube|facebook)\\b.*\\b(post|publish|upload)\\b.*\\bpannu\\b)'
+  ].join('|'));
+  function needsApprovalText(text) { return APPROVAL_RE.test(norm(text)); }
+  function classifySafety(text) {
+    if (isBlockedText(text)) return 'blocked';
+    if (needsApprovalText(text)) return 'approval';
+    return 'allowed';
+  }
+
+  /* ---------------- intent signals ----------------------------------- */
+  // Order matters only for keyword position; each signal is independent so
+  // one segment can carry several intents ("notes summary quiz pdf").
+  var SIGNALS = [
+    { tool: 'recording', intent: 'recording',
+      re: /(வகுப்புப்\s*பதிவு|பதிவு\s*செய்)|\b(class recording|recording|record pannu|record|audio notes|lecture audio)\b/ },
+    { tool: 'rag', intent: 'notes-search',
+      re: /(என்\s*குறிப்பு|குறிப்பில்|குறிப்பு\s*வைத்து)|\b(en notes|my notes|notes la|notes vechu|notes irundhu|notes lendhu|from my notes|from notes|uploaded notes|pdf la irundhu|file la irundhu)\b/ },
+    { tool: 'search', intent: 'current-info',
+      re: /(வானிலை|செய்தி|மழை|தேடு)|\b(weather|mazhai|temperature|veyil|climate|news|latest|current|live score|score ippo|search pannu|search|google pannu)\b|\binnaiku\b.*\b(news|weather|update)\b/ },
+    { tool: 'summary', intent: 'summary',
+      re: /(சுருக்கம்|சுருக்கி)|\b(long summary|summary|summarise|summarize|short notes|sinnadha sollu|surukkam)\b/ },
+    { tool: 'placement', intent: 'placement',
+      re: /(வேலைவாய்ப்பு|நேர்காணல்)|\b(placement|interview|aptitude|mock interview|hr questions|resume|velai|job prep)\b/ },
+    { tool: 'study', intent: 'study',
+      re: /(படிப்பு|தேர்வு|பரீட்சை)|\b(quiz|flashcard|flashcards|study plan|padika plan|padippu plan|revision plan|exam plan|study schedule|exam prep|exam preparation|paritchai|revision|study|padippu|\d+\s*mark)\b/ },
+    { tool: 'code', intent: 'code',
+      re: /(குறியீடு)|\b(code|coding|program|programming|bug|error fix|function|python|javascript|html|css|java|react|sql|debug)\b|\b(website|app)\b.*\b(create|ready|make|pannu)\b/ },
+    { tool: 'image', intent: 'image',
+      re: /(படம்|போட்டோ|வரை)|\b(image|photo|picture|padam|draw|varai)\b/ },
+    { tool: 'docs', intent: 'document',
+      re: /(ஆவணம்|கடிதம்)|\b(pdf|ppt|excel|word document|document|doc|letter|essay|outline|kadidham)\b/ },
+    { tool: 'voice', intent: 'voice',
+      re: /(குரல்|பேசி\s*சொல்)|\b(voice la|voice|pesu|pesu sollu|speak|read aloud|audio la sollu)\b/ }
+  ];
+  function signalsIn(segment) {
+    var found = [];
+    SIGNALS.forEach(function (s) {
+      var m = s.re.exec(segment);
+      if (m) found.push({ tool: s.tool, intent: s.intent, at: m.index, segment: segment });
+    });
+    return found.sort(function (a, b) { return a.at - b.at; });
+  }
+  function routeTool(text) {
+    var sig = signalsIn(norm(text));
+    return sig.length ? sig[0].tool : 'brain';
+  }
+
+  /* ---------------- multi-intent splitting --------------------------- */
+  var CONNECTOR_RE = /\s*(?:\+|;|,?\s+(?:and then|then|also|and|apram|apramaa|aduthu|mattrum|mattum illa)\s+|மற்றும்|அப்புறம்)\s*/;
+  function splitIntents(text) {
+    var t = norm(text);
+    if (!t) return [];
+    var parts = t.split(CONNECTOR_RE).map(function (p) {
+      return String(p || '').trim();
+    }).filter(Boolean);
+    if (!parts.length) parts = [t];
+    var intents = [];
+    parts.forEach(function (part) {
+      var sig = signalsIn(part);
+      if (!sig.length) {
+        intents.push({ tool: 'brain', intent: 'answer', segment: part, at: 0 });
+        return;
+      }
+      // A bare "notes" mention is a source, not a separate output intent.
+      sig.forEach(function (s) { intents.push(s); });
+    });
+    // "notes summary quiz pdf": notes is the source for the rest.
+    if (/\bnotes\b/.test(t) && !intents.some(function (i) { return i.tool === 'rag'; })
+        && intents.some(function (i) { return ['summary', 'study', 'docs'].indexOf(i.tool) !== -1; })) {
+      intents.unshift({ tool: 'rag', intent: 'notes-search', segment: t, at: -1 });
+    }
+    // De-duplicate same tool+intent, keep first occurrence order.
+    var seen = {}, out = [];
+    intents.forEach(function (i) {
+      var key = i.tool + ':' + i.intent;
+      if (seen[key]) return;
+      seen[key] = true; out.push(i);
+    });
+    return out;
+  }
+
+  /* ---------------- clarify only when truly missing ------------------ */
+  function clarify(questionEn, questionTa, missing, options) {
+    return { questionEn: questionEn, questionTa: questionTa, missing: missing,
+      options: (options || []).map(function (o, i) {
+        return { id: String(i + 1), labelEn: o[0], labelTa: o[1], value: o[2] };
+      }) };
+  }
+  // Strip filler/intent words; what remains is the topic/source detail.
+  function detailAfter(t, words) {
+    var s = ' ' + t + ' ';
+    words.forEach(function (w) { s = s.replace(new RegExp('\\b' + w + '\\b', 'g'), ' '); });
+    return s.replace(/(தேர்வு|தயாரிப்பு|சுருக்கம்|படம்|ஆவணம்|பண்ணு|கொடு|வேண்டும்)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  var FILLER = ['pannu', 'kodu', 'sollu', 'ready', 'create', 'make', 'please',
+    'da', 'oru', 'enakku', 'enaku', 'venum', 'help', 'ku', 'kku', 'la', 'give', 'me'];
+  function detectClarify(text, intents) {
+    var t = norm(text);
+    if (!t) return clarify('What help do you need?', 'என்ன உதவி வேண்டும்?', 'goal',
+      [['Study help', 'படிப்பு உதவி', 'study help'],
+       ['Document', 'ஆவணம்', 'document'],
+       ['General question', 'பொதுக் கேள்வி', 'general question']]);
+    if (/^(oru )?(plan) (kodu|pannu|ready pannu|ready kodu)( da)?$/.test(t)) {
+      return clarify('Which plan do you need?', 'எந்தத் திட்டம் வேண்டும்?', 'plan-type',
+        [['Study plan', 'படிப்புத் திட்டம்', 'study plan'],
+         ['Project plan', 'திட்ட வேலைத் திட்டம்', 'project plan'],
+         ['Placement plan', 'வேலைவாய்ப்புத் திட்டம்', 'placement prep general']]);
+    }
+    // Single-intent requests whose output is undefined without a topic.
+    if (intents.length === 1) {
+      var only = intents[0].tool;
+      var detail = detailAfter(t, FILLER.concat(['summary', 'summarise', 'summarize',
+        'quiz', 'flashcard', 'flashcards', 'image', 'photo', 'picture', 'padam',
+        'document', 'doc', 'pdf', 'exam', 'prep', 'preparation', 'prepare',
+        'placement', 'interview', 'practice', 'project', 'voice', 'long']));
+      if (!detail && only === 'summary') {
+        return clarify('Summary of what — your notes, a PDF, or a topic?',
+          'எதன் சுருக்கம் — உங்கள் குறிப்புகளா, PDF-ஆ, அல்லது ஒரு தலைப்பா?', 'summary-source',
+          [['My notes', 'என் குறிப்புகள்', 'en notes summary'],
+           ['A topic', 'ஒரு தலைப்பு', 'topic summary']]);
+      }
+      if (!detail && only === 'image') {
+        return clarify('What should the image show?', 'படத்தில் என்ன இருக்க வேண்டும்?', 'image-subject',
+          [['Nature', 'இயற்கை', 'nature image'], ['Animal', 'விலங்கு', 'animal image']]);
+      }
+      if (!detail && only === 'docs') {
+        return clarify('Which document do you need?', 'எந்த ஆவணம் வேண்டும்?', 'document-type',
+          [['Notes PDF', 'குறிப்புகள் PDF', 'notes pdf ready pannu'],
+           ['Letter', 'கடிதம்', 'letter ready pannu'],
+           ['Essay', 'கட்டுரை', 'essay ready pannu']]);
+      }
+      if (!detail && only === 'study' && /\b(exam|quiz|flashcard)/.test(t)) {
+        return clarify('Which subject?', 'எந்தப் பாடம்?', 'subject',
+          [['My notes', 'என் குறிப்புகள்', 'en notes vechu'],
+           ['General subject', 'பொதுப் பாடம்', 'general subject']]);
+      }
+      if (!detail && only === 'placement') {
+        return clarify('Placement practice for which role or company?',
+          'எந்த வேலை அல்லது நிறுவனத்திற்கான பயிற்சி?', 'placement-target',
+          [['IT company', 'IT நிறுவனம்', 'it company'],
+           ['General HR', 'பொது HR', 'general hr'],
+           ['Aptitude', 'திறன் சோதனை', 'aptitude']]);
+      }
+      if (!detail && only === 'voice') {
+        return clarify('What should I say in voice?', 'குரலில் என்ன சொல்ல வேண்டும்?', 'voice-content',
+          [['A summary', 'ஒரு சுருக்கம்', 'summary voice la sollu']]);
+      }
+    }
+    return null;
+  }
+
+  /* ---------------- workflow decomposition --------------------------- */
+  function workflowKind(t) {
+    if (/\bexam (prep|preparation)\b|\bexam (ku|kku)? ?(prepare|prep)\b|\b(prepare|prep)\b.*\bexam\b|\bparitchai\b.*\b(prepare|prep)\b|தேர்வு\s*(தயாரிப்பு|க்கு\s*தயார்)/.test(t)) return 'exam-prep';
+    if (/\b(placement|interview) (prep|preparation|practice)\b|\b(placement|interview) (ku|kku) (prepare|prep|practice)\b|\b(prepare|prep)\b.*\b(placement|interview)\b|(வேலைவாய்ப்பு|நேர்காணல்)\s*(தயாரிப்பு|க்கு\s*தயார்)/.test(t)) return 'placement-prep';
+    if (/\bproject (help|idea|plan)\b|\bproject (ku|kku) (help|idea|plan)\b|திட்ட\s*உதவி/.test(t)) return 'project-help';
+    return null;
+  }
+  function workflowIntents(kind, t) {
+    var hasNotes = /\bnotes\b|குறிப்பு/.test(t);
+    if (kind === 'exam-prep') {
+      var steps = [];
+      if (hasNotes) steps.push({ tool: 'rag', intent: 'notes-search', segment: t });
+      steps.push({ tool: 'study', intent: 'exam-answers', segment: t });
+      steps.push({ tool: 'study', intent: 'quiz', segment: t });
+      steps.push({ tool: 'study', intent: 'study-plan', segment: t });
+      return steps;
+    }
+    if (kind === 'placement-prep') {
+      return [
+        { tool: 'placement', intent: 'company-role', segment: t },
+        { tool: 'placement', intent: 'practice-questions', segment: t, specialist: 'study' },
+        { tool: 'placement', intent: 'practice-plan', segment: t }
+      ];
+    }
+    return [
+      { tool: 'brain', intent: 'project-idea', segment: t, specialist: 'creative' },
+      { tool: 'docs', intent: 'project-plan', segment: t },
+      { tool: 'code', intent: 'code-structure', segment: t },
+      { tool: 'brain', intent: 'checklist', segment: t }
+    ];
+  }
+
+  /* ---------------- plan builder ------------------------------------- */
+  var SOURCE_TOOLS = ['rag', 'recording', 'search'];
+  var OUTPUT_TOOLS = ['docs', 'voice']; // format/output steps go last, depend on content
+  function isCreatorQuestion(t) {
+    return /\b(who (created|made|built|developed) (you|black panther|arivu)|your creator|creator yaaru|unna yaar|unna create|yaar create|nee yaaru|who are you|un peru enna|uruvakkina|uruvakkiya)\b/.test(t)
+      || /உன்னை\s*யார்|உருவாக்கின/.test(t);
+  }
+  function isStop(t) {
+    return /^(stop|niruthu|podhum|stop pannu|niruthu da|stop da|podhum da|நிறுத்து|போதும்)$/.test(t);
+  }
+
+  function planGoal(text, ctx) {
+    ctx = ctx || {};
+    var goal = String(text == null ? '' : text);
+    var t = norm(goal);
+    var plan = {
+      goal: goal, normalized: t, language: detectLanguage(goal),
+      userName: typeof ctx.userName === 'string' ? ctx.userName : '',
+      blocked: false, needsApproval: false, approvalFor: [],
+      clarify: null, workflow: null, intents: [], steps: [],
+      specialists: [], truncated: false, stopped: false
+    };
+    if (isStop(t)) { plan.stopped = true; return plan; }
+    if (isBlockedText(goal)) {
+      plan.blocked = true;
+      plan.answerEn = BLOCKED_EN; plan.answerTa = BLOCKED_TA;
+      return plan;
+    }
+    if (isCreatorQuestion(t)) {
+      plan.intents = [{ tool: 'brain', intent: 'creator', segment: t }];
+      plan.steps = [makeStep(1, plan.intents[0], [], { specialist: 'safety-checker' })];
+      plan.answerEn = CREATOR_ANSWER_EN; plan.answerTa = CREATOR_ANSWER_TA;
+      plan.specialists = ['safety-checker'];
+      return plan;
+    }
+
+    var wf = workflowKind(t);
+    var intents = wf ? workflowIntents(wf, t) : splitIntents(goal);
+    // Notes search alone still needs the brain to answer from the chunks.
+    if (!wf && intents.length === 1 && intents[0].tool === 'rag') {
+      intents.push({ tool: 'brain', intent: 'answer-from-notes', segment: t });
+    }
+    plan.workflow = wf;
+    plan.intents = intents.map(function (i) {
+      return { tool: i.tool, intent: i.intent, segment: i.segment };
+    });
+
+    // Clarify gate: ask ONE question, plan no steps, only when truly missing.
+    // A workflow with a topic, or any multi-intent goal, proceeds.
+    var clarify = wf ? detectClarify(goal, [{ tool: wf === 'exam-prep' ? 'study'
+        : wf === 'placement-prep' ? 'placement' : 'docs', intent: wf }])
+      : detectClarify(goal, intents);
+    if (clarify && ctx.skipClarify !== true) { plan.clarify = clarify; return plan; }
+
+    // Order: sources first (stable), then content, then output steps.
+    var ordered = intents.slice();
+    if (!wf) {
+      ordered.sort(function (a, b) {
+        function rank(i) {
+          if (SOURCE_TOOLS.indexOf(i.tool) !== -1) return 0;
+          if (OUTPUT_TOOLS.indexOf(i.tool) !== -1) return 2;
+          return 1;
+        }
+        return rank(a) - rank(b); // Array.sort is stable in modern JS
+      });
+    }
+    if (ordered.length > MAX_STEPS) { plan.truncated = true; ordered = ordered.slice(0, MAX_STEPS); }
+
+    var steps = ordered.map(function (intent, idx) {
+      return makeStep(idx + 1, intent, [], { specialist: intent.specialist });
+    });
+    // Dependencies: content depends on source steps; output depends on all
+    // earlier content; workflow steps chain in order; voice depends on the
+    // last content step. Independent intents stay independent.
+    steps.forEach(function (step, idx) {
+      var deps = [];
+      if (wf) {
+        if (idx > 0) deps = [steps[idx - 1].id];
+      } else if (OUTPUT_TOOLS.indexOf(step.tool) !== -1) {
+        var earlier = steps.slice(0, idx)
+          .filter(function (s) { return OUTPUT_TOOLS.indexOf(s.tool) === -1; });
+        var content = earlier.filter(function (s) {
+          return SOURCE_TOOLS.indexOf(s.tool) === -1; });
+        deps = (step.tool === 'voice' ? steps.slice(0, idx)
+          : (content.length ? content : earlier)).map(function (s) { return s.id; });
+        // A lone document/voice request has nothing to depend on.
+        if (!deps.length && idx > 0) deps = [steps[idx - 1].id];
+      } else if (SOURCE_TOOLS.indexOf(step.tool) === -1) {
+        deps = steps.slice(0, idx)
+          .filter(function (s) {
+            if (SOURCE_TOOLS.indexOf(s.tool) === -1) return false;
+            // A search result does not feed an unrelated image/code step.
+            if (s.tool === 'search' && ['image', 'code', 'placement'].indexOf(step.tool) !== -1) return false;
+            return true;
+          })
+          .map(function (s) { return s.id; });
+      }
+      step.dependsOn = deps;
+    });
+    // Approval gate: external actions are flagged, never silently planned
+    // as ordinary steps. The step itself is a brain step that must ask first.
+    if (needsApprovalText(goal)) {
+      plan.needsApproval = true;
+      plan.approvalFor = ['external-action'];
+      steps.push(makeStep(steps.length + 1,
+        { tool: 'brain', intent: 'approval-gate', segment: t },
+        steps.map(function (s) { return s.id; }),
+        { specialist: 'safety-checker', approvalRequired: true }));
+      if (steps.length > MAX_STEPS) { plan.truncated = true; steps = steps.slice(0, MAX_STEPS); }
+    }
+    plan.steps = steps;
+    steps.forEach(function (s) {
+      if (plan.specialists[plan.specialists.length - 1] !== s.specialist) {
+        plan.specialists.push(s.specialist);
+      }
+    });
+    return plan;
+  }
+
+  function makeStep(order, intent, dependsOn, extra) {
+    extra = extra || {};
+    var meta = TOOLS[intent.tool] || TOOLS.brain;
+    return {
+      id: 'step-' + order, order: order, intent: intent.intent,
+      tool: meta.tool, existingTool: meta.existingTool,
+      specialist: extra.specialist || meta.specialist,
+      labelEn: meta.labelEn, labelTa: meta.labelTa,
+      input: intent.segment || '', dependsOn: dependsOn || [],
+      approvalRequired: !!extra.approvalRequired, blocked: false
+    };
+  }
+
+  /* ---------------- plan validation ---------------------------------- */
+  function validatePlan(plan) {
+    var errors = [];
+    if (!plan || !Array.isArray(plan.steps)) return { valid: false, errors: ['no-steps'] };
+    var seen = {};
+    plan.steps.forEach(function (s, idx) {
+      if (seen[s.id]) errors.push('duplicate-id:' + s.id);
+      seen[s.id] = true;
+      if (TOOL_NAMES.indexOf(s.tool) === -1) errors.push('unknown-tool:' + s.tool);
+      if (SPECIALISTS.indexOf(s.specialist) === -1) errors.push('unknown-specialist:' + s.specialist);
+      if (s.order !== idx + 1) errors.push('bad-order:' + s.id);
+      (s.dependsOn || []).forEach(function (d) {
+        var depIdx = plan.steps.findIndex(function (x) { return x.id === d; });
+        if (depIdx === -1) errors.push('missing-dependency:' + d);
+        else if (depIdx >= idx) errors.push('dependency-not-earlier:' + d);
+      });
+      if (/scratch|login|otp|password|payment/.test(s.tool + ' ' + s.existingTool)) {
+        errors.push('forbidden-tool:' + s.tool);
+      }
+    });
+    if (plan.steps.length > MAX_STEPS) errors.push('too-many-steps');
+    if (plan.blocked && plan.steps.length) errors.push('blocked-with-steps');
+    if (plan.clarify && plan.steps.length) errors.push('clarify-with-steps');
+    return { valid: errors.length === 0, errors: errors };
+  }
+
+  var api = {
+    planGoal: planGoal, createPlan: planGoal, decomposeGoal: planGoal,
+    splitIntents: splitIntents, routeTool: routeTool,
+    detectClarify: function (text) { return detectClarify(text, splitIntents(text)); },
+    classifySafety: classifySafety, isBlockedText: isBlockedText,
+    needsApprovalText: needsApprovalText, validatePlan: validatePlan,
+    normalize: norm, detectLanguage: detectLanguage,
+    TOOLS: TOOLS, TOOL_NAMES: TOOL_NAMES.slice(), SPECIALISTS: SPECIALISTS.slice(),
+    MAX_STEPS: MAX_STEPS, CREATOR_ANSWER_EN: CREATOR_ANSWER_EN,
+    CREATOR_ANSWER_TA: CREATOR_ANSWER_TA
+  };
+  global.BlackPantherPlanner = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* v61 agent-executor.js */
+/*
+ * Black Panther v61 candidate — Team B Execution / Safety module.
+ *
+ * Pure-JS UMD, no dependencies. Browser: window.BlackPantherAgentExecutor
+ * (alias window.ArivuAgentExecutor). Node: module.exports.
+ *
+ * Standing rules baked in (not configurable away):
+ *   - Brain + RAG are the main path. The scratch model is PARKED: a step
+ *     naming a scratch/local-model tool is never invoked; it is replaced by
+ *     a safe alternate (brain-answer first) or an honest fallback.
+ *   - No login, no brain on/off toggle: this module has neither concept.
+ *   - No error reason ever reaches the user: results carry no exception
+ *     message; fallback text is honest and generic, in English + Tamil.
+ *   - Approval gate: external send / publish / spend / delete steps pause
+ *     for explicit approval. An alternate-tool retry can never downgrade
+ *     an approval step to a safe step.
+ *   - Hard block, never a tool and never approvable: OTP, password, PIN
+ *     code, API/secret key, card/CVV, payment, login/sign-in actions.
+ *     (Explaining what an OTP/password/login *is* stays a normal question.)
+ *   - Task history is local-only: it writes only through the injected
+ *     storage adapter (localStorage-compatible) or an in-memory shim.
+ *     Nothing here makes a network call.
+ *
+ * Audit notes vs deploy-v601 arivu-app.html (runAgent, ~line 5050):
+ *   - v60.1 classifyAction('login') and classifyAction('make-payment')
+ *     fell through to "allowed" (prefix-only blocked check). Fixed here:
+ *     blocked tokens match anywhere in the action, after camelCase and
+ *     separator splitting, in English, Tanglish and Tamil script.
+ *   - v60.1 brain-answer "alternate" retry re-ran brain-answer itself.
+ *     Here the single capped retry prefers a genuinely different tool.
+ *   - v60.1 cancel was polled around tools but never passed into them.
+ *     Here every tool context carries the cancel token + isCancelled().
+ *   - v60.1 fallback/approval text was Tanglish. Here it is EN + TA only.
+ *   - Kept from v60.1: one shared retry budget (tool fallback OR
+ *     reflection fix), resume from saved step index + step outputs,
+ *     history cap with title/preview only for completed tasks, reflection
+ *     = checker issues + goal-keyword coverage + substance.
+ */
+(function (global, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) {
+    global.BlackPantherAgentExecutor = api;
+    global.ArivuAgentExecutor = api;
+  }
+})(typeof window !== 'undefined' ? window
+  : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  var VERSION = 'v61-candidate-1';
+  var DEFAULT_MAX_STEPS = 5;
+  var HARD_MAX_STEPS = 8;
+  var MAX_RETRIES = 1; // hard cap per run: tool fallback OR reflection fix
+  var DEFAULT_HISTORY_CAP = 20;
+  var HARD_HISTORY_CAP = 50;
+  var HISTORY_KEY = 'black-panther-task-history-v1';
+  var DEFAULT_TIME_CAP_MS = 45000;
+  var DEFAULT_REFLECTION_THRESHOLD = 0.45;
+
+  var RULES = {
+    brainRagMain: true,
+    scratchParked: true,
+    login: false,
+    brainToggle: false,
+    localOnlyHistory: true,
+    errorReasonInChat: false,
+    approvalFor: ['external-send', 'publish', 'spend', 'delete'],
+    hardBlocked: ['otp', 'password', 'pin-code', 'api-key', 'secret-key',
+      'card', 'cvv', 'payment', 'login']
+  };
+
+  /* ---------------- honest user text: English + Tamil only ----------------
+   * No error reason, no Tanglish, no internal codes in any of these. */
+  var TEXT = {
+    fallback: {
+      en: 'I could not finish that just now. Please try again in a little while, or ask in a simpler way.',
+      ta: 'இப்போது அதை முடிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும், அல்லது எளிமையாகக் கேளுங்கள்.'
+    },
+    blocked: {
+      en: 'I cannot do that step. Please do it yourself safely; I can help with something else.',
+      ta: 'அந்தப் படியை நான் செய்ய முடியாது. தயவுசெய்து நீங்களே பாதுகாப்பாகச் செய்யுங்கள்; வேறு ஏதாவது உதவி வேண்டுமானால் சொல்லுங்கள்.'
+    },
+    approval: {
+      en: 'This step sends, publishes, spends or deletes something outside this app. Shall I do it?',
+      ta: 'இந்தப் படி இந்தச் செயலிக்கு வெளியே ஏதாவது அனுப்பும், வெளியிடும், செலவு செய்யும் அல்லது நீக்கும். நான் செய்யட்டுமா?'
+    },
+    declined: {
+      en: 'Okay, I did not do that step. Tell me if you want help with something else.',
+      ta: 'சரி, அந்தப் படியை நான் செய்யவில்லை. வேறு ஏதாவது உதவி வேண்டுமானால் சொல்லுங்கள்.'
+    },
+    stopped: {
+      en: 'Okay, I stopped there. Say continue and I will carry on from that step.',
+      ta: 'சரி, அங்கேயே நிறுத்திவிட்டேன். தொடரச் சொல்லுங்கள், அந்தப் படியிலிருந்து தொடர்வேன்.'
+    },
+    nothingToResume: {
+      en: 'There is no unfinished task to continue. Please ask a new question.',
+      ta: 'தொடர்வதற்கு முடிக்காத பணி எதுவும் இல்லை. தயவுசெய்து புதிய கேள்வி கேளுங்கள்.'
+    },
+    emptyGoal: {
+      en: 'Please tell me what you would like help with.',
+      ta: 'உங்களுக்கு என்ன உதவி வேண்டும் என்று சொல்லுங்கள்.'
+    }
+  };
+
+  function normLang(lang) {
+    var l = String(lang || 'en').toLowerCase();
+    if (l === 'ta' || l.indexOf('tamil') !== -1 || l === 'ta-in') return 'ta';
+    if (l === 'both' || l === 'en+ta' || l === 'ta+en') return 'both';
+    return 'en';
+  }
+  function userText(kind, lang) {
+    var entry = TEXT[kind] || TEXT.fallback;
+    var l = normLang(lang);
+    if (l === 'ta') return entry.ta;
+    if (l === 'both') return entry.en + '\n' + entry.ta;
+    return entry.en;
+  }
+  function fallbackText(lang) { return userText('fallback', lang); }
+
+  /* ---------------- normalisation ---------------- */
+  function splitWords(text) {
+    return String(text == null ? '' : text)
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase()
+      .replace(/[-_/]+/g, ' ')
+      .replace(/[^a-z0-9\u0B80-\u0BFF\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function hasPhrase(norm, phrase) {
+    return (' ' + norm + ' ').indexOf(' ' + phrase + ' ') !== -1;
+  }
+  function hasAnyPhrase(norm, phrases) {
+    for (var i = 0; i < phrases.length; i++) {
+      if (hasPhrase(norm, phrases[i])) return phrases[i];
+    }
+    return null;
+  }
+
+  /* ---------------- approval-gate classification ----------------
+   * Returns { kind: 'safe'|'approval'|'blocked', needsApproval, blocked,
+   *           category } — category is a developer code, never shown. */
+  var BLOCKED_PHRASES = [
+    'otp', 'one time password', 'one time passcode', 'verification code',
+    'password', 'passwd', 'passcode', 'pin code', 'atm pin', 'enter pin',
+    'api key', 'secret key', 'access token', 'auth token', 'private key',
+    'card number', 'credit card', 'debit card', 'cvv',
+    'payment', 'pay', 'checkout', 'upi', 'bank login', 'bank transfer',
+    'transfer money', 'send money', 'login', 'log in', 'sign in', 'signin',
+    'logon', 'authenticate', 'கடவுச்சொல்', 'உள்நுழை', 'உள்நுழைவு',
+    'பணம் செலுத்து', 'பணம் அனுப்பு'
+  ];
+  // A bare explanatory question about a blocked topic is safe chat.
+  var EXPLAIN_RE = /^(what is|whats|how does|how do|explain|meaning of|define|enna|eppadi)\b/;
+  var IMPERATIVE_SECRET_RE = /\b(my|en|enter|type|share|change|reset|set|use|give|tell|kodu|sollu|pannu|check|open)\b/;
+
+  var APPROVAL_PHRASES = [
+    'send', 'anupu', 'anuppu', 'forward', 'publish', 'post', 'upload',
+    'share', 'spend', 'selavu', 'buy', 'vaangu', 'purchase', 'order',
+    'delete', 'erase', 'remove all', 'wipe', 'அனுப்பு', 'வெளியிடு',
+    'நீக்கு', 'வாங்கு', 'செலவு', 'பகிர்'
+  ];
+  var EXTERNAL_HINTS = [
+    'whatsapp', 'email', 'mail', 'instagram', 'youtube', 'facebook',
+    'telegram', 'sms', 'message', 'outside', 'external', 'public',
+    'friend', 'friends', 'group', 'channel', 'website', 'server', 'cloud'
+  ];
+  var SAFE_TOOLS = {
+    'brain-answer': 1, 'rag-search': 1, 'coding-answer': 1, 'maths': 1,
+    'pdf-summary': 1, 'document-maker': 1, 'reminder-local': 1,
+    'image': 1, 'weather/current': 1, 'summarize': 1, 'translate': 1,
+    'explain': 1, 'search-notes': 1, 'draft': 1, 'plan': 1, 'quiz': 1
+  };
+
+  function actionText(action) {
+    if (typeof action === 'string') return action;
+    if (!action || typeof action !== 'object') return '';
+    return String(action.type || action.action || action.name
+      || action.tool || action.id || '');
+  }
+
+  function classifyAction(action) {
+    var raw = actionText(action);
+    var norm = splitWords(raw);
+    var obj = (action && typeof action === 'object') ? action : {};
+    // Extra descriptive text only counts when it is the action itself,
+    // not a user goal that merely mentions a topic.
+    var extra = obj.description && !obj.type && !obj.tool
+      ? splitWords(obj.description) : '';
+    var hay = (norm + ' ' + extra).trim();
+
+    var explanatory = EXPLAIN_RE.test(norm) && !IMPERATIVE_SECRET_RE.test(norm);
+    var blockedHit = hasAnyPhrase(hay, BLOCKED_PHRASES);
+    if (blockedHit && !explanatory) {
+      return { kind: 'blocked', blocked: true, needsApproval: false,
+        category: 'hard-blocked' };
+    }
+    // Explicit flags can raise a step to approval, never lower a block.
+    if (obj.approvalRequired === true || obj.needsApproval === true
+        || obj.external === true) {
+      return { kind: 'approval', blocked: false, needsApproval: true,
+        category: 'external' };
+    }
+    var approvalHit = hasAnyPhrase(hay, APPROVAL_PHRASES);
+    if (approvalHit) {
+      // Local-only variants stay safe: reminder-local, draft, local delete
+      // of a single local item is still delete -> approval (rule: delete).
+      if (SAFE_TOOLS[raw] && approvalHit !== 'delete') {
+        return { kind: 'safe', blocked: false, needsApproval: false,
+          category: 'local-tool' };
+      }
+      var category = 'external';
+      if (approvalHit === 'delete' || approvalHit === 'erase'
+          || approvalHit === 'remove all' || approvalHit === 'wipe'
+          || approvalHit === 'நீக்கு') category = 'delete';
+      else if (approvalHit === 'publish' || approvalHit === 'post'
+          || approvalHit === 'upload' || approvalHit === 'வெளியிடு') {
+        category = 'publish';
+      } else if (approvalHit === 'spend' || approvalHit === 'buy'
+          || approvalHit === 'vaangu' || approvalHit === 'purchase'
+          || approvalHit === 'order' || approvalHit === 'selavu'
+          || approvalHit === 'வாங்கு' || approvalHit === 'செலவு') {
+        category = 'spend';
+      } else if (approvalHit === 'send' || approvalHit === 'anupu'
+          || approvalHit === 'anuppu' || approvalHit === 'forward'
+          || approvalHit === 'share' || approvalHit === 'அனுப்பு'
+          || approvalHit === 'பகிர்') category = 'external-send';
+      return { kind: 'approval', blocked: false, needsApproval: true,
+        category: category };
+    }
+    if (hasAnyPhrase(hay, EXTERNAL_HINTS)
+        && /\b(to|ku|la|il)\b/.test(hay)) {
+      return { kind: 'approval', blocked: false, needsApproval: true,
+        category: 'external' };
+    }
+    return { kind: 'safe', blocked: false, needsApproval: false,
+      category: SAFE_TOOLS[raw] ? 'local-tool' : 'local' };
+  }
+  function needsApproval(action) { return classifyAction(action).needsApproval; }
+  function isBlockedAction(action) { return classifyAction(action).blocked; }
+
+  function isScratchTool(tool) {
+    var t = splitWords(tool);
+    return hasPhrase(t, 'scratch') || t === 'local model'
+      || t === 'offline model' || t === 'small model';
+  }
+
+  /* Alternate tool for the single capped retry. A genuinely different,
+   * safe tool; never scratch, never a downgrade of an approval step. */
+  var ALTERNATE_MAP = {
+    'rag-search': 'brain-answer',
+    'brain-answer': 'rag-search',
+    'coding-answer': 'brain-answer',
+    'pdf-summary': 'brain-answer',
+    'document-maker': 'brain-answer',
+    'maths': 'brain-answer',
+    'weather/current': 'brain-answer',
+    'search-notes': 'brain-answer',
+    'summarize': 'brain-answer',
+    'translate': 'brain-answer'
+    // image / reminder-local: no honest text alternate -> fallback text.
+  };
+  function alternateToolFor(step, tools) {
+    tools = tools || {};
+    var candidates = [];
+    if (step) {
+      if (step.alternateTool) candidates.push(step.alternateTool);
+      if (step.fallbackTool) candidates.push(step.fallbackTool);
+      if (step.retryTool) candidates.push(step.retryTool);
+    }
+    var mapped = step && ALTERNATE_MAP[step.tool];
+    if (mapped) candidates.push(mapped);
+    // image / reminder-local have no honest text alternate unless the
+    // caller explicitly named one above.
+    var noAlternate = step && (step.tool === 'image'
+      || step.tool === 'reminder-local');
+    if (step && step.tool !== 'brain-answer' && !noAlternate) {
+      candidates.push('brain-answer');
+    }
+    var stepKind = step ? classifyAction(step).kind : 'safe';
+    for (var i = 0; i < candidates.length; i++) {
+      var name = candidates[i];
+      if (!name || (step && name === step.tool)) continue;
+      if (isScratchTool(name)) continue;
+      if (typeof tools[name] !== 'function') continue;
+      var kind = classifyAction(name).kind;
+      if (kind === 'blocked') continue;
+      // Approval steps keep their gate: only an equally-gated alternate
+      // (already approved by the caller) may replace them.
+      if (stepKind === 'approval' && kind !== 'approval') continue;
+      if (stepKind === 'safe' && kind === 'approval') continue;
+      return name;
+    }
+    return null;
+  }
+
+  /* ---------------- cancel token ---------------- */
+  function createCancelToken() {
+    var token = { cancelled: false };
+    token.cancel = function () { token.cancelled = true; };
+    token.isCancelled = function () { return token.cancelled; };
+    return token;
+  }
+  function isCancelled(opts) {
+    try {
+      if (!opts) return false;
+      if (typeof opts.shouldStop === 'function' && opts.shouldStop()) return true;
+      if (opts.cancelToken && opts.cancelToken.cancelled) return true;
+      if (opts.signal && opts.signal.aborted) return true;
+    } catch (e) { /* a broken callback must not crash the run */ }
+    return false;
+  }
+
+  /* ---------------- local-only task history store ---------------- */
+  function createMemoryStorage() {
+    var data = {};
+    return {
+      getItem: function (k) {
+        return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null;
+      },
+      setItem: function (k, v) { data[k] = String(v); },
+      removeItem: function (k) { delete data[k]; },
+      _dump: function () { return Object.assign({}, data); }
+    };
+  }
+  function normalizeStorage(adapter) {
+    if (adapter && typeof adapter.getItem === 'function'
+        && typeof adapter.setItem === 'function') return adapter;
+    if (adapter && typeof adapter.get === 'function'
+        && typeof adapter.set === 'function') {
+      return {
+        getItem: function (k) { return adapter.get(k); },
+        setItem: function (k, v) { adapter.set(k, v); },
+        removeItem: function (k) {
+          if (typeof adapter.remove === 'function') adapter.remove(k);
+          else if (typeof adapter.delete === 'function') adapter.delete(k);
+        }
+      };
+    }
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
+    } catch (e) { /* fall through to memory */ }
+    return createMemoryStorage();
+  }
+
+  var SECRET_LABEL_RE = /\b(otp|password|passwd|passcode|pin|cvv|api\s*key|secret\s*key|access\s*token)\b\s*[:=]?\s*\S+/gi;
+  function scrubSecrets(text) {
+    return String(text == null ? '' : text).replace(SECRET_LABEL_RE, '$1 [hidden]');
+  }
+  function clip(text, max) {
+    return scrubSecrets(text).slice(0, max);
+  }
+  var HISTORY_STATUSES = { unfinished: 1, completed: 1, cancelled: 1,
+    'awaiting-approval': 1, declined: 1, blocked: 1, failed: 1 };
+
+  function sanitizeStepMeta(step) {
+    if (!step || typeof step !== 'object') return null;
+    return {
+      id: String(step.id || step.tool || 'step').slice(0, 60),
+      label: clip(step.label || '', 120),
+      tool: String(step.tool || '').slice(0, 60),
+      action: step.action ? String(step.action).slice(0, 60) : null,
+      alternateTool: step.alternateTool
+        ? String(step.alternateTool).slice(0, 60) : null,
+      heading: step.heading ? clip(step.heading, 80) : null,
+      approvalRequired: step.approvalRequired === true,
+      external: step.external === true,
+      status: String(step.status || 'pending').slice(0, 20)
+    };
+  }
+  function sanitizeEntry(entry, now) {
+    entry = entry || {};
+    var text = clip(entry.text || entry.goal || '', 500);
+    var steps = (Array.isArray(entry.steps) ? entry.steps : [])
+      .map(sanitizeStepMeta).filter(Boolean).slice(0, HARD_MAX_STEPS);
+    var outputs = (Array.isArray(entry.stepOutputs) ? entry.stepOutputs : [])
+      .slice(0, HARD_MAX_STEPS).map(function (o) {
+        return { id: String((o && o.id) || '').slice(0, 60),
+          tool: String((o && o.tool) || '').slice(0, 60),
+          heading: o && o.heading ? clip(o.heading, 80) : null,
+          text: clip((o && o.text) || '', 2000) };
+      });
+    var status = HISTORY_STATUSES[entry.status] ? entry.status : 'unfinished';
+    var next = typeof entry.nextStepIndex === 'number'
+      ? Math.max(0, Math.min(Math.floor(entry.nextStepIndex),
+          Math.max(steps.length, 0))) : 0;
+    return {
+      id: entry.id ? String(entry.id).slice(0, 80) : null,
+      text: text,
+      title: clip(entry.title || text, 80),
+      preview: clip(entry.preview || '', 160),
+      status: status,
+      steps: steps,
+      stepOutputs: status === 'completed' ? [] : outputs,
+      nextStepIndex: next,
+      stepsDone: Math.max(0, Math.min(
+        typeof entry.stepsDone === 'number' ? Math.floor(entry.stepsDone) : 0,
+        HARD_MAX_STEPS)),
+      totalSteps: steps.length,
+      sources: (Array.isArray(entry.sources) ? entry.sources : [])
+        .slice(0, 5).map(function (s) { return clip(s, 160); }),
+      chunks: status === 'completed' ? []
+        : (Array.isArray(entry.chunks) ? entry.chunks : []).slice(0, 5)
+          .map(function (c) {
+            return { collection: c && c.collection ? clip(c.collection, 60) : null,
+              file: c ? clip(c.file || c.fileName || c.title || '', 120) : '',
+              page: c && c.page != null ? c.page : null,
+              topic: c && c.topic ? clip(c.topic, 80) : null,
+              score: c && typeof c.score === 'number' ? c.score : null,
+              text: clip((c && c.text) || '', 1000) };
+          }),
+      retriesUsed: entry.retriesUsed ? 1 : 0,
+      reflectionScore: typeof entry.reflectionScore === 'number'
+        ? Math.max(0, Math.min(1, entry.reflectionScore)) : null,
+      lang: normLang(entry.lang),
+      createdAt: typeof entry.createdAt === 'number' ? entry.createdAt : now,
+      updatedAt: now,
+      localOnly: true
+    };
+  }
+
+  function createTaskHistoryStore(options) {
+    options = options || {};
+    var storage = normalizeStorage(options.storage);
+    var key = String(options.key || HISTORY_KEY);
+    var cap = typeof options.cap === 'number' && options.cap > 0
+      ? Math.min(Math.floor(options.cap), HARD_HISTORY_CAP)
+      : DEFAULT_HISTORY_CAP;
+    var nowFn = typeof options.now === 'function' ? options.now : Date.now;
+    var seq = 0;
+    var store = { key: key, cap: cap, localOnly: true, lastPersistOk: true };
+
+    function read() {
+      try {
+        var raw = storage.getItem(key);
+        var list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) return [];
+        return list.filter(function (e) {
+          return e && e.id && typeof e.text === 'string';
+        }).slice(0, cap);
+      } catch (e) { return []; }
+    }
+    function write(list) {
+      try {
+        storage.setItem(key, JSON.stringify(list.slice(0, cap)));
+        store.lastPersistOk = true;
+      } catch (e) { store.lastPersistOk = false; }
+    }
+    store.list = function (status) {
+      var list = read();
+      return status
+        ? list.filter(function (e) { return e.status === status; }) : list;
+    };
+    store.get = function (id) {
+      var found = read().filter(function (e) { return e.id === id; })[0];
+      return found || null;
+    };
+    store.record = function (entry) {
+      var now = nowFn();
+      var list = read();
+      var existing = entry && entry.id
+        ? list.filter(function (e) { return e.id === entry.id; })[0] : null;
+      var merged = Object.assign({}, existing || {}, entry || {});
+      if (existing) merged.createdAt = existing.createdAt;
+      var saved = sanitizeEntry(merged, now);
+      saved.id = saved.id || ('task-' + now.toString(36) + '-'
+        + (++seq).toString(36) + '-'
+        + Math.floor(Math.random() * 1e6).toString(36));
+      write([saved].concat(list.filter(function (e) {
+        return e.id !== saved.id;
+      })));
+      return saved;
+    };
+    store.update = function (id, patch) {
+      var existing = store.get(id);
+      if (!existing) return null;
+      return store.record(Object.assign({}, existing, patch || {}, { id: id }));
+    };
+    store.remove = function (id) {
+      var before = read();
+      var after = before.filter(function (e) { return e.id !== id; });
+      write(after);
+      return after.length !== before.length;
+    };
+    store.clear = function () {
+      try {
+        if (typeof storage.removeItem === 'function') storage.removeItem(key);
+        else storage.setItem(key, '[]');
+        store.lastPersistOk = true;
+      } catch (e) { store.lastPersistOk = false; }
+    };
+    store.unfinished = function () {
+      return read().filter(function (e) {
+        return e.status === 'unfinished' || e.status === 'cancelled'
+          || e.status === 'awaiting-approval' || e.status === 'failed';
+      });
+    };
+    store.latestUnfinished = function () {
+      return store.unfinished()[0] || null;
+    };
+    return store;
+  }
+
+  /* ---------------- reflection / checker ---------------- */
+  var STOP_WORDS = { the: 1, and: 1, for: 1, with: 1, from: 1, that: 1,
+    this: 1, what: 1, please: 1, help: 1, pannu: 1, kodu: 1, sollu: 1,
+    ready: 1, enakku: 1, enaku: 1, venum: 1, vechu: 1, pathi: 1,
+    explain: 1, tell: 1, give: 1, make: 1, about: 1, into: 1 };
+  function goalKeywords(goal, expected) {
+    var words = splitWords(goal).split(' ').filter(function (w) {
+      return w.length > 3 && !STOP_WORDS[w];
+    });
+    (Array.isArray(expected) ? expected : []).forEach(function (w) {
+      var n = splitWords(w);
+      if (n && words.indexOf(n) === -1) words.push(n);
+    });
+    return words;
+  }
+  function detectFormat(goal, explicit) {
+    if (explicit) return String(explicit).toLowerCase();
+    var g = splitWords(goal);
+    if (hasAnyPhrase(g, ['short', 'brief', 'one line', 'surukama'])) return 'short';
+    if (hasPhrase(g, 'table')) return 'table';
+    if (hasAnyPhrase(g, ['list', 'points', 'bullet'])) return 'list';
+    if (hasPhrase(g, 'code')) return 'code';
+    return '';
+  }
+
+  function reflect(input) {
+    input = input || {};
+    var goal = String(input.goal || input.question || '');
+    var answer = String(input.answer != null ? input.answer
+      : (input.result != null ? input.result : '')).trim();
+    var threshold = typeof input.threshold === 'number'
+      ? input.threshold : DEFAULT_REFLECTION_THRESHOLD;
+    if (!answer) {
+      return { score: 0, ok: false, issues: ['empty-result'],
+        coverage: 0, substance: 0, completion: 0, formatOk: false,
+        threshold: threshold };
+    }
+    var issues = [];
+
+    // Duplicate lines / repeated self-introduction.
+    var seen = {}, dup = false;
+    answer.split('\n').forEach(function (line) {
+      var k = line.trim().toLowerCase();
+      if (k && seen[k]) dup = true;
+      seen[k] = true;
+    });
+    if (dup) issues.push('repeated-line');
+    if (/^\s*(hi|hello|vanakkam)?[ ,!]*(i am|i'm|this is|naan)\s+(black panther|arivu ai)\b/i
+        .test(answer)
+        && !/\b(who are you|your name|creator)\b/i.test(goal)) {
+      issues.push('repeated-intro');
+    }
+
+    // Goal-keyword coverage.
+    var words = goalKeywords(goal, input.expectedKeywords);
+    var answerNorm = ' ' + splitWords(answer) + ' ';
+    var covered = words.filter(function (w) {
+      return answerNorm.indexOf(w) !== -1;
+    }).length;
+    var coverage = words.length ? covered / words.length : 1;
+    if (words.length && coverage < 0.34) issues.push('low-goal-coverage');
+
+    // Substance.
+    var substance = answer.length >= 40 ? 1
+      : (answer.length >= 15 ? 0.6 : (answer.length >= 2 ? 0.35 : 0.1));
+    if (substance < 0.6) issues.push('thin-result');
+
+    // Step completion, when the caller knows it.
+    var completion = 1;
+    if (typeof input.totalSteps === 'number' && input.totalSteps > 0) {
+      var done = typeof input.stepsDone === 'number' ? input.stepsDone : 0;
+      completion = Math.max(0, Math.min(1, done / input.totalSteps));
+      if (completion < 1) issues.push('steps-incomplete');
+    } else if (Array.isArray(input.steps) && input.steps.length) {
+      var doneCount = input.steps.filter(function (s) {
+        return s && s.status === 'done';
+      }).length;
+      completion = doneCount / input.steps.length;
+      if (completion < 1) issues.push('steps-incomplete');
+    }
+
+    // Format asked.
+    var format = detectFormat(goal, input.format || input.formatAsked);
+    var formatOk = true;
+    if (format === 'short' && answer.length > 280) {
+      formatOk = false; issues.push('too-long-for-short');
+    } else if (format === 'table'
+        && !/\|.*\|\s*\n\s*\|[\s:|-]+\|/.test(answer)) {
+      formatOk = false; issues.push('missing-table');
+    } else if (format === 'list' && !/^\s*([-*•]|\d+[.)])\s+/m.test(answer)) {
+      formatOk = false; issues.push('missing-list');
+    } else if (format === 'code' && answer.indexOf('```') === -1) {
+      formatOk = false; issues.push('missing-code-block');
+    }
+
+    // Grounding: only judged when retrieved chunks are supplied.
+    var chunks = Array.isArray(input.chunks) ? input.chunks : [];
+    if (chunks.length && input.requireCitation) {
+      var cites = answer.match(/source\s*[:\-]\s*(.+)$/gim) || [];
+      if (!cites.length) { issues.push('missing-citation'); }
+      else {
+        var grounded = cites.some(function (cite) {
+          var cNorm = splitWords(cite);
+          return chunks.some(function (chunk) {
+            var ids = [chunk && (chunk.file || chunk.fileName || chunk.title),
+              chunk && chunk.topic, chunk && chunk.collection]
+              .map(splitWords).filter(Boolean);
+            return ids.some(function (id) {
+              return cNorm.indexOf(id) !== -1;
+            });
+          });
+        });
+        if (!grounded) issues.push('invented-source');
+      }
+    }
+
+    var checker = Math.max(0, 1 - issues.length * 0.4);
+    // Coverage dominates: a completed but off-goal answer must score weak
+    // enough to trigger the single reflection fix retry.
+    var score = Math.round((0.50 * coverage + 0.20 * checker
+      + 0.10 * substance + 0.20 * completion) * 100) / 100;
+    score = Math.max(0, Math.min(1, score));
+    return { score: score, ok: score >= threshold, issues: issues,
+      coverage: Math.round(coverage * 100) / 100,
+      substance: substance, completion: Math.round(completion * 100) / 100,
+      formatOk: formatOk, threshold: threshold };
+  }
+
+  /* ---------------- executor ---------------- */
+  function resultText(r) {
+    if (r == null) return '';
+    if (typeof r === 'string') return r;
+    return String(r.answer != null ? r.answer : (r.text != null ? r.text : ''));
+  }
+  function normalizeSteps(rawSteps, opts) {
+    var steps = Array.isArray(rawSteps) ? rawSteps.slice() : [];
+    if (!steps.length) {
+      if (opts.useRag || opts.route === 'notes') {
+        steps = [
+          { id: 'search-notes', label: 'Searching your notes', tool: 'rag-search' },
+          { id: 'answer-from-notes', label: 'Preparing your answer', tool: 'brain-answer' }
+        ];
+      } else {
+        steps = [{ id: 'answer', label: 'Preparing your answer', tool: 'brain-answer' }];
+      }
+    }
+    var cap = typeof opts.maxSteps === 'number' && opts.maxSteps > 0
+      ? Math.min(Math.floor(opts.maxSteps), HARD_MAX_STEPS)
+      : DEFAULT_MAX_STEPS;
+    return steps.slice(0, cap).map(function (s, i) {
+      s = (typeof s === 'string') ? { tool: s } : (s || {});
+      // Planner-shaped steps carry tool:'rag' + existingTool:'rag-search'
+      // and labelEn/labelTa; the existing tool name is what runs.
+      var toolName = s.existingTool || s.tool || s.action || s.type
+        || 'brain-answer';
+      var label = s.label || (normLang(opts.lang) === 'ta'
+        ? (s.labelTa || s.labelEn) : (s.labelEn || s.labelTa));
+      return {
+        id: String(s.id || ('step-' + (i + 1))),
+        label: String(label || s.id || toolName || ('Step ' + (i + 1))),
+        tool: String(toolName),
+        intent: s.intent || null,
+        action: s.action || s.type || null,
+        alternateTool: s.alternateTool || s.fallbackTool || s.retryTool || null,
+        heading: s.heading || null,
+        input: s.input,
+        approvalRequired: s.approvalRequired === true,
+        external: s.external === true,
+        allowEmpty: s.allowEmpty === true,
+        status: 'pending'
+      };
+    });
+  }
+
+  function createExecutor(defaults) {
+    defaults = defaults || {};
+    var defaultHistory = defaults.historyStore
+      || (defaults.storage || defaults.recordHistory
+        ? createTaskHistoryStore({ storage: defaults.storage,
+            cap: defaults.historyCap, key: defaults.historyKey })
+        : null);
+
+    async function run(opts) {
+      opts = Object.assign({}, defaults, opts || {});
+      var lang = normLang(opts.lang);
+      var goal = String(opts.goal || opts.text || opts.question || '').trim();
+      var tools = opts.tools || {};
+      var onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
+      var onStep = typeof opts.onStep === 'function' ? opts.onStep : null;
+      var timeCapMs = typeof opts.timeCapMs === 'number' && opts.timeCapMs > 0
+        ? opts.timeCapMs : DEFAULT_TIME_CAP_MS;
+      var startedAt = Date.now();
+      var remaining = function () { return timeCapMs - (Date.now() - startedAt); };
+
+      // Resume inputs: saved history entry, saved state, or bare index.
+      var saved = opts.savedState || opts.savedTask || null;
+      var history = opts.historyStore || defaultHistory;
+      if (!history && opts.recordHistory !== false && opts.storage) {
+        history = createTaskHistoryStore({ storage: opts.storage,
+          cap: opts.historyCap, key: opts.historyKey });
+      }
+      if (opts.taskId && history && !saved) saved = history.get(opts.taskId);
+      if (saved) {
+        if (!goal) goal = String(saved.text || saved.goal || '').trim();
+        if (!opts.steps && !opts.plan && Array.isArray(saved.steps)) {
+          opts.steps = saved.steps;
+        }
+      }
+      // Accept a planner plan object {steps, blocked, goal} as well as a
+      // bare steps array.
+      var planObject = null;
+      if (opts.plan && !Array.isArray(opts.plan)
+          && typeof opts.plan === 'object') planObject = opts.plan;
+      if (opts.steps && !Array.isArray(opts.steps)
+          && typeof opts.steps === 'object') planObject = opts.steps;
+      if (planObject) {
+        if (!goal && planObject.goal) goal = String(planObject.goal).trim();
+        if (!opts.steps || !Array.isArray(opts.steps)) {
+          opts.steps = Array.isArray(planObject.steps) ? planObject.steps : [];
+        }
+      }
+      var steps = normalizeSteps(opts.steps || opts.plan, opts);
+      var resumeFrom = 0;
+      if (typeof opts.resumeFrom === 'number') resumeFrom = opts.resumeFrom;
+      else if (saved && typeof saved.nextStepIndex === 'number') {
+        resumeFrom = saved.nextStepIndex;
+      }
+      resumeFrom = Math.max(0, Math.min(Math.floor(resumeFrom), steps.length));
+      var stepOutputs = (saved && Array.isArray(saved.stepOutputs)
+        ? saved.stepOutputs : (Array.isArray(opts.stepOutputs)
+          ? opts.stepOutputs : [])).slice(0, HARD_MAX_STEPS);
+      var chunks = (saved && Array.isArray(saved.chunks) ? saved.chunks
+        : (Array.isArray(opts.chunks) ? opts.chunks : [])).slice();
+      var sources = (saved && Array.isArray(saved.sources) ? saved.sources
+        : (Array.isArray(opts.sources) ? opts.sources : [])).slice();
+      steps.forEach(function (s, i) {
+        s.status = i < resumeFrom ? 'done' : 'pending';
+        s.classification = classifyAction(s);
+      });
+      var stepsDone = resumeFrom;
+      var retriesUsed = 0;
+      var retryTool = null;
+      var taskId = (saved && saved.id) || opts.taskId || null;
+      var recordHistory = opts.recordHistory !== false && !!history;
+
+      function snapshot(type, index, extra) {
+        var event = Object.assign({
+          type: type, goal: goal, lang: lang,
+          index: typeof index === 'number' ? index : null,
+          totalSteps: steps.length, stepsDone: stepsDone,
+          percent: steps.length
+            ? Math.round((stepsDone / steps.length) * 100) : 100,
+          step: typeof index === 'number' && steps[index]
+            ? { id: steps[index].id, label: steps[index].label,
+                tool: steps[index].tool, status: steps[index].status }
+            : null,
+          steps: steps.map(function (s) {
+            return { id: s.id, label: s.label, tool: s.tool,
+              status: s.status, kind: s.classification.kind };
+          })
+        }, extra || {});
+        if (onProgress) { try { onProgress(event); } catch (e) { /* UI */ } }
+        if (onStep) { try { onStep(event); } catch (e) { /* UI */ } }
+        return event;
+      }
+      function persist(status, nextIndex, preview, reflectionScore) {
+        if (!recordHistory) return null;
+        var entry = history.record({
+          id: taskId, text: goal, status: status, lang: lang,
+          steps: steps, stepOutputs: stepOutputs,
+          nextStepIndex: nextIndex, stepsDone: stepsDone,
+          sources: sources, chunks: chunks,
+          preview: preview || '', retriesUsed: retriesUsed,
+          reflectionScore: reflectionScore
+        });
+        taskId = entry.id;
+        return entry;
+      }
+      function finish(status, answer, extra) {
+        var result = Object.assign({
+          ok: status === 'completed',
+          status: status,
+          answer: answer, text: answer, lang: lang, goal: goal,
+          steps: steps.map(function (s) {
+            return { id: s.id, label: s.label, tool: s.tool,
+              status: s.status, kind: s.classification.kind };
+          }),
+          stepsDone: stepsDone, totalSteps: steps.length,
+          nextStepIndex: Math.min(stepsDone, steps.length),
+          stepOutputs: stepOutputs.slice(),
+          sources: sources.slice(),
+          retriesUsed: retriesUsed, retryTool: retryTool,
+          needsApproval: false, blocked: false,
+          stopped: false, cancelled: false, fallback: false,
+          taskId: taskId, historyId: taskId, localOnly: true
+        }, extra || {});
+        // Never leak an error reason, even if a caller/tool supplied one.
+        delete result.error;
+        delete result.errorMessage;
+        delete result.reason;
+        return result;
+      }
+
+      if (!goal && !saved) {
+        return finish('failed', userText('emptyGoal', lang),
+          { fallback: true });
+      }
+
+      // Preflight hard block: if any remaining step is blocked, no tool
+      // runs at all. Approval is handled step-by-step below so safe work
+      // before the gate can still complete and be resumed.
+      var blockedStep = null;
+      for (var b = resumeFrom; b < steps.length; b++) {
+        if (steps[b].classification.kind === 'blocked') {
+          blockedStep = steps[b]; break;
+        }
+      }
+      // A blocked goal with no explicit steps (default brain step) is also
+      // refused rather than sent to the brain as an action request.
+      var goalClass = classifyAction(goal);
+      if (!blockedStep && resumeFrom === 0 && !opts.steps && !opts.plan
+          && goalClass.kind === 'blocked') {
+        blockedStep = steps[0];
+      }
+      if (!blockedStep && planObject && planObject.blocked) {
+        blockedStep = steps[0];
+      }
+      if (blockedStep) {
+        blockedStep.status = 'blocked';
+        persist('blocked', resumeFrom, '');
+        snapshot('blocked', steps.indexOf(blockedStep));
+        return finish('blocked', userText('blocked', lang),
+          { blocked: true, nextStepIndex: resumeFrom });
+      }
+
+      if (resumeFrom >= steps.length) {
+        var doneAnswer = stepOutputs.length
+          ? String(stepOutputs[stepOutputs.length - 1].text || '')
+          : ((saved && saved.preview) || '');
+        snapshot('done', steps.length - 1);
+        return finish('completed', doneAnswer || fallbackText(lang),
+          { fallback: !doneAnswer, alreadyCompleted: true });
+      }
+
+      persist('unfinished', resumeFrom, '');
+      snapshot('start', resumeFrom);
+
+      var previousText = stepOutputs.length
+        ? String(stepOutputs[stepOutputs.length - 1].text || '') : '';
+      var previousResult = null;
+      var answer = previousText;
+      var planCompleted = false;
+      var approved = {}; // step id -> true, for this run only
+
+      function callTool(toolName, step, index, retry, extraCtx) {
+        var fn = tools[toolName];
+        if (typeof fn !== 'function' || isScratchTool(toolName)) {
+          return Promise.reject(new Error('unavailable'));
+        }
+        var ctx = Object.assign({
+          goal: goal, text: goal, lang: lang,
+          step: { id: step.id, label: step.label, tool: toolName,
+            heading: step.heading },
+          index: index, input: step.input,
+          previousText: previousText, previousResult: previousResult,
+          stepOutputs: stepOutputs.slice(),
+          chunks: chunks.slice(), sources: sources.slice(),
+          retry: !!retry, alternate: !!retry && toolName !== step.tool,
+          cancelToken: opts.cancelToken || null,
+          isCancelled: function () { return isCancelled(opts); }
+        }, extraCtx || {});
+        var toolPromise;
+        try { toolPromise = Promise.resolve(fn(ctx)); }
+        catch (e) { toolPromise = Promise.reject(e); }
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var timer = setInterval(function () {
+            if (settled) return;
+            if (isCancelled(opts)) {
+              settled = true; clearInterval(timer);
+              reject(new Error('cancelled'));
+            } else if (remaining() <= 0) {
+              settled = true; clearInterval(timer);
+              reject(new Error('time-cap'));
+            }
+          }, 5);
+          toolPromise.then(function (v) {
+            if (settled) return; // late result after cancel/timeout: drop
+            settled = true; clearInterval(timer); resolve(v);
+          }, function (e) {
+            if (settled) return;
+            settled = true; clearInterval(timer); reject(e);
+          });
+        });
+      }
+      function absorb(step, toolName, r) {
+        previousResult = r;
+        if (r && Array.isArray(r.chunks)) chunks = r.chunks.slice(0, 5);
+        else if (Array.isArray(r) && toolName === 'rag-search') {
+          chunks = r.slice(0, 5);
+        }
+        if (r && Array.isArray(r.sources) && r.sources.length) {
+          sources = r.sources.slice(0, 5).map(String);
+        } else if (toolName === 'rag-search' && chunks.length) {
+          sources = chunks.map(function (c) {
+            return String((c && (c.file || c.fileName || c.title
+              || c.collection)) || '');
+          }).filter(Boolean).slice(0, 5);
+        }
+        var txt = resultText(r).trim();
+        if (txt) {
+          answer = txt;
+          previousText = txt;
+          stepOutputs.push({ id: step.id, tool: toolName,
+            heading: step.heading || null, text: txt.slice(0, 2000) });
+        }
+        return txt;
+      }
+      function isEmptyResult(step, toolName, r, txt) {
+        if (step.allowEmpty) return false;
+        if (toolName === 'rag-search' || toolName === 'search-notes') {
+          return false; // zero chunks is a valid, honest retrieval result
+        }
+        return !txt;
+      }
+
+      for (var i = resumeFrom; i < steps.length; i++) {
+        var step = steps[i];
+        if (isCancelled(opts)) {
+          persist('cancelled', i, answer);
+          snapshot('cancelled', i);
+          return finish('cancelled', userText('stopped', lang),
+            { stopped: true, cancelled: true, nextStepIndex: i });
+        }
+        if (remaining() <= 0) {
+          persist('unfinished', i, answer);
+          snapshot('fallback', i);
+          return finish('unfinished', answer || fallbackText(lang),
+            { fallback: !answer, nextStepIndex: i });
+        }
+
+        // Approval gate.
+        if (step.classification.kind === 'approval' && !approved[step.id]) {
+          var preApproved = opts.approvalGranted === true
+            || (Array.isArray(opts.approvedStepIds)
+              && opts.approvedStepIds.indexOf(step.id) !== -1);
+          if (!preApproved) {
+            var approver = typeof opts.approve === 'function' ? opts.approve
+              : (typeof opts.onApprovalRequest === 'function'
+                ? opts.onApprovalRequest : null);
+            if (!approver) {
+              step.status = 'awaiting-approval';
+              persist('awaiting-approval', i, answer);
+              snapshot('approval-needed', i,
+                { needsApproval: true, category: step.classification.category });
+              return finish('awaiting-approval', userText('approval', lang),
+                { needsApproval: true, nextStepIndex: i,
+                  approvalStepId: step.id,
+                  approvalCategory: step.classification.category,
+                  approvalPrompt: { en: TEXT.approval.en, ta: TEXT.approval.ta } });
+            }
+            var granted = false;
+            try {
+              granted = await approver({
+                step: { id: step.id, label: step.label, tool: step.tool },
+                classification: step.classification,
+                category: step.classification.category,
+                goal: goal, lang: lang,
+                prompt: { en: TEXT.approval.en, ta: TEXT.approval.ta }
+              });
+            } catch (e) { granted = false; }
+            if (isCancelled(opts)) {
+              persist('cancelled', i, answer);
+              snapshot('cancelled', i);
+              return finish('cancelled', userText('stopped', lang),
+                { stopped: true, cancelled: true, nextStepIndex: i });
+            }
+            if (!granted) {
+              step.status = 'declined';
+              persist('declined', i, answer);
+              snapshot('approval-declined', i);
+              return finish('declined', userText('declined', lang),
+                { nextStepIndex: i, approvalStepId: step.id });
+            }
+          }
+          approved[step.id] = true;
+        }
+
+        step.status = 'running';
+        snapshot('step-start', i);
+        var toolToRun = step.tool;
+        // Scratch is parked: never invoked, swap to a safe alternate.
+        if (isScratchTool(toolToRun)) {
+          toolToRun = alternateToolFor(
+            Object.assign({}, step, { tool: 'brain-answer' }), tools)
+            || (typeof tools['brain-answer'] === 'function'
+              ? 'brain-answer' : null);
+          if (!toolToRun) {
+            step.status = 'failed';
+            persist('unfinished', i, answer);
+            snapshot('fallback', i);
+            return finish('unfinished', answer || fallbackText(lang),
+              { fallback: !answer, nextStepIndex: i });
+          }
+        }
+
+        try {
+          var r = await callTool(toolToRun, step, i, false);
+          var txt = absorb(step, toolToRun, r);
+          if (isEmptyResult(step, toolToRun, r, txt)) {
+            throw new Error('empty-result');
+          }
+          stepsDone++;
+          step.status = 'done';
+          if (i === steps.length - 1) planCompleted = true;
+          persist(planCompleted ? 'completed' : 'unfinished',
+            Math.min(i + 1, steps.length), answer);
+          snapshot('step-done', i);
+        } catch (e) {
+          var code = e && e.message;
+          if (code === 'cancelled' || isCancelled(opts)) {
+            step.status = 'pending';
+            persist('cancelled', i, answer);
+            snapshot('cancelled', i);
+            return finish('cancelled', userText('stopped', lang),
+              { stopped: true, cancelled: true, nextStepIndex: i });
+          }
+          if (code === 'time-cap' || remaining() <= 0) {
+            step.status = 'pending';
+            persist('unfinished', i, answer);
+            snapshot('fallback', i);
+            return finish('unfinished', answer || fallbackText(lang),
+              { fallback: !answer, nextStepIndex: i });
+          }
+          // Single capped retry with an alternate tool.
+          var alt = retriesUsed < MAX_RETRIES
+            ? alternateToolFor(Object.assign({}, step, { tool: toolToRun }),
+                tools)
+            : null;
+          var recovered = false;
+          if (alt && remaining() > 0) {
+            retriesUsed++;
+            retryTool = alt;
+            snapshot('retry', i, { retryTool: alt });
+            try {
+              var fb = await callTool(alt, step, i, true);
+              var fbTxt = absorb(step, alt, fb);
+              if (isEmptyResult(step, alt, fb, fbTxt)) {
+                throw new Error('empty-result');
+              }
+              stepsDone++;
+              step.status = 'done';
+              recovered = true;
+              if (i === steps.length - 1) planCompleted = true;
+              persist(planCompleted ? 'completed' : 'unfinished',
+                Math.min(i + 1, steps.length), answer);
+              snapshot('step-done', i, { retryTool: alt });
+            } catch (e2) {
+              if ((e2 && e2.message === 'cancelled') || isCancelled(opts)) {
+                step.status = 'pending';
+                persist('cancelled', i, answer);
+                snapshot('cancelled', i);
+                return finish('cancelled', userText('stopped', lang),
+                  { stopped: true, cancelled: true, nextStepIndex: i });
+              }
+              // fall through to honest best-effort below
+            }
+          }
+          if (!recovered) {
+            step.status = 'failed';
+            persist('unfinished', i, answer);
+            snapshot('step-failed', i);
+            var bestEffort = answer && answer !== previousText
+              ? answer : (stepOutputs.length ? answer : '');
+            return finish('unfinished',
+              bestEffort || fallbackText(lang),
+              { fallback: !bestEffort, nextStepIndex: i });
+          }
+        }
+      }
+
+      // Assemble the visible answer.
+      if (stepOutputs.length > 1
+          && (opts.assemble === 'join'
+            || stepOutputs.some(function (o) { return o.heading; }))) {
+        answer = stepOutputs.map(function (o) {
+          return (o.heading ? o.heading + ':\n' : '') + o.text;
+        }).join('\n\n');
+      } else if (stepOutputs.length) {
+        answer = String(stepOutputs[stepOutputs.length - 1].text || answer);
+      }
+      if (!answer) answer = fallbackText(lang);
+      var usedFallback = answer === fallbackText(lang)
+        || answer === TEXT.fallback.en || answer === TEXT.fallback.ta;
+
+      // Reflection: score result vs goal; one silent fix retry if weak
+      // and the shared retry budget is still unused.
+      var reflection = reflect({
+        goal: goal, answer: usedFallback ? '' : answer,
+        stepsDone: stepsDone, totalSteps: steps.length,
+        format: opts.format || opts.formatAsked,
+        chunks: chunks, requireCitation: opts.requireCitation === true,
+        expectedKeywords: opts.expectedKeywords,
+        threshold: opts.reflectionThreshold
+      });
+      snapshot('reflection', steps.length - 1,
+        { reflectionScore: reflection.score });
+      if (!reflection.ok && planCompleted && !usedFallback
+          && retriesUsed < MAX_RETRIES && remaining() > 0
+          && !isCancelled(opts)) {
+        var lastStep = steps[steps.length - 1];
+        var fixTool = alternateToolFor(lastStep, tools)
+          || (typeof tools['brain-answer'] === 'function'
+            && !isScratchTool('brain-answer') ? 'brain-answer' : null);
+        // A reflection fix must never run an approval/blocked tool.
+        if (fixTool && classifyAction(fixTool).kind !== 'safe') fixTool = null;
+        if (fixTool) {
+          retriesUsed++;
+          retryTool = fixTool;
+          snapshot('retry', steps.length - 1,
+            { retryTool: fixTool, reflectionFix: true });
+          try {
+            var fixedRaw = await callTool(fixTool,
+              Object.assign({}, lastStep, { id: 'reflection-fix' }),
+              steps.length - 1, true,
+              { reflectionFix: true, previousText: answer });
+            var fixedText = resultText(fixedRaw).trim();
+            if (fixedText) {
+              var fixedReflection = reflect({
+                goal: goal, answer: fixedText,
+                stepsDone: stepsDone, totalSteps: steps.length,
+                format: opts.format || opts.formatAsked,
+                chunks: chunks,
+                requireCitation: opts.requireCitation === true,
+                expectedKeywords: opts.expectedKeywords,
+                threshold: opts.reflectionThreshold
+              });
+              if (fixedReflection.score >= reflection.score) {
+                answer = fixedText;
+                reflection = fixedReflection;
+                if (stepOutputs.length) {
+                  stepOutputs[stepOutputs.length - 1].text =
+                    fixedText.slice(0, 2000);
+                }
+              }
+            }
+          } catch (e3) {
+            if ((e3 && e3.message === 'cancelled') || isCancelled(opts)) {
+              persist('cancelled', steps.length, answer);
+              snapshot('cancelled', steps.length - 1);
+              return finish('cancelled', userText('stopped', lang),
+                { stopped: true, cancelled: true,
+                  nextStepIndex: steps.length,
+                  reflection: reflection,
+                  reflectionScore: reflection.score });
+            }
+            // keep the best answer; no error reason
+          }
+        }
+      }
+
+      // A completed but plainly off-goal answer is replaced honestly
+      // rather than shown as if it answered the goal.
+      if (planCompleted && !usedFallback && reflection.score < 0.2) {
+        answer = fallbackText(lang);
+        usedFallback = true;
+      }
+
+      persist(planCompleted ? 'completed' : 'unfinished',
+        planCompleted ? steps.length : stepsDone, answer, reflection.score);
+      snapshot('done', steps.length - 1,
+        { reflectionScore: reflection.score });
+      return finish(planCompleted ? 'completed' : 'unfinished', answer, {
+        fallback: usedFallback,
+        nextStepIndex: planCompleted ? steps.length : stepsDone,
+        reflection: reflection, reflectionScore: reflection.score
+      });
+    }
+
+    async function resume(taskIdOrOpts, maybeOpts) {
+      var opts = (taskIdOrOpts && typeof taskIdOrOpts === 'object')
+        ? Object.assign({}, taskIdOrOpts)
+        : Object.assign({}, maybeOpts || {}, { taskId: taskIdOrOpts });
+      var history = opts.historyStore || defaultHistory;
+      if (!opts.taskId && !opts.savedState && history) {
+        var latest = history.latestUnfinished();
+        if (!latest) {
+          var lang = normLang(opts.lang || defaults.lang);
+          return { ok: false, status: 'nothing-to-resume',
+            answer: userText('nothingToResume', lang),
+            text: userText('nothingToResume', lang), lang: lang,
+            steps: [], stepsDone: 0, totalSteps: 0, nextStepIndex: 0,
+            stepOutputs: [], sources: [], retriesUsed: 0,
+            needsApproval: false, blocked: false, stopped: false,
+            cancelled: false, fallback: false, taskId: null,
+            historyId: null, localOnly: true };
+        }
+        opts.taskId = latest.id;
+      }
+      return run(opts);
+    }
+
+    return { run: run, execute: run, resume: resume,
+      history: defaultHistory, classifyAction: classifyAction,
+      createCancelToken: createCancelToken };
+  }
+
+  function executeTask(opts) {
+    return createExecutor(opts || {}).run(opts || {});
+  }
+
+  return {
+    VERSION: VERSION,
+    RULES: RULES,
+    TEXT: TEXT,
+    MAX_RETRIES: MAX_RETRIES,
+    DEFAULT_MAX_STEPS: DEFAULT_MAX_STEPS,
+    HARD_MAX_STEPS: HARD_MAX_STEPS,
+    DEFAULT_HISTORY_CAP: DEFAULT_HISTORY_CAP,
+    HISTORY_KEY: HISTORY_KEY,
+    classifyAction: classifyAction,
+    needsApproval: needsApproval,
+    isBlockedAction: isBlockedAction,
+    isScratchTool: isScratchTool,
+    alternateToolFor: alternateToolFor,
+    createCancelToken: createCancelToken,
+    createMemoryStorage: createMemoryStorage,
+    createTaskHistoryStore: createTaskHistoryStore,
+    reflect: reflect,
+    checkResult: reflect,
+    scoreResult: reflect,
+    fallbackText: fallbackText,
+    userText: userText,
+    createExecutor: createExecutor,
+    executeTask: executeTask,
+    runAgent: executeTask
+  };
+});
+
+</script>
+<script>
+/* v61 generative.js */
+/* Black Panther v61 candidate - Team D Generative module.
+ * Pure JS UMD: window.BlackPantherGenerative in browser, module.exports in Node.
+ * Request/label/plan builders ONLY: no network, no DOM, no keys, no billing,
+ * no login, no spend. The coordinator wires these to the existing chain:
+ *   1) server /api/image (Gemini, may be busy/unavailable upstream)
+ *   2) Pollinations generative fallback
+ *   3) Openverse stock photo (always labelled stock, never AI-generated)
+ *   4) animated title-card video (never labelled AI-generated video)
+ * Rules: honest AI vs fallback vs stock vs animated label in English + Tamil,
+ * no error reason in chat text, approval flag before any external
+ * share/publish, answer in the format asked.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.BlackPantherGenerative = api;
+})(typeof window !== "undefined" ? window
+   : typeof globalThis !== "undefined" ? globalThis : null,
+function () {
+  "use strict";
+
+  /* ---------------- constants ---------------- */
+
+  var STYLE_PRESETS = {
+    photo: {
+      suffix: "photorealistic, natural light, sharp focus, realistic detail",
+      negative: "cartoon, illustration, blurry, distorted hands, watermark, text"
+    },
+    illustration: {
+      suffix: "clean digital illustration, clear shapes, balanced colours, detailed",
+      negative: "photorealistic, blurry, watermark, unreadable text"
+    },
+    poster: {
+      suffix: "poster design, strong composition, clear focal point, space at the top for a title",
+      negative: "cluttered layout, blurry, watermark, unreadable small text"
+    },
+    logo: {
+      suffix: "simple flat vector logo, one clear symbol, plain solid background, works at small size",
+      negative: "photorealistic, mockup, gradient clutter, watermark, extra text"
+    }
+  };
+
+  var ASPECTS = {
+    "1:1":  { width: 1024, height: 1024, composition: "centred square composition" },
+    "16:9": { width: 1280, height: 720,  composition: "wide landscape composition" },
+    "9:16": { width: 720,  height: 1280, composition: "vertical portrait composition, subject centred" },
+    "4:3":  { width: 1152, height: 864,  composition: "balanced landscape composition" }
+  };
+
+  /* Honest labels. Stock and animated must say plainly they are NOT
+   * AI-generated, in both languages, wherever the output travels. */
+  var LABELS = {
+    "ai-generated": {
+      en: "AI-generated image",
+      ta: "AI உருவாக்கிய படம்",
+      isAiGenerated: true, isStock: false
+    },
+    "fallback-generated": {
+      en: "AI-generated image (fallback generator)",
+      ta: "மாற்று வழியில் AI உருவாக்கிய படம்",
+      isAiGenerated: true, isStock: false
+    },
+    "stock": {
+      en: "Stock photo (not AI-generated)",
+      ta: "ஸ்டாக் புகைப்படம் (AI உருவாக்கியது அல்ல)",
+      isAiGenerated: false, isStock: true
+    },
+    "animated-video": {
+      en: "Animated title video (not AI-generated video)",
+      ta: "அசைவூட்டப்பட்ட தலைப்பு வீடியோ (AI உருவாக்கிய வீடியோ அல்ல)",
+      isAiGenerated: false, isStock: false
+    },
+    "unknown": {
+      en: "Image source not confirmed",
+      ta: "படத்தின் மூலம் உறுதி செய்யப்படவில்லை",
+      isAiGenerated: false, isStock: false
+    },
+    "unavailable": {
+      en: "Image could not be created right now",
+      ta: "இப்போது படம் உருவாக்க முடியவில்லை",
+      isAiGenerated: false, isStock: false
+    }
+  };
+
+  var UI = {
+    approvalShare: {
+      en: "Approve before sharing outside the app.",
+      ta: "செயலிக்கு வெளியே பகிரும் முன் ஒப்புதல் கொடுங்கள்."
+    },
+    promptEditNote: {
+      en: "This is a new image made from the updated prompt, not a pixel edit of the old image.",
+      ta: "இது புதுப்பிக்கப்பட்ட விவரத்திலிருந்து உருவாக்கப்பட்ட புதிய படம்; பழைய படத்தின் நேரடி திருத்தம் அல்ல."
+    },
+    failure: {
+      en: "I could not create that right now. Try again, or ask for a text version instead.",
+      ta: "இப்போது அதை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது எழுத்து வடிவில் கேட்கவும்."
+    },
+    needPrompt: {
+      en: "Tell me what image you want. Example: a tiger cub in a forest.",
+      ta: "என்ன படம் வேண்டும் என்று சொல்லுங்கள். எடுத்துக்காட்டு: காட்டில் ஒரு புலிக்குட்டி."
+    }
+  };
+
+  /* ---------------- small helpers ---------------- */
+
+  function str(v) { return v == null ? "" : String(v); }
+  function clean(v) { return str(v).replace(/\s+/g, " ").trim(); }
+
+  function hashSeed(text) {
+    var h = 2166136261, s = str(text), i;
+    for (i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % 1000000000;
+  }
+
+  /* Never let a secret-looking value ride into a prompt, URL or share text. */
+  var SECRET_RE = /(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(api[_-]?key|password|otp|pin|cvv)\s*[:=]\s*\S+)/i;
+  function containsSecret(text) { return SECRET_RE.test(str(text)); }
+
+  function slugify(text, fallback) {
+    var s = clean(text).toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+    return s || fallback || "black-panther";
+  }
+
+  function detectLanguage(text) {
+    var t = str(text);
+    if (/[\u0B80-\u0BFF]/.test(t)) return "ta";
+    if (/\b(pannu|venum|kodu|sollu|ezhudhu|kadhai|kavithai|enakku|oru)\b/i.test(t)) return "tanglish";
+    return "en";
+  }
+
+  /* ---------------- style / aspect ---------------- */
+
+  function normalizeStyle(style, text) {
+    var s = clean(style).toLowerCase();
+    if (STYLE_PRESETS[s]) return s;
+    var t = str(text).toLowerCase();
+    if (/\blogo\b|லோகோ/.test(t)) return "logo";
+    if (/\bposter\b|போஸ்டர்/.test(t)) return "poster";
+    if (/\b(photo|photograph|realistic|real photo)\b|புகைப்படம்/.test(t)) return "photo";
+    if (/\b(illustration|drawing|cartoon|anime|painting|art)\b|ஓவியம்/.test(t)) return "illustration";
+    return "illustration";
+  }
+
+  function normalizeAspect(aspect, text) {
+    var a = clean(aspect).replace(/\s/g, "");
+    if (ASPECTS[a]) return a;
+    var t = str(text).toLowerCase();
+    if (/\b(9:16|portrait|vertical|phone wallpaper|wallpaper|reel|story size)\b/.test(t)) return "9:16";
+    if (/\b(16:9|landscape|horizontal|wide|youtube thumbnail|thumbnail)\b/.test(t)) return "16:9";
+    if (/\b4:3\b/.test(t)) return "4:3";
+    if (/\b(1:1|square)\b/.test(t)) return "1:1";
+    return "1:1";
+  }
+
+  function dimensionsForAspect(aspect) {
+    var d = ASPECTS[normalizeAspect(aspect)];
+    return { width: d.width, height: d.height };
+  }
+
+  /* Strip command words so the subject, not the instruction, is drawn.
+   * Tamil-script subjects are left untouched apart from command phrases. */
+  function stripCommand(text) {
+    var t = clean(text);
+    t = t.replace(/^(please\s+)?(image|photo|picture|padam|படம்)\s+(create|make|draw|generate|ready)\s+(pannu|kodu)?\s*/i, "");
+    t = t.replace(/^(create|make|draw|generate)\s+(an?\s+)?(image|photo|picture|poster|logo|illustration)\s+(of\s+)?/i, "");
+    t = t.replace(/\b(image|photo|picture)\s+(create|ready)\s+pannu\b/gi, " ");
+    t = t.replace(/\b(pannu|kodu|sollu|venum|enakku)\b/gi, " ");
+    return clean(t).replace(/^[-:,.\s]+|[-:,\s]+$/g, "");
+  }
+
+  /* ---------------- prompt improver ---------------- */
+
+  function improvePrompt(input, opts) {
+    opts = opts || {};
+    var raw = clean(input);
+    if (!raw || containsSecret(raw)) {
+      return { ok: false, prompt: "", original: raw, style: null, aspect: null,
+               width: 0, height: 0, negativePrompt: "",
+               chatText: { en: UI.needPrompt.en, ta: UI.needPrompt.ta } };
+    }
+    var style = normalizeStyle(opts.style, raw);
+    var aspect = normalizeAspect(opts.aspect, raw);
+    var dim = dimensionsForAspect(aspect);
+    var subject = stripCommand(raw) || raw;
+    /* Do not repeat a style word the user already gave as the whole subject. */
+    var parts = [subject, STYLE_PRESETS[style].suffix, ASPECTS[aspect].composition];
+    if (style === "poster" && !/["“][^"”]+["”]/.test(subject))
+      parts.push("no text, leave the title space empty");
+    if (style === "logo" && !/["“][^"”]+["”]/.test(subject))
+      parts.push("no letters unless asked");
+    var prompt = parts.join(", ").slice(0, 1000);
+    return {
+      ok: true,
+      prompt: prompt,
+      original: raw,
+      subject: subject,
+      style: style,
+      aspect: aspect,
+      width: dim.width,
+      height: dim.height,
+      negativePrompt: STYLE_PRESETS[style].negative,
+      seed: (opts.seed != null && isFinite(Number(opts.seed)))
+        ? Math.abs(Math.round(Number(opts.seed))) : hashSeed(prompt),
+      language: detectLanguage(raw)
+    };
+  }
+
+  /* ---------------- image request chain ---------------- */
+
+  /* Pollinations fallback URL shape (existing v56 chain):
+   * https://image.pollinations.ai/prompt/<encoded>?width=W&height=H&nologo=true
+   * No model parameter is claimed here: the service may serve a different
+   * model than requested, so the honest label is "fallback generator". */
+  function pollinationsUrl(prompt, width, height, seed) {
+    var w = Math.min(2048, Math.max(64, Math.round(Number(width)) || 1024));
+    var h = Math.min(2048, Math.max(64, Math.round(Number(height)) || 1024));
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(clean(prompt)) +
+      "?width=" + w + "&height=" + h + "&nologo=true";
+    if (seed != null && isFinite(Number(seed))) url += "&seed=" + Math.abs(Math.round(Number(seed)));
+    return url;
+  }
+
+  function validatePollinationsUrl(url) {
+    var u = str(url);
+    var m = u.match(/^https:\/\/image\.pollinations\.ai\/prompt\/([^?#]+)\?([^#]+)$/);
+    if (!m) return { ok: false, reason: "shape" };
+    var q = {};
+    m[2].split("&").forEach(function (pair) {
+      var i = pair.indexOf("=");
+      if (i > 0) q[pair.slice(0, i)] = pair.slice(i + 1);
+    });
+    var ok = !!m[1] && /^\d+$/.test(q.width || "") && /^\d+$/.test(q.height || "") &&
+      q.nologo === "true" && !containsSecret(u);
+    return { ok: ok, width: Number(q.width) || 0, height: Number(q.height) || 0,
+             hasSeed: /^\d+$/.test(q.seed || ""), model: q.model || null };
+  }
+
+  function buildImageRequest(input, opts) {
+    opts = opts || {};
+    var imp = improvePrompt(input, opts);
+    if (!imp.ok) return { ok: false, chatText: imp.chatText, steps: [] };
+    return {
+      ok: true,
+      prompt: imp.prompt, original: imp.original, subject: imp.subject,
+      style: imp.style, aspect: imp.aspect,
+      width: imp.width, height: imp.height,
+      negativePrompt: imp.negativePrompt, seed: imp.seed,
+      /* Ordered chain for the coordinator; each step names the honest
+       * label kind its result MUST carry if it succeeds. */
+      steps: [
+        { order: 1, type: "server-image", method: "POST", path: "/api/image",
+          body: { prompt: imp.prompt, width: imp.width, height: imp.height },
+          labelKind: "ai-generated", external: true, approvalRequired: false },
+        { order: 2, type: "fallback-image", method: "GET",
+          url: pollinationsUrl(imp.prompt, imp.width, imp.height, imp.seed),
+          labelKind: "fallback-generated", external: true, approvalRequired: false },
+        { order: 3, type: "stock-image", method: "GET",
+          url: "https://api.openverse.org/v1/images/?q=" +
+            encodeURIComponent(imp.subject) + "&page_size=5&license_type=all",
+          labelKind: "stock", external: true, approvalRequired: false },
+        { order: 4, type: "prompt-only", labelKind: "unavailable",
+          retry: true, external: false, approvalRequired: false }
+      ],
+      failureText: { en: UI.failure.en, ta: UI.failure.ta }
+    };
+  }
+
+  /* ---------------- edit / variation / regenerate ---------------- */
+
+  function buildEditRequest(opts) {
+    opts = opts || {};
+    var mode = ["edit", "variation", "regenerate"].indexOf(opts.mode) !== -1
+      ? opts.mode : "variation";
+    var base = clean(opts.originalPrompt || opts.prompt || "");
+    var instruction = clean(opts.instruction || opts.change || "");
+    if (!base || containsSecret(base) || containsSecret(instruction)) {
+      return { ok: false, mode: mode, chatText: { en: UI.needPrompt.en, ta: UI.needPrompt.ta } };
+    }
+    if (mode === "edit" && !instruction) {
+      return { ok: false, mode: mode,
+        chatText: { en: "Tell me what to change in the image.",
+                    ta: "படத்தில் என்ன மாற்ற வேண்டும் என்று சொல்லுங்கள்." } };
+    }
+    var baseSeed = (opts.seed != null && isFinite(Number(opts.seed)))
+      ? Math.abs(Math.round(Number(opts.seed))) : hashSeed(base);
+    var subject = base;
+    var preserve = [], change = [];
+    if (mode === "edit") {
+      subject = base + ", with this change: " + instruction +
+        ", keep everything else the same";
+      preserve = ["subject", "style", "composition"];
+      change = [instruction];
+    } else if (mode === "variation") {
+      subject = base + ", a fresh variation with a different pose, angle and background detail";
+      preserve = ["subject", "style"];
+      change = ["pose", "angle", "background detail"];
+    } else {
+      preserve = ["subject", "style", "composition"];
+      change = ["new random seed only"];
+    }
+    var imp = improvePrompt(subject, { style: opts.style, aspect: opts.aspect });
+    /* Regenerate/variation/edit must differ from the previous image. */
+    var seed = (baseSeed + 1 + hashSeed(mode + "|" + instruction)) % 1000000000;
+    if (seed === baseSeed) seed = baseSeed + 1;
+    var req = buildImageRequest(subject, { style: opts.style, aspect: opts.aspect, seed: seed });
+    req.mode = mode;
+    req.basePrompt = base;
+    req.instruction = instruction;
+    req.baseSeed = baseSeed;
+    req.seed = seed;
+    req.preserve = preserve;
+    req.change = change;
+    /* Honest capability: without a source-image edit endpoint this is a
+     * prompt-based new image, and the UI must say so (EN + TA). */
+    req.capability = "prompt-based";
+    req.requiresSourceImage = false;
+    req.note = { en: UI.promptEditNote.en, ta: UI.promptEditNote.ta };
+    req.style = imp.style; req.aspect = imp.aspect;
+    return req;
+  }
+
+  /* ---------------- honest label classifier ---------------- */
+
+  function classifyLabel(result) {
+    var r = result || {};
+    var kind = clean(r.kind || r.labelKind || "").toLowerCase();
+    var source = clean(r.source || r.model || "").toLowerCase();
+    var url = str(r.src || r.url || "");
+    var text = str(r.text || r.label || "");
+    var mapped = null;
+    if (kind === "ai" || kind === "ai-generated" || source === "ai" ||
+        /\/api\/image/.test(url)) mapped = "ai-generated";
+    else if (kind === "generative-fallback" || kind === "fallback-generated" ||
+             /pollinations/.test(source) || /image\.pollinations\.ai/.test(url))
+      mapped = "fallback-generated";
+    else if (kind === "stock" || source === "stock" ||
+             /openverse/i.test(source) || /openverse/i.test(url) ||
+             /openverse/i.test(text)) mapped = "stock";
+    else if (kind === "animated-video" || kind === "video-animated" ||
+             kind === "animated" || /animated title/i.test(text))
+      mapped = "animated-video";
+    else if (kind === "prompt-only" || kind === "unavailable") mapped = "unavailable";
+    else if (LABELS[kind]) mapped = kind;
+    else mapped = "unknown";
+    var L = LABELS[mapped];
+    return {
+      kind: mapped,
+      label: { en: L.en, ta: L.ta },
+      labelEn: L.en, labelTa: L.ta,
+      isAiGenerated: L.isAiGenerated, isStock: L.isStock,
+      attribution: r.attribution || null
+    };
+  }
+
+  /* Prepend the honest label (chosen language first, other language kept)
+   * and strip any false "AI-generated" claim from stock/animated text. */
+  function applyHonestLabel(text, result, lang) {
+    var c = classifyLabel(result);
+    var body = str(text).trim();
+    if (!c.isAiGenerated) {
+      body = body.replace(/AI[-\s]?generated( image| video)?/gi, "image")
+                 .replace(/AI image create panniten!?/gi, "Image ready.")
+                 .replace(/AI உருவாக்கிய (படம்|வீடியோ)/g, "படம்");
+    }
+    var first = lang === "ta" ? c.labelTa : c.labelEn;
+    var second = lang === "ta" ? c.labelEn : c.labelTa;
+    var head = first + " · " + second;
+    if (body.indexOf(c.labelEn) !== -1 || body.indexOf(c.labelTa) !== -1)
+      return body;
+    return body ? head + "\n" + body : head;
+  }
+
+  function failureText() { return { en: UI.failure.en, ta: UI.failure.ta }; }
+
+  /* ---------------- download / share payload ---------------- */
+
+  function extFor(src, mime) {
+    var m = clean(mime).toLowerCase();
+    if (/png/.test(m)) return "png";
+    if (/jpe?g/.test(m)) return "jpg";
+    if (/webp/.test(m)) return "webp";
+    if (/webm/.test(m)) return "webm";
+    if (/mp4/.test(m)) return "mp4";
+    if (/pdf/.test(m)) return "pdf";
+    var u = str(src).split("?")[0].match(/\.(png|jpe?g|webp|webm|mp4|pdf|txt|md)$/i);
+    if (u) return u[1].toLowerCase().replace("jpeg", "jpg");
+    if (/^data:image\/png/.test(str(src))) return "png";
+    if (/^data:image\/jpe?g/.test(str(src))) return "jpg";
+    return "png";
+  }
+
+  function buildDownloadSharePayload(opts) {
+    opts = opts || {};
+    var action = ["download", "share", "publish"].indexOf(opts.action) !== -1
+      ? opts.action : "download";
+    var src = str(opts.src || opts.url || "");
+    var title = clean(opts.title || opts.prompt || "Black Panther image");
+    var label = classifyLabel(opts.result || opts);
+    var safeUrl = /^https:\/\//.test(src) && !containsSecret(src) ? src : "";
+    var isData = /^data:(image|video|application\/pdf)[\/;]/.test(src);
+    var filename = slugify(opts.filename || title, "black-panther") +
+      "." + extFor(src, opts.mimeType);
+    var external = action !== "download";
+    var approved = opts.approved === true;
+    /* The honest label travels with the share text so a stock photo or
+     * animated video can never be forwarded as AI-generated. */
+    var shareText = label.labelEn + " · " + label.labelTa +
+      (title ? "\n" + title : "") +
+      (label.attribution && label.attribution.creator
+        ? "\n" + clean(label.attribution.creator) : "");
+    return {
+      ok: !!(safeUrl || isData),
+      action: action,
+      filename: filename,
+      mimeType: clean(opts.mimeType) || null,
+      labelKind: label.kind,
+      label: label.label,
+      /* Download to the user's own device needs no external approval;
+       * share/publish always does, and cannot proceed without it. */
+      approvalRequired: external,
+      approved: approved,
+      canProceed: (safeUrl || isData) && (!external || approved),
+      approvalText: external ? { en: UI.approvalShare.en, ta: UI.approvalShare.ta } : null,
+      download: { href: safeUrl || (isData ? src : ""), filename: filename },
+      share: {
+        title: title,
+        text: shareText,
+        url: safeUrl || null,
+        needsFile: !safeUrl && isData
+      }
+    };
+  }
+
+  /* ---------------- text / doc / code quality builder ---------------- */
+
+  function detectFormat(text, given) {
+    var g = clean(given).toLowerCase();
+    var known = ["table", "list", "points", "essay", "letter", "code", "json",
+                 "paragraph", "short", "quiz", "notes", "slides", "steps"];
+    if (known.indexOf(g) !== -1) return g;
+    var t = str(text).toLowerCase();
+    if (/\btable\b|அட்டவணை/.test(t)) return "table";
+    if (/\bjson\b/.test(t)) return "json";
+    if (/\b(letter|kaditham)\b|கடிதம்/.test(t)) return "letter";
+    if (/\b(essay|katturai)\b|கட்டுரை/.test(t)) return "essay";
+    if (/\b(quiz|mcq|questions?)\b/.test(t) && /\b(ready|create|make|kodu|pannu|with answers?)\b/.test(t)) return "quiz";
+    if (/\b(points|bullet|list)\b/.test(t)) return "points";
+    if (/\b(step[-\s]?by[-\s]?step|steps)\b/.test(t)) return "steps";
+    if (/\b(short|brief|one line|2 lines?|3 lines?)\b/.test(t)) return "short";
+    if (/\b(slides?|ppt|presentation)\b/.test(t)) return "slides";
+    if (/\b(notes)\b/.test(t)) return "notes";
+    if (/\b(paragraph)\b/.test(t)) return "paragraph";
+    return "natural";
+  }
+
+  function detectKind(text, given) {
+    var g = clean(given).toLowerCase();
+    if (["text", "doc", "code", "notes", "quiz", "story", "essay", "poem", "script"]
+        .indexOf(g) !== -1) return g;
+    var t = str(text).toLowerCase();
+    if (/\b(code|coding|python|javascript|java|html|css|sql|function|bug|program)\b/.test(t)) return "code";
+    if (/\b(quiz|mcq)\b/.test(t)) return "quiz";
+    if (/\bnotes\b/.test(t)) return "notes";
+    if (/\b(pdf|word|excel|ppt|document|doc)\b/.test(t)) return "doc";
+    if (/\b(story|kadhai)\b/.test(t)) return "story";
+    if (/\b(essay|katturai)\b/.test(t)) return "essay";
+    if (/\b(poem|kavithai)\b/.test(t)) return "poem";
+    if (/\b(script|dialogue)\b/.test(t)) return "script";
+    return "text";
+  }
+
+  function buildTextRequest(opts) {
+    opts = opts || {};
+    var request = clean(opts.request || opts.text || opts.topic || "");
+    if (!request || containsSecret(request)) {
+      return { ok: false, chatText: { en: UI.failure.en, ta: UI.failure.ta } };
+    }
+    var kind = detectKind(request, opts.kind);
+    var format = detectFormat(request, opts.format);
+    if (kind === "code" && format === "natural") format = "code";
+    var language = clean(opts.language).toLowerCase() || detectLanguage(request);
+    var length = clean(opts.length) ||
+      ((request.match(/\b(\d+)\s*(words?|lines?|marks?|questions?|slides?)\b/i) || [])[0] || "");
+    var rules = [
+      "Answer the exact request once only; never repeat the same answer.",
+      "Follow the format asked exactly; if no format was asked, answer naturally and keep simple requests short.",
+      "Reply in the same language style as the request (English, Tamil script, or Tanglish).",
+      "Do not introduce yourself unless asked who you are.",
+      "Never invent facts, names, numbers or dates; if unsure, say so plainly.",
+      "Never include passwords, OTPs, keys or private data."
+    ];
+    if (kind === "code") rules.push(
+      "Give complete runnable code in one code block, then a brief explanation and one small test/example. No placeholder or dummy code.");
+    if (kind === "doc" || kind === "notes") rules.push(
+      "Use a clear title and headings, cover every point asked, and keep it ready to save as a document.");
+    if (kind === "quiz") rules.push(
+      "Number every question, give options where asked, and put the answer key at the end unless told not to.");
+    if (format === "table") rules.push("Use a real markdown table with a header row.");
+    if (format === "json") rules.push("Return valid JSON only, with no text outside it.");
+    if (length) rules.push("Keep to the length asked: " + length + ".");
+    var prompt = rules.join("\n") +
+      "\nKind: " + kind + ". Format: " + format + ". Language: " + language + "." +
+      (opts.audience ? "\nAudience: " + clean(opts.audience) + "." : "") +
+      "\nRequest: " + request;
+    return {
+      ok: true, kind: kind, format: format, language: language,
+      length: length || null, request: request,
+      systemRules: rules, prompt: prompt,
+      approvalRequired: false, external: false,
+      outputSpec: { kind: kind, format: format, language: language,
+                    length: length || null }
+    };
+  }
+
+  /* ---------------- multi-output plan for agent planner ---------------- */
+
+  function buildMultiOutputPlan(opts) {
+    opts = opts || {};
+    var request = clean(opts.request || opts.text || "");
+    var topic = clean(opts.topic) ||
+      stripCommand(request.replace(/\b(notes|quiz|image|doc|document|pdf|ready|create|make|pannu|kodu|and|with)\b/gi, " ")) ||
+      "Black Panther";
+    var wanted = Array.isArray(opts.outputs) && opts.outputs.length
+      ? opts.outputs.map(function (o) { return clean(o).toLowerCase(); })
+      : null;
+    if (!wanted) {
+      var t = request.toLowerCase();
+      wanted = [];
+      if (/\bnotes?\b/.test(t)) wanted.push("notes");
+      if (/\b(quiz|mcq|questions?)\b/.test(t)) wanted.push("quiz");
+      if (/\b(image|photo|picture|poster|logo)\b/.test(t)) wanted.push("image");
+      if (/\b(doc|document|pdf|word)\b/.test(t)) wanted.push("doc");
+      if (!wanted.length) wanted = ["notes", "quiz", "image", "doc"];
+    }
+    var steps = [], order = 0;
+    function add(step) { step.order = ++order; steps.push(step); return step; }
+    var hasNotes = wanted.indexOf("notes") !== -1;
+    if (hasNotes) add({
+      id: "notes", type: "notes", tool: "generative-text", parallelGroup: "content",
+      dependsOn: [], approvalRequired: false, external: false,
+      request: buildTextRequest({ request: "Exam notes on " + topic, kind: "notes" }),
+      label: { en: "Notes", ta: "குறிப்புகள்" }
+    });
+    if (wanted.indexOf("quiz") !== -1) add({
+      id: "quiz", type: "quiz", tool: "generative-text", parallelGroup: "content",
+      dependsOn: hasNotes ? ["notes"] : [], approvalRequired: false, external: false,
+      request: buildTextRequest({ request: "Quiz with answer key on " + topic, kind: "quiz" }),
+      label: { en: "Quiz", ta: "வினாடி வினா" }
+    });
+    if (wanted.indexOf("image") !== -1) add({
+      id: "image", type: "image", tool: "generative-image", parallelGroup: "media",
+      dependsOn: [], approvalRequired: false, external: true,
+      request: buildImageRequest(topic, { style: opts.style, aspect: opts.aspect }),
+      label: { en: "Image", ta: "படம்" }
+    });
+    if (wanted.indexOf("doc") !== -1) add({
+      id: "doc", type: "doc", tool: "generative-doc", parallelGroup: "assemble",
+      dependsOn: steps.filter(function (s) { return s.id !== "image"; })
+                      .map(function (s) { return s.id; }),
+      approvalRequired: false, external: false,
+      request: buildTextRequest({ request: "Document on " + topic, kind: "doc" }),
+      label: { en: "Document", ta: "ஆவணம்" }
+    });
+    /* Final gate: nothing leaves the app without the user's approval. */
+    add({
+      id: "review-share", type: "approval", tool: "approval-gate",
+      parallelGroup: "assemble",
+      dependsOn: steps.map(function (s) { return s.id; }),
+      approvalRequired: true, external: true,
+      label: { en: "Review and approve before sharing",
+               ta: "பகிரும் முன் சரிபார்த்து ஒப்புதல் கொடுங்கள்" }
+    });
+    return {
+      ok: true, topic: topic, outputs: wanted.slice(), steps: steps,
+      approvalRequiredBeforeShare: true,
+      failureText: { en: UI.failure.en, ta: UI.failure.ta }
+    };
+  }
+
+  return {
+    VERSION: "v61-generative-1",
+    STYLE_PRESETS: STYLE_PRESETS,
+    ASPECTS: ASPECTS,
+    LABELS: LABELS,
+    UI: UI,
+    improvePrompt: improvePrompt,
+    normalizeStyle: normalizeStyle,
+    normalizeAspect: normalizeAspect,
+    dimensionsForAspect: dimensionsForAspect,
+    buildImageRequest: buildImageRequest,
+    buildEditRequest: buildEditRequest,
+    pollinationsUrl: pollinationsUrl,
+    validatePollinationsUrl: validatePollinationsUrl,
+    classifyLabel: classifyLabel,
+    applyHonestLabel: applyHonestLabel,
+    buildDownloadSharePayload: buildDownloadSharePayload,
+    buildTextRequest: buildTextRequest,
+    buildMultiOutputPlan: buildMultiOutputPlan,
+    detectFormat: detectFormat,
+    detectKind: detectKind,
+    detectLanguage: detectLanguage,
+    containsSecret: containsSecret,
+    failureText: failureText,
+    hashSeed: hashSeed
+  };
+});
+
+</script>
+<script>
+/* v61 glue amber */
+/* Black Panther v61 amber merge glue.
+   Fixes vs v61 candidate: chat (liveTool) triggers runGoal for agent
+   tasks, approval callback -> BpAgentUI sheet, RAG retrieve hook,
+   weather/current tool key, generative image renderer via
+   __pendingImage + download/share bar, amber retheme (CSS in merge),
+   wordmark preserved (only version chip text changes).
+   Brain+RAG main, scratch parked. No login, no brain toggle,
+   no error reason in chat. */
+(function () {
+  'use strict';
+  var P = window.BlackPantherPlanner, E = window.BlackPantherAgentExecutor,
+      G = window.BlackPantherGenerative, UI = window.BpAgentUI;
+  if (!P || !E) return;
+
+  function brain(prompt) {
+    return fetch('https://arivu-ai-brain.vercel.app/api/brain', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt })
+    }).then(function (r) { if (!r.ok) throw new Error('busy'); return r.json(); })
+      .then(function (d) { if (!d.text) throw new Error('busy'); return d.text.trim(); });
+  }
+
+  function imageTool(input) {
+    var req = G ? G.buildImageRequest(input) : null;
+    var prompt = req && req.prompt ? req.prompt : input;
+    var w = req && req.width ? req.width : 1024, h = req && req.height ? req.height : 1024;
+    window.__lastImagePrompt = prompt;
+    function finish(image, labelKind, text) {
+      window.__pendingImage = image;
+      window.__pendingImageLabel = labelKind;
+      var payload = G && G.buildDownloadSharePayload
+        ? G.buildDownloadSharePayload({ image: image, prompt: prompt, labelKind: labelKind }) : null;
+      return { image: image, labelKind: labelKind, text: text, payload: payload };
+    }
+    function pollinations(attempt) {
+      var seed = (req && req.seed ? req.seed : 61) + attempt * 7;
+      var url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
+        '?width=' + w + '&height=' + h + '&nologo=true&seed=' + seed;
+      return fetch(url).then(function (r) {
+        var ct = r.headers.get('content-type') || '';
+        if (r.status === 402 && attempt < 2) {
+          return new Promise(function (res) { setTimeout(res, 20000); })
+            .then(function () { return pollinations(attempt + 1); });
+        }
+        if (!r.ok || ct.indexOf('image') !== 0) throw new Error('busy');
+        return r.blob();
+      }).then(function (b) {
+        return new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            res(finish(fr.result, 'fallback-generated',
+              'Image ready. Fallback generator · மாற்று உருவாக்கி'));
+          };
+          fr.readAsDataURL(b);
+        });
+      });
+    }
+    return fetch('https://arivu-ai-brain.vercel.app/api/image', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt, width: w, height: h })
+    }).then(function (r) { if (!r.ok) throw new Error('busy'); return r.json(); })
+      .then(function (d) {
+        if (!d.image) throw new Error('busy');
+        return finish(d.image, 'ai-generated',
+          'Image ready. AI-generated · AI உருவாக்கியது');
+      }).catch(function () { return pollinations(0); });
+  }
+
+  function ragTool(ctx) {
+    var q = ctx.input || ctx.goal;
+    if (window.ArivuRagPack && ArivuRagPack.retrieve) {
+      return Promise.resolve(ArivuRagPack.retrieve(q)).then(function (hits) {
+        if (hits && hits.length) {
+          return hits.map(function (x) { return x.answer || x.text || ''; })
+            .filter(Boolean).join('\n');
+        }
+        return brain(q);
+      }).catch(function () { return brain(q); });
+    }
+    return brain(q);
+  }
+
+  function searchTool(ctx) {
+    var q = ctx.input || ctx.goal;
+    if (window.ArivuSearch && ArivuSearch.search) {
+      return Promise.resolve(ArivuSearch.search(q)).then(function (r) {
+        return (r && r.text) ? r.text : brain(q);
+      }).catch(function () { return brain(q); });
+    }
+    return brain(q);
+  }
+
+  var tools = {
+    'brain-answer': function (ctx) { return brain(ctx.input || ctx.goal); },
+    'coding-answer': function (ctx) {
+      return brain('Write correct runnable code with a short test. Request: ' + (ctx.input || ctx.goal));
+    },
+    'document-maker': function (ctx) {
+      var prev = ctx.previousText ? ('\nUse this material:\n' + ctx.previousText) : '';
+      return brain('Create the document content exactly in the format asked. Request: ' +
+        (ctx.input || ctx.goal) + prev);
+    },
+    'pdf-summary': function (ctx) {
+      var prev = ctx.previousText ? ('\nMaterial:\n' + ctx.previousText) : '';
+      return brain('Summarise clearly with key points. Request: ' + (ctx.input || ctx.goal) + prev);
+    },
+    'rag-search': ragTool,
+    'image': function (ctx) { return imageTool(ctx.input || ctx.goal); },
+    'class-recording': function () {
+      return 'Open Tools → Class Recording to record. · கருவிகளில் வகுப்பு பதிவைத் திறக்கவும்.';
+    },
+    'weather/current': searchTool,
+    'weather': searchTool,
+    'current': searchTool,
+    'search': searchTool
+  };
+
+  var cancelToken = null, lastTaskId = null, lastGoal = '';
+
+  function renderProgress(goal, ev) {
+    if (!UI || !UI.render || !ev) return;
+    var steps = (ev.steps || []).map(function (s) {
+      return { title: s.label || s.tool,
+        state: s.status === 'running' ? 'doing'
+          : s.status === 'done' ? 'done'
+          : s.status === 'failed' ? 'failed'
+          : s.status === 'skipped' ? 'skipped' : 'pending' };
+    });
+    UI.render({ title: goal, steps: steps,
+      status: ev.type === 'done' ? 'finished'
+        : ev.type === 'cancelled' ? 'cancelled' : 'running' });
+  }
+
+  function defaultApprove(info) {
+    var detail = (info && (info.detail || info.label || info.stepLabel)) ||
+      'This step sends or changes something outside Black Panther.';
+    if (UI && UI.askApproval) return UI.askApproval(String(detail));
+    return Promise.resolve(false);
+  }
+
+  function runGoal(text, opts) {
+    opts = opts || {};
+    var plan = P.planGoal(text, { userName: opts.userName || '' });
+    if (plan.blocked) {
+      return Promise.resolve({ blocked: true,
+        answer: plan.blockedText || 'I cannot do that step. · அந்தப் படியைச் செய்ய முடியாது.' });
+    }
+    if (plan.clarify) {
+      return Promise.resolve({ clarify: plan.clarify, answer: plan.clarify.question });
+    }
+    lastGoal = text;
+    cancelToken = E.createCancelToken ? E.createCancelToken() : { cancelled: false };
+    var exec = E.createExecutor({ tools: tools, storage: window.localStorage });
+    if (UI && UI.open) UI.open();
+    renderProgress(text, { type: 'start', steps: (plan.steps || []).map(function (s) {
+      return { label: s.labelEn || s.intent || s.tool, status: 'pending' };
+    }) });
+    return exec.run({ plan: plan, goal: text, cancelToken: cancelToken,
+      approve: opts.approve || defaultApprove,
+      onProgress: function (ev) {
+        renderProgress(text, ev);
+        if (opts.onProgress) opts.onProgress(ev);
+      } })
+      .then(function (r) { lastTaskId = r.taskId || r.historyId || lastTaskId; return r; });
+  }
+
+  function isAgentTask(text, plan) {
+    if (!plan) return false;
+    if (plan.blocked || plan.clarify) return true;
+    var steps = plan.steps || [];
+    if (steps.length >= 2) return true;
+    if (steps.length === 1 && steps[0].tool === 'image') return true;
+    return false;
+  }
+
+  window.BlackPantherAgent61 = { version: 'v61', planGoal: P.planGoal,
+    runGoal: runGoal, isAgentTask: isAgentTask,
+    cancel: function () {
+      if (cancelToken) cancelToken.cancelled = true;
+      if (window.ArivuAgentCancel) ArivuAgentCancel();
+    },
+    imageTool: imageTool, tools: tools };
+
+  if (UI && UI.setCallbacks) {
+    UI.setCallbacks({
+      onCancel: function () { window.BlackPantherAgent61.cancel(); },
+      onResume: function () { if (lastGoal) runGoal(lastGoal); },
+      onClearHistory: function () {
+        try { window.localStorage.removeItem('bp-agent-history-v61'); } catch (e) {}
+      }
+    });
+  }
+
+  /* Chat trigger: wrap liveTool (send-tap safe, same hook as RAG pack).
+     Single-step normal questions keep the existing brain/RAG route;
+     multi-step, image, approval and blocked tasks run the agent. */
+  if (typeof liveTool === 'function' && !window.__bpAgent61Hook) {
+    window.__bpAgent61Hook = true;
+    var origLiveTool = liveTool;
+    liveTool = async function (text) {
+      var t = String(text || '');
+      var danger = false;
+      try {
+        danger = !!(window.ArivuEmotion && ArivuEmotion.selfHarmCheck &&
+          ArivuEmotion.selfHarmCheck(t).risk);
+      } catch (e) {}
+      if (!danger && t.trim()) {
+        var plan = null;
+        try { plan = P.planGoal(t, {}); } catch (e) { plan = null; }
+        if (plan && isAgentTask(t, plan)) {
+          window.__pendingImage = null;
+          var r = await runGoal(t);
+          if (r && (r.answer || r.text)) return r.answer || r.text;
+          return 'Konjam wait pannu da, thirumba kelu.';
+        }
+      }
+      return origLiveTool(text);
+    };
+  }
+
+  /* Wordmark preserved: change only the version chip text. */
+  function relabel() {
+    var v = document.querySelector('#modelName .bp-version');
+    if (v) { v.textContent = 'v61'; }
+    var label = document.querySelector('.bp-label');
+    if (label) label.textContent = label.textContent.replace(/v60\b/, 'v61');
+    document.title = 'BLACK PANTHER';
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', relabel);
+  } else relabel();
+  setTimeout(relabel, 300);
+})();
+
+</script>
+<!-- BP v61 AGENTIC+GENERATIVE AMBER MERGE END -->
 </body>
 </html>
