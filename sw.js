@@ -16,7 +16,7 @@
  */
 "use strict";
 
-var CACHE = "arivu-v65";
+var CACHE = "arivu-v65.1";
 var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg", "./rag-pack-v60/manifest.json"];
 var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg", "rag-pack-v60/manifest.json"];
 
