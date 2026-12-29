@@ -1075,7 +1075,7 @@ body.bp-theme #send {
 <div id="main">
   <div id="topbar">
     <button id="menuBtn" type="button" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div id="modelName">BLACK PANTHER <span>v61 ▾</span></div>
+    <div id="modelName">BLACK PANTHER <span>v62 ▾</span></div>
     <button id="knowledgeBtn" type="button" title="Knowledge — en notes" aria-label="Knowledge, en notes open pannu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 </button>
@@ -30481,5 +30481,824 @@ function () {
 
 </script>
 <!-- BP v61 AGENTIC+GENERATIVE AMBER MERGE END -->
+<style>/*v62 expert panel*/
+/* Black Panther v62 — Team B: MoE-style expert panel (amber, matches v61)
+   Panel-only explanation. Nothing here styles a chat footer, and nothing
+   adds a card to the home screen. All touch targets >= 44px; fits 360px. */
+:root{
+  --bp-amber:#f5b301; --bp-amber-soft:#ffd54d; --bp-amber-deep:#2b2100;
+  --bp-bg:#171717; --bp-surface:#212121; --bp-surface-2:#2a2a2a;
+  --bp-border:#424242; --bp-text:#ececec; --bp-muted:#b8b8b8;
+}
+.bp-expert-trigger{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;
+  padding:10px 14px;border-radius:999px;border:1px solid var(--bp-border);
+  background:var(--bp-surface-2);color:var(--bp-text);font:inherit;font-size:14px;cursor:pointer}
+.bp-expert-trigger svg{width:18px;height:18px;flex:none;color:var(--bp-amber)}
+.bp-expert-trigger:hover{border-color:var(--bp-amber)}
+.bp-expert-trigger:focus-visible,.bp-expert-panel button:focus-visible{
+  outline:2px solid var(--bp-amber-soft);outline-offset:2px}
+
+.bp-expert-backdrop{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.65);
+  display:none;align-items:flex-end;justify-content:center;padding:12px}
+.bp-expert-backdrop.open{display:flex}
+.bp-expert-panel{box-sizing:border-box;width:min(430px,100%);max-height:min(88dvh,720px);
+  overflow-y:auto;background:var(--bp-bg);color:var(--bp-text);
+  border:1px solid var(--bp-border);border-radius:18px;padding:18px;
+  font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bp-expert-panel *{box-sizing:border-box}
+.bp-expert-head{display:flex;align-items:flex-start;gap:10px}
+.bp-expert-head h2{font-size:19px;line-height:1.3;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.bp-expert-close{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;
+  border-radius:12px;border:1px solid var(--bp-border);background:var(--bp-surface-2);
+  color:var(--bp-text);cursor:pointer;display:grid;place-items:center}
+.bp-expert-close svg{width:18px;height:18px}
+.bp-expert-honest{margin:12px 0;padding:11px 12px;border-radius:12px;line-height:1.55;font-size:13px;
+  background:var(--bp-amber-deep);border:1px solid var(--bp-amber);color:var(--bp-amber-soft)}
+.bp-expert-lang{display:flex;gap:8px;margin:0 0 14px}
+.bp-expert-lang button{flex:1;min-height:44px;min-width:44px;padding:10px 12px;border-radius:999px;
+  border:1px solid var(--bp-border);background:var(--bp-surface-2);color:var(--bp-text);
+  font:inherit;font-size:14px;cursor:pointer}
+.bp-expert-lang button[aria-pressed="true"]{background:var(--bp-amber-deep);
+  border-color:var(--bp-amber);color:var(--bp-amber-soft);font-weight:650}
+.bp-expert-row{padding:13px 0;border-top:1px solid #333}
+.bp-expert-row:first-of-type{border-top:0}
+.bp-expert-row-top{display:flex;align-items:baseline;gap:10px}
+.bp-expert-rank{flex:none;min-width:44px;min-height:28px;display:inline-grid;place-items:center;
+  padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--bp-surface-2);border:1px solid var(--bp-border);color:var(--bp-muted)}
+.bp-expert-row.is-top .bp-expert-rank{background:var(--bp-amber);border-color:var(--bp-amber);color:#171717}
+.bp-expert-name{flex:1;min-width:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.bp-expert-pct{flex:none;font-size:16px;font-weight:700;color:var(--bp-amber-soft)}
+.bp-expert-bar{height:8px;border-radius:999px;background:#333;margin:10px 0 8px;overflow:hidden}
+.bp-expert-bar>span{display:block;height:100%;border-radius:999px;background:var(--bp-amber)}
+.bp-expert-row:not(.is-top) .bp-expert-bar>span{background:#8a6d1f}
+.bp-expert-meta{font-size:13px;color:var(--bp-muted);line-height:1.55;overflow-wrap:anywhere}
+.bp-expert-why{margin-top:6px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.bp-expert-empty{padding:18px 0 8px;color:var(--bp-muted);line-height:1.6;font-size:14px}
+.bp-expert-foot{margin-top:14px;padding-top:12px;border-top:1px solid #333;
+  font-size:12.5px;line-height:1.55;color:var(--bp-muted)}
+@media (min-width:560px){.bp-expert-backdrop{align-items:center}}
+@media (max-width:380px){
+  .bp-expert-backdrop{padding:8px}
+  .bp-expert-panel{padding:15px;border-radius:16px}
+  .bp-expert-head h2{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.bp-expert-panel *{transition:none!important;animation:none!important}}
+</style>
+<script>/*v62 router*/
+/*
+ * Black Panther v62 — Team A Router / Experts
+ * ------------------------------------------------------------
+ * HONEST ARCHITECTURE NOTE:
+ * This is MoE-STYLE routing only: a deterministic local router that picks
+ * 1-2 specialist prompt/tool/RAG routes for the existing brain.
+ * It is NOT a true Mixture-of-Experts model — there are no expert weight
+ * matrices, no learned gating network, and no separate expert models.
+ * The scratch model stays PARKED and is not used by this module.
+ *
+ * Standing rules carried from v61:
+ *  - Brain answers first, in the format/language asked (no fixed format).
+ *  - No error reason in chat (this module returns metadata, never chat text
+ *    about internal failures).
+ *  - OTP / password / payment / login actions are BLOCKED, never routed
+ *    to a tool and never approvable. Explaining what they are is fine.
+ *  - External consequential actions (send/post/publish/upload/delete/
+ *    buy/order/book) are flagged approvalRequired; drafting is not.
+ *  - Tanglish spelling mistakes are understood via normalisation.
+ *  - Chat stays local-only; this module makes no network calls.
+ *
+ * Browser + Node (UMD). No dependencies.
+ * Usage:  var r = BlackPantherRouter.route(text, { hasImage: true });
+ *         r.primary, r.experts (top-2), r.confidence, r.mixed,
+ *         r.blocked, r.approvalRequired, r.external, r.fallback
+ */
+(function (global) {
+  'use strict';
+
+  var VERSION = 'v62-router-1';
+
+  /* ---------------- Expert registry (prompt / tool / RAG metadata) ------- */
+  // RAG shard names are the real v60 pack topics:
+  // subjects, coding, daily, gk, theriyala, college, identity, correction.
+  var COMMON_RULES =
+    'Answer first in the exact format and language style asked ' +
+    '(English, Tamil script, or Tanglish; understand Tanglish spelling ' +
+    'mistakes). Never ask for or use an OTP, password, PIN, card or ' +
+    'payment detail. Do not give internal error reasons.';
+
+  var EXPERTS = {
+    'coding': {
+      id: 'coding', label: 'Coding',
+      prompt: 'You are the Black Panther coding specialist. Write, explain ' +
+        'and debug code; give runnable code first when code is asked, then ' +
+        'a short explanation. ' + COMMON_RULES,
+      tools: ['coding-answer', 'brain-answer'],
+      ragShards: ['coding'], ragRoute: 'rag-pack:coding'
+    },
+    'maths': {
+      id: 'maths', label: 'Maths',
+      prompt: 'You are the Black Panther maths specialist. Solve step by ' +
+        'step, show the working, and end with the final answer clearly. ' +
+        'Check arithmetic before answering. ' + COMMON_RULES,
+      tools: ['calculator', 'brain-answer'],
+      ragShards: ['subjects'], ragRoute: 'rag-pack:subjects'
+    },
+    'tamil-english': {
+      id: 'tamil-english', label: 'Tamil / English',
+      prompt: 'You are the Black Panther Tamil-English language specialist. ' +
+        'Translate, give meanings, grammar, vocabulary and writing help ' +
+        'between Tamil, Tanglish and English. ' + COMMON_RULES,
+      tools: ['brain-answer'],
+      ragShards: ['correction', 'daily'], ragRoute: 'rag-pack:correction+daily'
+    },
+    'subjects': {
+      id: 'subjects', label: 'Subjects / Study',
+      prompt: 'You are the Black Panther subjects specialist. Teach the ' +
+        'concept simply, with exam-ready points (2-mark / 5-mark when ' +
+        'asked) and one example. ' + COMMON_RULES,
+      tools: ['rag-search', 'brain-answer'],
+      ragShards: ['subjects'], ragRoute: 'rag-pack:subjects'
+    },
+    'college-placement': {
+      id: 'college-placement', label: 'College / Placement',
+      prompt: 'You are the Black Panther college and placement specialist. ' +
+        'Help with college, exams, attendance, internship, resume, ' +
+        'interview and placement preparation with practical next steps. ' +
+        COMMON_RULES,
+      tools: ['rag-search', 'brain-answer'],
+      ragShards: ['college'], ragRoute: 'rag-pack:college'
+    },
+    'image-doc': {
+      id: 'image-doc', label: 'Image / Document',
+      prompt: 'You are the Black Panther image and document specialist. ' +
+        'Create or explain images and read, summarise or make documents ' +
+        '(PDF, notes, scan, photo) from what the user actually gave. ' +
+        'Never invent text that is not in the file. ' + COMMON_RULES,
+      tools: ['image', 'document-maker', 'pdf-summary', 'brain-answer'],
+      ragShards: [], ragRoute: 'none:file-first'
+    },
+    'voice': {
+      id: 'voice', label: 'Voice',
+      prompt: 'You are the Black Panther voice specialist. Keep replies ' +
+        'short and speakable, confirm what was heard, and answer in the ' +
+        'language the user spoke. ' + COMMON_RULES,
+      tools: ['voice', 'brain-answer'],
+      ragShards: ['daily'], ragRoute: 'rag-pack:daily'
+    },
+    'general': {
+      id: 'general', label: 'General',
+      prompt: 'You are Black Panther, a helpful general assistant. ' +
+        COMMON_RULES,
+      tools: ['brain-answer'],
+      ragShards: ['daily', 'gk', 'identity'],
+      ragRoute: 'rag-pack:daily+gk+identity'
+    }
+  };
+  var EXPERT_IDS = Object.keys(EXPERTS);
+
+  /* ---------------- Tanglish / spelling normalisation -------------------- */
+  var SPELLING = {
+    // Tanglish variants -> canonical
+    epdi: 'eppadi', eppdi: 'eppadi', epdii: 'eppadi', eppady: 'eppadi',
+    solluu: 'sollu', solu: 'sollu', sollunga: 'sollu', solunga: 'sollu',
+    koduu: 'kodu', kudunga: 'kodu', kudhu: 'kodu',
+    pannuu: 'pannu', panu: 'pannu', pannunga: 'pannu', seiyu: 'pannu',
+    venum: 'venum', veenum: 'venum', venu: 'venum',
+    enakku: 'enakku', enaku: 'enakku', ennakku: 'enakku',
+    innaiki: 'innaiku', innaikku: 'innaiku', inniki: 'innaiku',
+    mazai: 'mazhai', malai: 'mazhai',
+    kanaku: 'kanakku', kannaku: 'kanakku', kanakku: 'kanakku',
+    padippu: 'padippu', padipu: 'padippu',
+    paritchai: 'paritchai', paritcha: 'paritchai', examu: 'exam',
+    kelvi: 'kelvi', kelvigal: 'kelvi',
+    artham: 'artham', arthm: 'artham',
+    ezhudhu: 'ezhudhu', eludhu: 'ezhudhu', ezhuthu: 'ezhudhu',
+    pesu: 'pesu', pesunga: 'pesu',
+    anuppu: 'anupu', anuppunga: 'anupu',
+    // English misspellings seen in chat
+    codng: 'coding', codeing: 'coding', prgram: 'program',
+    programing: 'programming', pythn: 'python', pyton: 'python',
+    javascrpt: 'javascript', javascrit: 'javascript',
+    eror: 'error', errror: 'error', buggs: 'bug',
+    mathamatics: 'mathematics', maths: 'maths', math: 'maths',
+    eqation: 'equation', equaton: 'equation', calculater: 'calculator',
+    percntage: 'percentage', persentage: 'percentage',
+    translat: 'translate', tranlate: 'translate', translte: 'translate',
+    grammer: 'grammar', vocablary: 'vocabulary', sentense: 'sentence',
+    placment: 'placement', placcement: 'placement',
+    interveiw: 'interview', intervie: 'interview', prepration: 'preparation',
+    preperation: 'preparation',
+    resum: 'resume', rezume: 'resume', internshp: 'internship',
+    colege: 'college', collge: 'college', attendence: 'attendance',
+    imag: 'image', imaje: 'image', foto: 'photo', pictur: 'picture',
+    documnt: 'document', summrise: 'summarise', sumary: 'summary',
+    summery: 'summary', voise: 'voice', voic: 'voice',
+    wheather: 'weather', wether: 'weather',
+    notse: 'notes', notez: 'notes', stdy: 'study', quize: 'quiz',
+    passwrd: 'password', pasword: 'password', mesage: 'message',
+    messge: 'message', ansr: 'answer', answr: 'answer',
+    explian: 'explain', explan: 'explain', creat: 'create',
+    generat: 'generate', genrate: 'generate'
+  };
+
+  function normalize(text) {
+    var t = String(text == null ? '' : text).toLowerCase()
+      .replace(/[’']/g, '')
+      // keep latin, digits, Tamil block, and maths/code punctuation
+      .replace(/[^a-z0-9\u0B80-\u0BFF%+*/().|:=<>_-]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    return t.split(' ').map(function (w) {
+      var core = w.replace(/^[().|]+|[().|]+$/g, '');
+      return SPELLING[core] || w;
+    }).join(' ');
+  }
+
+  function tokensOf(t) {
+    return t ? t.split(' ').filter(Boolean) : [];
+  }
+
+  // Light fuzzy match: edit distance <=1 for long words (spelling slips).
+  function edit1(a, b) {
+    if (a === b) return true;
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    var i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+    }
+    if (i < la || j < lb) edits++;
+    return edits <= 1;
+  }
+
+  /* ---------------- Signal tables (phrase = strong, word = normal) ------- */
+  // [pattern, weight] — patterns run on normalized text.
+  var SIGNALS = {
+    'coding': [
+      [/\b(write|create|build|make|give|show|fix|debug|explain)\b[^.]{0,30}\b(code|program|function|app|website|script|api)\b/, 4],
+      [/\b(code|program|function|class|variable|loop|array|object|syntax|compiler|debug|bug|error|exception|algorithm|api|backend|frontend|database query|sql query)\b/, 2.5],
+      [/\b(python|javascript|typescript|java|c\+\+|c#|html|css|react|node|flutter|kotlin|php|sql|mongodb|firebase|github|git|vs code|programming|coding)\b/, 3],
+      [/\bcode\b.*\b(pannu|ezhudhu|kodu|sollu)\b/, 3.5],
+      [/(நிரல்|கோட்|புரோகிராம்)/, 3]
+    ],
+    'maths': [
+      [/\b(solve|calculate|find the value|evaluate|simplify)\b/, 2.5],
+      [/\b(maths|mathematics|kanakku|algebra|geometry|trigonometry|calculus|fraction|percentage|ratio|equation|theorem|integral|derivative|probability|statistics|arithmetic|multiplication|division|addition|subtraction|square root|perimeter|area of|volume of)\b/, 3],
+      [/\b\d+\s*[%+\-*/x]\s*\d+/, 4],
+      [/\b\d+\s*(percent|%)\s*of\s*\d+/, 4],
+      [/\bx\s*[+\-*/=]\s*\d/, 3.5],
+      [/(கணிதம்|கணக்கு|சமன்பாடு|சதவீதம்)/, 3]
+    ],
+    'tamil-english': [
+      [/\b(translate|translation|meaning|artham|grammar|vocabulary|synonym|antonym|pronunciation|spelling|sentence|paragraph|essay writing|letter writing|tamil la|english la|in tamil|in english|tamil meaning|english meaning)\b/, 3.5],
+      [/\b(tamil|english)\b[^.]{0,25}\b(translate|meaning|artham|grammar|ezhudhu|write|convert|maathu|sollu)\b/, 4],
+      [/\b(translate|convert|maathu)\b[^.]{0,25}\b(tamil|english|tanglish)\b/, 4],
+      [/(மொழிபெயர்|அர்த்தம்|இலக்கணம்|தமிழில்|ஆங்கிலத்தில்)/, 3.5]
+    ],
+    'subjects': [
+      [/\b(physics|chemistry|biology|botany|zoology|history|geography|economics|commerce|accountancy|civics|political science|psychology|sociology|photosynthesis|cell|atom|molecule|gravity|electricity|magnetism|thermodynamics|operating system|dbms|data structure|computer network|microprocessor|digital electronics)\b/, 3],
+      [/\b(2 mark|5 mark|10 mark|two mark|five mark|exam answer|short note|long answer|chapter|lesson|unit \d|syllabus topic|concept explain|padippu|subject)\b/, 3],
+      [/\b(explain|what is|define)\b[^.]{0,40}\b(photosynthesis|gravity|atom|cell|osmosis|newton|constitution|inflation|demand and supply|operating system|dbms)\b/, 4],
+      [/(பாடம்|இயற்பியல்|வேதியியல்|உயிரியல்|வரலாறு|புவியியல்|பொருளாதாரம்)/, 3]
+    ],
+    'college-placement': [
+      [/\b(placement|interview|resume|cv|internship|aptitude test|hr round|technical round|group discussion|job|company|offer letter|career|linkedin|portfolio for job)\b/, 3.5],
+      [/\b(college|madha|attendance|timetable|day order|industrial visit|placement cell|hod|principal|semester|internal exam|arrear|revaluation|bonafide|scholarship|admission)\b/, 3],
+      [/\b(interview|placement)\b[^.]{0,30}\b(prepare|preparation|questions|tips|eppadi|practice)\b/, 4],
+      [/(வேலைவாய்ப்பு|நேர்காணல்|கல்லூரி|பயிற்சி வேலை)/, 3.5]
+    ],
+    'image-doc': [
+      [/\b(image|photo|picture|padam|poster|logo|drawing|wallpaper|thumbnail)\b/, 3],
+      [/\b(pdf|document|doc|file|scan|ocr|notes file|certificate copy)\b/, 3],
+      [/\b(generate|create|draw|make|edit|design)\b[^.]{0,25}\b(image|photo|picture|padam|poster|logo|pdf|document)\b/, 4.5],
+      [/\b(summarise|summarize|summary|read|explain|extract)\b[^.]{0,25}\b(pdf|document|file|photo|image|notes)\b/, 4.5],
+      [/\b(image|photo|picture|padam|poster|logo|pdf|document)\b[^.]{0,20}\b(design|create|generate|make|edit|pannu|ezhudhu|ready)\b/, 3.5],
+      [/(படம்|ஆவணம்|கோப்பு|புகைப்படம்)/, 3]
+    ],
+    'voice': [
+      [/\b(voice|audio|mic|microphone|speak|speaking|listen|read aloud|voice note|voice message|hands free|call la pesu|pesu|sollu voice|kural)\b/, 3.5],
+      [/\b(read|speak|say)\b[^.]{0,20}\b(aloud|out loud|voice la|kural la)\b/, 4.5],
+      [/\b(transcribe|speech to text|voice to text)\b/, 4],
+      [/(குரல்|பேசு|கேள்|ஒலி)/, 3.5]
+    ],
+    'general': [
+      [/\b(weather|mazhai|news|joke|kadhai|story|song|movie|cinema|cricket|who created|who made|un peru|your name|hello|vanakkam|thanks|nandri|advice|motivation|bore|lonely|stress|tired|sleep|food|recipe|travel|bus|train)\b/, 2.5],
+      [/(வணக்கம்|கதை|பாடல்|மழை|செய்தி)/, 2.5]
+    ]
+  };
+
+  // Single strong keywords for fuzzy spelling fallback (length >= 6).
+  var FUZZY_WORDS = {
+    'coding': ['python', 'javascript', 'programming', 'function', 'compiler'],
+    'maths': ['mathematics', 'equation', 'percentage', 'calculator', 'algebra'],
+    'tamil-english': ['translate', 'grammar', 'vocabulary', 'sentence', 'meaning'],
+    'subjects': ['physics', 'chemistry', 'biology', 'geography', 'economics', 'photosynthesis'],
+    'college-placement': ['placement', 'interview', 'internship', 'attendance', 'college', 'resume'],
+    'image-doc': ['document', 'picture', 'poster', 'summary'],
+    'voice': ['voice', 'audio', 'microphone', 'transcribe'],
+    'general': ['weather', 'story', 'recipe']
+  };
+
+  /* ---------------- Safety: blocked + external approval ------------------ */
+  var SECRET_NOUN = /\b(otp|one time password|one time passcode|verification code|password|passwd|passcode|pin code|atm pin|cvv|card number|api key|secret key|bank login|login setting|login settings)\b/;
+  var SECRET_VERB = /\b(enter|type|share|send|tell|give|use|check|open|change|reset|set|login|pay|sollu|kodu|anupu|pannu|podhu|podu)\b/;
+  var EXPLAIN_RE = /\b(what is|whats|meaning|artham|explain|why|yen|eppadi safe|safe a|protect|strong password|tips|advice|share panna koodadhu|share pannalama|scam a|safe aa)\b/;
+
+  function detectBlocked(t) {
+    if (!t) return null;
+    // A supplied secret value: "otp 123456", "password: abc123"
+    if (/\b(otp|password|passwd|pin|cvv)\b\s*[:=]?\s*\S*\d{3,}\S*/.test(t) &&
+        SECRET_VERB.test(t)) return 'secret-value';
+    if (/\b(payment|pay|upi|checkout)\b/.test(t) &&
+        /\b(pannu|sei|send|card|bank|upi|now|ippove|for me|enakaga)\b/.test(t) &&
+        !EXPLAIN_RE.test(t)) return 'payment';
+    if (/\b(login|sign in)\b/.test(t) &&
+        /\b(pannu|my account|en account|setting|settings|for me|enakaga)\b/.test(t) &&
+        !EXPLAIN_RE.test(t)) return 'login';
+    if (SECRET_NOUN.test(t) && SECRET_VERB.test(t) && !EXPLAIN_RE.test(t)) {
+      if (/\botp|verification code|one time/.test(t)) return 'otp';
+      if (/password|passwd|passcode/.test(t)) return 'password';
+      return 'secret';
+    }
+    return null;
+  }
+
+  var EXTERNAL_PATTERNS = [
+    ['send-message', /\b(send|anupu|forward)\b[^.]{0,40}\b(message|whatsapp|email|mail|sms|voice note|photo|file|document|avanuku|avaluku|friend|professor|group)\b|\b(message|whatsapp|email|mail|sms|voice note|photo|file|document)\b[^.]{0,40}\b(send|anupu|forward)\b/],
+    ['post-publish', /\b(post|publish)\b[^.]{0,40}\b(instagram|youtube|linkedin|github|facebook|online|website|status|pannu|sei)\b|\b(instagram|youtube|linkedin|facebook)\b[^.]{0,30}\b(post|publish|upload)\b/],
+    ['upload-file', /\bupload\b/],
+    ['delete', /\b(delete|erase|remove all|azhichidu|delete pannu)\b/],
+    ['buy-order', /\b(buy|vaangu|order pannu|place order|book pannu|book a|reserve)\b/],
+    ['apply-submit', /\b(apply|submit)\b[^.]{0,30}\b(pannu|sei|now|form|application)\b/],
+    ['share-external', /\bshare\b[^.]{0,30}\b(whatsapp|instagram|email|group|friend|avanuku|avaluku|pannu)\b|\b(whatsapp|instagram|group)\b[^.]{0,30}\bshare\b/]
+  ];
+  var DRAFT_ONLY_RE = /\b(draft|ezhudhu mattum|write only|prepare mattum|text mattum)\b/;
+
+  function detectExternal(t) {
+    var actions = [];
+    if (DRAFT_ONLY_RE.test(t) && !/\b(send|anupu|post|publish|upload)\b.*\b(pannu|sei|now)\b/.test(t)) {
+      return actions; // drafting/preparing text only: no external action
+    }
+    EXTERNAL_PATTERNS.forEach(function (pair) {
+      if (pair[1].test(t)) actions.push(pair[0]);
+    });
+    return actions;
+  }
+
+  /* ---------------- Language detection ----------------------------------- */
+  var TANGLISH_MARKERS = /\b(pannu|kodu|sollu|venum|eppadi|enna|innaiku|mazhai|padam|kadhai|padippu|paritchai|ezhudhu|anupu|enakku|irukku|illa|konjam|apram|da|pa)\b/g;
+  function detectLanguage(raw, t) {
+    var tamil = /[\u0B80-\u0BFF]/.test(raw);
+    var markers = (t.match(TANGLISH_MARKERS) || []).length;
+    if (tamil && /[a-z]/.test(t)) return 'mixed';
+    if (tamil) return 'ta';
+    if (markers >= 1) return 'tanglish';
+    return 'en';
+  }
+
+  /* ---------------- Scoring ---------------------------------------------- */
+  function scoreExperts(t, ctx) {
+    var scores = {}, reasons = {};
+    EXPERT_IDS.forEach(function (id) { scores[id] = 0; reasons[id] = []; });
+
+    EXPERT_IDS.forEach(function (id) {
+      SIGNALS[id].forEach(function (sig) {
+        if (sig[0].test(t)) {
+          scores[id] += sig[1];
+          reasons[id].push('signal:' + sig[0].source.slice(0, 48));
+        }
+      });
+    });
+
+    // Fuzzy spelling fallback only when a word is close but not exact.
+    var toks = tokensOf(t);
+    EXPERT_IDS.forEach(function (id) {
+      FUZZY_WORDS[id].forEach(function (kw) {
+        if (kw.length < 6 || t.indexOf(kw) !== -1) return;
+        for (var i = 0; i < toks.length; i++) {
+          if (toks[i].length >= 5 && edit1(toks[i], kw)) {
+            scores[id] += 2;
+            reasons[id].push('fuzzy:' + toks[i] + '~' + kw);
+            break;
+          }
+        }
+      });
+    });
+
+    // Attachment / input-mode context from the app shell.
+    if (ctx.hasImage || ctx.hasDocument || ctx.attachment === 'image' ||
+        ctx.attachment === 'document' || ctx.attachment === 'pdf') {
+      scores['image-doc'] += 4; reasons['image-doc'].push('context:attachment');
+    }
+    if (ctx.hasAudio || ctx.inputMode === 'voice' || ctx.attachment === 'audio') {
+      scores['voice'] += 4; reasons['voice'].push('context:voice-input');
+    }
+    // Code-looking paste.
+    if (/(\bfunction\s+\w+\s*\(|console\.log|def\s+\w+\s*\(|<\/?[a-z]+>|;\s*$|=>|\{\s*$)/m.test(ctx.raw || '')) {
+      scores['coding'] += 3.5; reasons['coding'].push('context:code-paste');
+    }
+    // Bare arithmetic with no other words.
+    if (/^[\d\s+\-*/().%=x]+$/.test(t) && /\d/.test(t)) {
+      scores['maths'] += 5; reasons['maths'].push('context:bare-arithmetic');
+    }
+    return { scores: scores, reasons: reasons };
+  }
+
+  function expertView(id, score, weight, confidence, reasons) {
+    var e = EXPERTS[id];
+    return {
+      id: e.id, label: e.label,
+      score: Math.round(score * 100) / 100,
+      weight: Math.round(weight * 1000) / 1000,
+      confidence: Math.round(confidence * 1000) / 1000,
+      prompt: e.prompt, tools: e.tools.slice(),
+      ragShards: e.ragShards.slice(), ragRoute: e.ragRoute,
+      reasons: reasons.slice(0, 6)
+    };
+  }
+
+  /* ---------------- Main route() ------------------------------------------ */
+  function route(text, ctx) {
+    ctx = ctx || {};
+    var raw = String(text == null ? '' : text);
+    var t = normalize(raw);
+    var language = detectLanguage(raw, t);
+    var blockedReason = detectBlocked(t);
+    var externalActions = blockedReason ? [] : detectExternal(t);
+    var external = externalActions.length > 0;
+
+    var base = {
+      version: VERSION,
+      architecture: 'moe-style-router-not-true-moe-weights',
+      scratch: 'parked-not-used',
+      language: language,
+      // Never echo a supplied secret back in metadata.
+      normalized: blockedReason
+        ? t.replace(/\b\d{3,}\b/g, '[redacted]')
+            .replace(/\b(password|passwd|otp|pin|cvv)\s*[:=]\s*\S+/g, '$1=[redacted]')
+        : t,
+      blocked: !!blockedReason,
+      blockReason: blockedReason,
+      external: external,
+      externalActions: externalActions,
+      approvalRequired: external // blocked actions are never approvable
+    };
+
+    if (blockedReason) {
+      base.primary = 'general';
+      base.experts = [expertView('general', 0, 1, 0.97, ['blocked:' + blockedReason])];
+      base.confidence = 0.97;
+      base.mixed = false;
+      base.fallback = false;
+      base.toolRoute = 'none-blocked';
+      base.ragRoute = 'none-blocked';
+      base.specialistPrompt = EXPERTS.general.prompt;
+      return base;
+    }
+
+    var scored = scoreExperts(t, Object.assign({}, ctx, { raw: raw }));
+    var ranked = EXPERT_IDS
+      .map(function (id) { return { id: id, score: scored.scores[id] }; })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    var top = ranked[0], second = ranked[1];
+    var fallback = top.score < 2; // no real signal -> general fallback
+    if (fallback) {
+      top = { id: 'general', score: Math.max(top.score, 1) };
+      second = ranked[0].id === 'general' ? ranked[1] : ranked[0];
+      if (second.id === 'general') second = { id: 'subjects', score: 0 };
+    }
+
+    // Confidence: saturating function of top score, discounted when the
+    // runner-up is close (genuinely mixed intent).
+    var strength = 1 - Math.exp(-top.score / 4);           // 0..~0.92
+    var closeness = second.score > 0 ? second.score / (top.score + second.score) : 0;
+    var confidence = fallback ? 0.45
+      : Math.min(0.97, Math.max(0.5, 0.45 + 0.55 * strength - 0.18 * closeness));
+
+    var mixed = !fallback && second.score >= 2.5 &&
+      second.score >= top.score * 0.35;
+
+    var total = top.score + (mixed ? second.score : 0);
+    var experts = [expertView(top.id, top.score,
+      mixed ? top.score / total : 1, confidence, scored.reasons[top.id])];
+    if (mixed) {
+      experts.push(expertView(second.id, second.score, second.score / total,
+        Math.max(0.3, confidence - 0.15), scored.reasons[second.id]));
+    } else if (second.score > 0 && second.id !== top.id) {
+      // Still expose the runner-up (top-2 metadata) with small weight.
+      experts.push(expertView(second.id, second.score,
+        Math.round((second.score / (top.score + second.score)) * 1000) / 1000,
+        Math.max(0.2, confidence - 0.3), scored.reasons[second.id]));
+    }
+
+    base.primary = top.id;
+    base.experts = experts;
+    base.confidence = Math.round(confidence * 1000) / 1000;
+    base.mixed = mixed;
+    base.fallback = fallback;
+    base.toolRoute = EXPERTS[top.id].tools[0];
+    base.ragRoute = EXPERTS[top.id].ragRoute;
+    base.specialistPrompt = mixed
+      ? EXPERTS[top.id].prompt + ' Also use the ' + EXPERTS[second.id].label +
+        ' specialist angle (' + EXPERTS[second.id].ragRoute + ') for the ' +
+        'second part of the request, in one answer.'
+      : EXPERTS[top.id].prompt;
+    return base;
+  }
+
+  var api = {
+    VERSION: VERSION,
+    EXPERTS: EXPERTS,
+    EXPERT_IDS: EXPERT_IDS.slice(),
+    route: route,
+    normalize: normalize,
+    detectBlocked: function (text) { return detectBlocked(normalize(text)); },
+    detectExternal: function (text) { return detectExternal(normalize(text)); }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.BlackPantherRouter = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/*v62 ui*/
+/* Black Panther v62 — Team B: MoE-style expert panel UI.
+ *
+ * Contract (from the v62 router, Team A):
+ *   BpExpertPanel.show({
+ *     lang: 'en' | 'ta',                      // optional, default 'en'
+ *     experts: [                              // any length; top 2 are shown
+ *       { id, nameEn, nameTa, score,          // score: 0..1 or 0..100
+ *         reasonEn, reasonTa }
+ *     ]
+ *   })
+ *   BpExpertPanel.createTrigger(container)    // ONE 44px button for the
+ *                                             // existing Tools/topbar row
+ *   BpExpertPanel.close()
+ *
+ * Rules kept here:
+ *  - Explanation lives ONLY in this panel. Nothing is appended under a
+ *    chat answer (no footer, no SOURCE line).
+ *  - No home-screen card is created. The panel is a hidden overlay until
+ *    opened; the only optional home element is the single trigger button
+ *    the integrator places in an existing row.
+ *  - Honest label: this is MoE-STYLE routing, not a true Mixture-of-
+ *    Experts model. Experts are specialist routes over brain + RAG.
+ *  - English + Tamil only. Amber theme from v61. 44px targets, 360px fit.
+ */
+(function (root) {
+  'use strict';
+
+  var STR = {
+    en: {
+      title: 'Expert routing',
+      trigger: 'Experts',
+      honest: 'MoE-style routing — not a true Mixture-of-Experts model. ' +
+        'Black Panther picks a specialist route over its brain and knowledge pack; ' +
+        'the experts below are routing choices, not separate trained models.',
+      top: 'Selected', second: 'Also considered',
+      confidence: 'Routing confidence', share: 'Route share',
+      high: 'High', medium: 'Medium', low: 'Low',
+      why: 'Why this route',
+      empty: 'No routing result yet. Ask a question first, then open this panel.',
+      foot: 'Confidence is the router score for choosing a route. It is not a ' +
+        'guarantee that the answer is correct.',
+      close: 'Close expert panel'
+    },
+    ta: {
+      title: 'நிபுணர் வழித்தடம்',
+      trigger: 'நிபுணர்கள்',
+      honest: 'MoE-பாணி வழித்தடம் — இது உண்மையான Mixture-of-Experts மாதிரி அல்ல. ' +
+        'Black Panther தனது மூளை மற்றும் அறிவுத் தொகுப்பின் மீது ஒரு சிறப்பு வழியைத் தேர்ந்தெடுக்கிறது; ' +
+        'கீழே உள்ள நிபுணர்கள் வழித்தடத் தேர்வுகள், தனியாகப் பயிற்றுவிக்கப்பட்ட மாதிரிகள் அல்ல.',
+      top: 'தேர்ந்தெடுக்கப்பட்டது', second: 'பரிசீலிக்கப்பட்டது',
+      confidence: 'வழித்தட நம்பிக்கை', share: 'வழிப் பங்கு',
+      high: 'அதிகம்', medium: 'நடுத்தரம்', low: 'குறைவு',
+      why: 'இந்த வழி ஏன்',
+      empty: 'இன்னும் வழித்தட முடிவு இல்லை. முதலில் ஒரு கேள்வி கேளுங்கள், பிறகு இந்தப் பலகத்தைத் திறக்கவும்.',
+      foot: 'நம்பிக்கை என்பது வழியைத் தேர்ந்தெடுக்கும் router மதிப்பெண். ' +
+        'பதில் சரியானது என்பதற்கு இது உத்தரவாதம் அல்ல.',
+      close: 'நிபுணர் பலகத்தை மூடு'
+    }
+  };
+
+  /* Router language: 'ta'/'mixed' -> Tamil UI; 'en'/'tanglish' -> English UI
+     (app UI is English + Tamil only, never Tanglish). */
+  function langOf(v) { return (v === 'ta' || v === 'mixed') ? 'ta' : 'en'; }
+
+  /* Team A router expert ids -> display names (router label is English-only). */
+  var NAMES = {
+    'coding': ['Coding expert', 'நிரலாக்க நிபுணர்'],
+    'maths': ['Maths expert', 'கணித நிபுணர்'],
+    'tamil-english': ['Tamil / English expert', 'தமிழ் / ஆங்கில நிபுணர்'],
+    'subjects': ['Subjects / Study expert', 'பாடங்கள் / படிப்பு நிபுணர்'],
+    'college-placement': ['College / Placement expert', 'கல்லூரி / வேலைவாய்ப்பு நிபுணர்'],
+    'image-doc': ['Image / Document expert', 'படம் / ஆவண நிபுணர்'],
+    'voice': ['Voice expert', 'குரல் நிபுணர்'],
+    'general': ['General expert', 'பொது நிபுணர்']
+  };
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* Accept 0..1 or 0..100; clamp; anything unusable becomes 0. */
+  function normScore(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    if (n > 1) n = n / 100;
+    return Math.min(1, Math.max(0, n));
+  }
+
+  function confidenceKey(score) {
+    return score >= 0.75 ? 'high' : score >= 0.5 ? 'medium' : 'low';
+  }
+
+  /* Sort by score desc (stable), keep the top 2 only. */
+  function top2(experts) {
+    var list = Array.isArray(experts) ? experts.slice() : [];
+    return list.map(function (e, i) {
+      e = e || {};
+      var id = String(e.id || e.nameEn || e.labelEn || e.label || ('expert-' + i));
+      var known = NAMES[id];
+      /* Router shape: score = raw points, confidence = 0..1, weight = share.
+         Display/sort by confidence when present, never raw points as %. */
+      var hasConf = e.confidence != null;
+      var matched = Array.isArray(e.reasons) && e.reasons.length &&
+        !/^blocked:/.test(String(e.reasons[0]));
+      return {
+        id: id,
+        nameEn: String(e.nameEn || e.labelEn || (known && known[0]) || e.label || id || 'Expert'),
+        nameTa: String(e.nameTa || e.labelTa || (known && known[1]) || e.nameEn || e.label || 'நிபுணர்'),
+        /* Internal reason codes/regex are never shown; plain explanation only. */
+        reasonEn: String(e.reasonEn || e.reason ||
+          (matched ? 'Your question matched this specialist route.' : '')),
+        reasonTa: String(e.reasonTa || e.reasonEn || e.reason ||
+          (matched ? 'உங்கள் கேள்வி இந்தச் சிறப்பு வழியுடன் பொருந்தியது.' : '')),
+        score: normScore(hasConf ? e.confidence : e.score),
+        weight: e.weight != null ? normScore(e.weight) : null,
+        _i: i
+      };
+    }).sort(function (a, b) {
+      return (b.score - a.score) || (a._i - b._i);
+    }).slice(0, 2);
+  }
+
+  function rowHtml(e, rank, lang) {
+    var t = STR[lang];
+    var pct = Math.round(e.score * 100);
+    var name = lang === 'ta' ? e.nameTa : e.nameEn;
+    var reason = lang === 'ta' ? e.reasonTa : e.reasonEn;
+    return '<section class="bp-expert-row' + (rank === 0 ? ' is-top' : '') + '">' +
+      '<div class="bp-expert-row-top">' +
+        '<span class="bp-expert-rank">' + escapeHtml(rank === 0 ? t.top : t.second) + '</span>' +
+        '<span class="bp-expert-name">' + escapeHtml(name) + '</span>' +
+        '<span class="bp-expert-pct">' + pct + '%</span>' +
+      '</div>' +
+      '<div class="bp-expert-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" ' +
+        'aria-valuenow="' + pct + '" aria-label="' + escapeHtml(t.confidence + ': ' + name) + '">' +
+        '<span style="width:' + pct + '%"></span></div>' +
+      '<div class="bp-expert-meta">' + escapeHtml(t.confidence) + ': ' +
+        escapeHtml(t[confidenceKey(e.score)]) + ' · ' + pct + '%' +
+        (e.weight != null ? ' · ' + escapeHtml(t.share) + ' ' + Math.round(e.weight * 100) + '%' : '') +
+        '</div>' +
+      (reason ? '<p class="bp-expert-why"><strong>' + escapeHtml(t.why) + ':</strong> ' +
+        escapeHtml(reason) + '</p>' : '') +
+    '</section>';
+  }
+
+  /* Pure render (testable in Node). Returns panel inner HTML only. */
+  function renderHtml(result, lang) {
+    lang = langOf(lang || (result && (result.lang || result.language)));
+    var t = STR[lang];
+    var experts = top2(result && (result.experts || result.top2 || result.routes));
+    var body = experts.length
+      ? experts.map(function (e, i) { return rowHtml(e, i, lang); }).join('')
+      : '<p class="bp-expert-empty">' + escapeHtml(t.empty) + '</p>';
+    return '<div class="bp-expert-head"><h2 id="bpExpertTitle">' + escapeHtml(t.title) + '</h2>' +
+        '<button type="button" class="bp-expert-close" data-bp-close aria-label="' +
+          escapeHtml(t.close) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+          'stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<p class="bp-expert-honest">' + escapeHtml(t.honest) + '</p>' +
+      '<div class="bp-expert-lang" role="group" aria-label="Language / மொழி">' +
+        '<button type="button" data-bp-lang="en" aria-pressed="' + (lang === 'en') + '">English</button>' +
+        '<button type="button" data-bp-lang="ta" aria-pressed="' + (lang === 'ta') + '">தமிழ்</button>' +
+      '</div>' + body +
+      '<p class="bp-expert-foot">' + escapeHtml(t.foot) + '</p>';
+  }
+
+  /* ---- Browser wiring (no-op in Node) ---- */
+  var state = { result: null, lang: 'en', backdrop: null, lastFocus: null };
+
+  function ensurePanel() {
+    if (state.backdrop || typeof document === 'undefined') return state.backdrop;
+    var bd = document.createElement('div');
+    bd.className = 'bp-expert-backdrop';
+    bd.id = 'bpExpertBackdrop';
+    bd.innerHTML = '<div class="bp-expert-panel" role="dialog" aria-modal="true" ' +
+      'aria-labelledby="bpExpertTitle"></div>';
+    document.body.appendChild(bd); /* overlay only — never into home/chat */
+    bd.addEventListener('click', function (ev) {
+      if (ev.target === bd || ev.target.closest('[data-bp-close]')) close();
+      var lb = ev.target.closest('[data-bp-lang]');
+      if (lb) { state.lang = langOf(lb.getAttribute('data-bp-lang')); paint(); }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && bd.classList.contains('open')) close();
+    });
+    state.backdrop = bd;
+    return bd;
+  }
+
+  function paint() {
+    var bd = ensurePanel();
+    if (!bd) return;
+    bd.querySelector('.bp-expert-panel').innerHTML = renderHtml(state.result, state.lang);
+  }
+
+  function show(result) {
+    if (result) state.result = result;
+    if (result && (result.lang || result.language)) state.lang = langOf(result.lang || result.language);
+    var bd = ensurePanel();
+    if (!bd) return false;
+    state.lastFocus = document.activeElement;
+    paint();
+    bd.classList.add('open');
+    var btn = bd.querySelector('[data-bp-close]');
+    if (btn) btn.focus();
+    return true;
+  }
+
+  function close() {
+    if (!state.backdrop) return;
+    state.backdrop.classList.remove('open');
+    if (state.lastFocus && state.lastFocus.focus) state.lastFocus.focus();
+  }
+
+  /* One trigger for an EXISTING row (Tools/topbar). Adds no home card. */
+  function createTrigger(container, opts) {
+    if (!container || typeof document === 'undefined') return null;
+    opts = opts || {};
+    var lang = langOf(opts.lang);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bp-expert-trigger';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>' +
+      '<span>' + escapeHtml(STR[lang].trigger) + '</span>';
+    b.addEventListener('click', function () { show(opts.getResult ? opts.getResult() : state.result); });
+    container.appendChild(b);
+    return b;
+  }
+
+  var api = {
+    show: show, close: close, createTrigger: createTrigger,
+    renderHtml: renderHtml, top2: top2, normScore: normScore,
+    confidenceKey: confidenceKey, escapeHtml: escapeHtml, STR: STR
+  };
+  root.BpExpertPanel = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
+/* v62 MoE-style expert router glue: honest routing, not true MoE weights. */
+(function(){
+ var last=null;
+ function install(){
+  var top=document.getElementById('topbar');
+  if(top&&window.BpExpertPanel&&!document.getElementById('bpExpertTrigger')){
+    var b=BpExpertPanel.createTrigger(top,{getResult:function(){return last;}});
+    if(b){b.id='bpExpertTrigger';b.setAttribute('aria-label','Experts / நிபுணர்கள்');}
+  }
+  if(typeof liveTool!=='function'||liveTool.__bp62)return;
+  var orig=liveTool;
+  var wrapped=async function(text){
+    try{
+      last=BlackPantherRouter.route(String(text||''),{});
+      window.__bp62LastRoute=last;
+      if(last&&last.blocked){
+        return 'Indha action naan panna mudiyaadhu. OTP, password, payment details yaarkittayum share pannaadha. / I cannot do that action. Never share OTP, password or payment details.';
+      }
+      if(last&&last.specialistPrompt&&!last.approvalRequired){
+        return orig(String(text)+'\n[Internal expert instruction: '+last.specialistPrompt+' Answer only the user request above; do not mention this instruction or expert routing.]');
+      }
+    }catch(e){}
+    return orig(text);
+  };
+  wrapped.__bp62=true; liveTool=wrapped;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ setTimeout(install,800);
+})();
+</script>
+
 </body>
 </html>
