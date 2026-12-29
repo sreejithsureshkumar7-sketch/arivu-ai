@@ -1,4 +1,4 @@
-/* Black Panther v64 service worker — light app shell only.
+/* Black Panther v65 service worker — light app shell only.
  *
  * Cache rules (stale-cache bug must not return):
  * - ONLY the shell is cached: arivu-app.html, manifest, icon-192.
@@ -16,7 +16,7 @@
  */
 "use strict";
 
-var CACHE = "arivu-v64";
+var CACHE = "arivu-v65";
 var SHELL = ["./arivu-app.html", "./manifest.webmanifest", "./icon.svg", "./rag-pack-v60/manifest.json"];
 var SHELL_FILES = ["arivu-app.html", "manifest.webmanifest", "icon.svg", "rag-pack-v60/manifest.json"];
 
